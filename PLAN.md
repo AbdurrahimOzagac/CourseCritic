@@ -173,7 +173,9 @@ Her kriterin kendi etiketleri vardır. Etiketler taslaktır.
   ~1.300, STARS'tan ~790 hoca), Gazi (66 bölüm, ~5.500), AYBÜ (57 bölüm, ~6.600), TOBB ETÜ (25 bölüm, ~700). TEDÜ'de sadece
   bölümler var (dersleri öğrenciler ekler). Ankara'nın katalog sitesi kapalı; bölümleri henüz yok, açmadan önce eklenmeli.
 - Alan adı durumu: Hacettepe `hacettepe.edu.tr`, Gazi `gazi.edu.tr` (öğrenci numarası@) ve TEDÜ `tedu.edu.tr` doğrulandı;
-  ODTÜ `metu.edu.tr` ve Bilkent `ug.bilkent.edu.tr` bilinen biçimler; AYBÜ, Ankara ve TOBB ETÜ doğrulanmadı.
+  AYBÜ `aybu.edu.tr` (öğrenci numarası@, yönetmelik) ve Ankara `ogrenci.ankara.edu.tr` (Bilgi İşlem sayfası; personel ve
+  lisansüstü `ankara.edu.tr`) doğrulandı; ODTÜ `metu.edu.tr` ve Bilkent `ug.bilkent.edu.tr` bilinen biçimler; TOBB ETÜ
+  `etu.edu.tr` resmi kaynakta doğrulanamadı.
 
 ## Ders kataloğu ve BBM → CMP geçişi (Kasım 2026)
 

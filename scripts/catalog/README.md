@@ -11,6 +11,8 @@ python3 -I scripts/metu.py      # dl/metu/pc/<prog>.html (prog_courses.php) ve d
 python3 -I scripts/bilkent.py   # dl/bilkent/dc/<id>.html, dl/bilkent/d/d<id>.html ve STARS (hocalar)
 python3 -I scripts/etu.py       # dl/etu/m/<bölüm>.html (www.etu.edu.tr/tr/bolum/<bölüm>/ders-mufredati)
 cp out/*.csv <repo>/seed/
+# Ad düzeltmeleri (yanlış dilde büyük/küçük harf, "Langu.And", "Xııı"); SQL sadece değişmemiş satırlara dokunur
+python3 -I scripts/catalog/fix_names.py gazi seed/courses.gazi.csv > fix.sql
 ```
 
 | Üniversite | Kaynak                                                                            | Not                                            |
@@ -22,7 +24,7 @@ cp out/*.csv <repo>/seed/
 | Bilkent    | catalog.bilkent.edu.tr, stars.bilkent.edu.tr                                      | Hocalar: 2025-26 Bahar ve 2026-27 Güz şubeleri |
 | TOBB ETÜ   | www.etu.edu.tr bölüm müfredat sayfaları                                           | Sadece Türkçe adlar                            |
 | TEDÜ       | Sadece bölüm listesi (elle); bölüm sitelerine erişilemedi, dersleri öğrenci ekler |                                                |
-| Ankara     | bbs.ankara.edu.tr kapalı (404); henüz bölüm yok                                   |                                                |
+| Ankara     | bbs.ankara.edu.tr kapalı (404); henüz bölüm yok (admin → İçe aktar → Bölümler)    |                                                |
 
 Ders hangi bölümün altına konur: ders kodu önekinin en çok geçtiği program (servis dersleri, ör. MAT → Matematik); birçok
 programda az sayıda geçen önekler (Türk Dili, Atatürk İlkeleri, İngilizce…) "Ortak Dersler" altına. Ders adları büyük

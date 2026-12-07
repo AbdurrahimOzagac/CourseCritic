@@ -23,7 +23,7 @@
 				To write a review you sign in with your university e-mail address. This keeps reviews from
 				real students and makes manipulation harder.
 			</li>
-			<li>Reviews are shown as "Anonymous student". No nickname, no e-mail, no profile.</li>
+			<li>Reviews show no author: no name, nickname, e-mail or profile.</li>
 			<li>
 				You can write one review per course, instructor and term. You can edit or delete it at any
 				time.
@@ -59,7 +59,8 @@
 				değerlendirmeler gerçek öğrencilerden gelir ve manipülasyon zorlaşır.
 			</li>
 			<li>
-				Değerlendirmeler "Anonim öğrenci" olarak görünür. Takma ad, e-posta ya da profil yoktur.
+				Değerlendirmelerde yazan kişiye dair bilgi görünmez: ad, takma ad, e-posta ya da profil
+				yoktur.
 			</li>
 			<li>
 				Her ders, hoca ve dönem için bir değerlendirme yazabilirsin. İstediğin zaman düzenleyebilir

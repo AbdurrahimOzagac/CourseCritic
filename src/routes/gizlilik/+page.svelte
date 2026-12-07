@@ -31,8 +31,10 @@
 		</ul>
 		<h2>What others see</h2>
 		<p>
-			Reviews are shown as "Anonymous student" with the course, instructor and term. Instructor
-			names are shown because they teach the course; there are no instructor ratings or rankings.
+			Reviews are shown with the course, instructor and term only; no name, e-mail or other author
+			detail is shown. Instructor names are shown because they teach the course. There is no overall
+			instructor score or ranking; instructor criteria are only summarised on each course's page,
+			from that course's reviews.
 		</p>
 		<h2>Third parties</h2>
 		<p>
@@ -68,8 +70,10 @@
 		</ul>
 		<h2>Başkaları ne görür?</h2>
 		<p>
-			Değerlendirmeler ders, hoca ve dönemle birlikte "Anonim öğrenci" olarak görünür. Hoca isimleri
-			dersi verdikleri için görünür; hoca puanlaması ya da sıralaması yoktur.
+			Değerlendirmeler yalnızca ders, hoca ve dönemle birlikte görünür; yazanın adı, e-postası ya da
+			başka bir bilgisi gösterilmez. Hoca isimleri dersi verdikleri için görünür. Hocalar için genel
+			puan ya da sıralama yoktur; hocayla ilgili ölçütler yalnızca o dersin sayfasında, o dersin
+			değerlendirmelerinden özetlenir.
 		</p>
 		<h2>Üçüncü taraflar</h2>
 		<p>

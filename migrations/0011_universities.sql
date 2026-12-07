@@ -20,7 +20,7 @@ INSERT INTO `universities` (`id`, `name_tr`, `name_en`, `short_name`, `domains`,
 	('odtu', 'Orta Doğu Teknik Üniversitesi', 'Middle East Technical University', 'ODTÜ', 'metu.edu.tr', 'hidden', 2),
 	('bilkent', 'Bilkent Üniversitesi', 'Bilkent University', 'Bilkent', 'ug.bilkent.edu.tr', 'hidden', 3),
 	('gazi', 'Gazi Üniversitesi', 'Gazi University', 'Gazi', 'gazi.edu.tr', 'hidden', 4),
-	('ankara', 'Ankara Üniversitesi', 'Ankara University', 'Ankara Üni.', 'ankara.edu.tr', 'hidden', 5),
+	('ankara', 'Ankara Üniversitesi', 'Ankara University', 'Ankara Üni.', 'ogrenci.ankara.edu.tr,ankara.edu.tr', 'hidden', 5),
 	('tobb-etu', 'TOBB Ekonomi ve Teknoloji Üniversitesi', 'TOBB University of Economics and Technology', 'TOBB ETÜ', 'etu.edu.tr', 'hidden', 6),
 	('tedu', 'TED Üniversitesi', 'TED University', 'TEDÜ', 'tedu.edu.tr', 'hidden', 7),
 	('aybu', 'Ankara Yıldırım Beyazıt Üniversitesi', 'Ankara Yıldırım Beyazıt University', 'AYBÜ', 'aybu.edu.tr', 'hidden', 8);
