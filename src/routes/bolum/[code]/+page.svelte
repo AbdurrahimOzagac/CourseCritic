@@ -87,7 +87,12 @@
 		<h1 class="text-2xl font-semibold text-brand-900">{departmentName(data.department)}</h1>
 		<p class="mt-1 max-w-2xl text-slate-600">{m.home_intro()}</p>
 	</div>
-	<a href="/ders/oner?bolum={data.department.code}" class="text-sm">{m.suggest_course_link()}</a>
+	<div class="flex flex-col items-start gap-1 sm:items-end">
+		<span class="text-sm text-slate-600">{m.suggest_course_question()}</span>
+		<a href="/ders/oner?bolum={data.department.code}" class="btn btn-primary no-underline"
+			>+ {m.add_course()}</a
+		>
+	</div>
 </div>
 
 <div class="mb-4 flex flex-wrap items-end gap-3 card p-3">
@@ -196,8 +201,11 @@
 				<tr>
 					<td colspan="6" class="py-8 text-center text-slate-500">
 						{#if !data.courses.length}
-							{m.department_courses_empty()}
-							<a href="/ders/oner?bolum={data.department.code}" class="ml-1">{m.add_course()}</a>
+							<p>{m.department_courses_empty()}</p>
+							<a
+								href="/ders/oner?bolum={data.department.code}"
+								class="mt-3 btn inline-block btn-primary no-underline">+ {m.add_course()}</a
+							>
 						{:else}
 							{m.no_courses_found()}
 						{/if}

@@ -22,7 +22,7 @@
 	"search_no_results": "Sonuç bulunamadı.",
 	"home_title": "Dersler",
 	"home_intro": "Dersleri alan öğrencilerin değerlendirmeleri. Her değerlendirme bir ders, hoca ve döneme aittir.",
-	"suggest_course_link": "Listede olmayan bir ders mi var? Ekle",
+	"suggest_course_question": "Listede olmayan bir ders mi var?",
 	"filter_search": "Listede ara",
 	"filter_search_placeholder": "Kod, ad ya da hoca",
 	"filter_year_level": "Sınıf",

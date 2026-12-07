@@ -22,7 +22,7 @@
 	"search_no_results": "No results.",
 	"home_title": "Courses",
 	"home_intro": "Reviews from students who took the courses. Every review belongs to a course, an instructor and a term.",
-	"suggest_course_link": "Course missing? Add it",
+	"suggest_course_question": "Course missing from the list?",
 	"filter_search": "Filter",
 	"filter_search_placeholder": "Code, name or instructor",
 	"filter_year_level": "Year",
