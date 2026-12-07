@@ -72,7 +72,34 @@ describe('migrations', () => {
 		}
 		expect(columns(db, 'login_codes')).not.toContain('email_hash');
 		expect(columns(db, 'reports')).not.toContain('user_id');
-		expect(columns(db, 'users')).toEqual(['id', 'email_hash']);
+		// Hesapta e-posta özeti dışında sadece e-posta alan adından çıkan üniversite durur
+		expect(columns(db, 'users')).toEqual(['id', 'email_hash', 'university_id']);
+	});
+
+	it("0011 mevcut verileri Hacettepe'ye bağlar", () => {
+		const db = migratedDb('0011');
+		db.exec(`
+			INSERT INTO departments (id, code, university, name_tr, name_en) VALUES ('d', 'matematik', 'U', 'B', 'B');
+			INSERT INTO courses (id, department_id, code, slug, name_tr) VALUES ('c', 'd', 'MAT 1', 'mat1', 'Ders');
+			INSERT INTO instructors (id, name, slug) VALUES ('i', 'Hoca', 'hoca');
+			INSERT INTO users (id, email_hash) VALUES ('u1', 'h1');
+		`);
+		applyFile(
+			db,
+			files.find((f) => f.startsWith('0011'))!
+		);
+		for (const t of ['departments', 'courses', 'instructors', 'users']) {
+			expect(db.prepare(`SELECT university_id AS u FROM ${t}`).all()).toEqual([{ u: 'hacettepe' }]);
+		}
+		// Aynı kod başka üniversitede tekrar kullanılabilir, aynı üniversitede kullanılamaz
+		db.exec(`INSERT INTO departments (id, university_id, code, name_tr, name_en) VALUES ('d2', 'odtu', 'matematik', 'B', 'B');
+			INSERT INTO courses (id, university_id, department_id, code, slug, name_tr) VALUES ('c2', 'odtu', 'd2', 'MAT 1', 'mat1', 'D');`);
+		expect(() =>
+			db.exec(
+				`INSERT INTO courses (id, university_id, department_id, code, slug, name_tr) VALUES ('c3', 'odtu', 'd2', 'MAT 1', 'mat1', 'D')`
+			)
+		).toThrow();
+		expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
 	});
 
 	// Tablo yeniden kurma, D1'de (yabancı anahtarlar kapatılamaz) üst tabloyu silerken bağlı satırları zincirleme

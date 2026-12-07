@@ -6,6 +6,8 @@ import { courseToFields, listDepartments, updateCourse } from '#lib/server/cours
 import { courseSuggestions, courses } from '#lib/server/db/schema.ts';
 import { isUniqueViolation } from '#lib/server/db/errors.ts';
 import { getCourseBySlug } from '#lib/server/queries.ts';
+import { currentUniversity, requireOwnUniversity } from '#lib/server/scope.ts';
+import { courseUrl, uniUrl } from '#lib/urls.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 type Errors = Record<string, string>;
@@ -17,11 +19,13 @@ async function reviewCount(db: App.Locals['db'], courseId: string) {
 	return n;
 }
 
-export const load: PageServerLoad = async ({ locals, params, url }) => {
+export const load: PageServerLoad = async (event) => {
+	const { locals, params, url } = event;
 	if (!locals.user) redirect(303, `/giris?r=${encodeURIComponent(url.pathname)}`);
-	const course = await getCourseBySlug(locals.db, params.slug);
+	const university = requireOwnUniversity(event);
+	const course = await getCourseBySlug(locals.db, university.id, params.slug);
 	if (!course) error(404, 'Ders bulunamadı');
-	const departments = await listDepartments(locals.db);
+	const departments = await listDepartments(locals.db, university.id);
 	const isAdmin = locals.user.role === 'admin';
 	return {
 		slug: course.slug,
@@ -37,9 +41,11 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 };
 
 export const actions: Actions = {
-	save: async ({ locals, params, request }) => {
+	save: async (event) => {
+		const { locals, params, request } = event;
 		if (!locals.user) redirect(303, '/giris');
-		const course = await getCourseBySlug(locals.db, params.slug);
+		const university = requireOwnUniversity(event);
+		const course = await getCourseBySlug(locals.db, university.id, params.slug);
 		if (!course) error(404);
 
 		const form = await request.formData();
@@ -48,8 +54,8 @@ export const actions: Actions = {
 
 		if (locals.user.role === 'admin') {
 			try {
-				const slug = await updateCourse(locals.db, course.id, parsed.data);
-				redirect(303, `/ders/${slug}`);
+				const slug = await updateCourse(locals.db, course, parsed.data);
+				redirect(303, courseUrl(university.id, slug));
 			} catch (e) {
 				if (isUniqueViolation(e)) return fail(409, { errors: { code: 'invalid' } as Errors });
 				throw e;
@@ -71,11 +77,12 @@ export const actions: Actions = {
 	delete: async (event) => {
 		requireAdmin(event);
 		const db = event.locals.db;
-		const course = await getCourseBySlug(db, event.params.slug);
+		const university = currentUniversity(event);
+		const course = await getCourseBySlug(db, university.id, event.params.slug);
 		if (!course) error(404);
 		if ((await reviewCount(db, course.id)) > 0)
 			return fail(409, { errors: { delete: 'has_reviews' } as Errors });
 		await db.delete(courses).where(eq(courses.id, course.id));
-		redirect(303, '/');
+		redirect(303, uniUrl(university.id));
 	}
 };

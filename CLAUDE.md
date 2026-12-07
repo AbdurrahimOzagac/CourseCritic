@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 DersSeç / CourseCritic: öğrencilerin ders + hoca + dönem bazında değerlendirme yaptığı site. Kapsam: Hacettepe'nin
-tüm bölümleri. Katalog `seed/*.csv` → `scripts/make-catalog-sql.py`.
+tüm bölümleri; diğer üniversiteler gizli eklenmiş (admin panelinden açılır). Katalog `seed/*.csv` →
+`scripts/make-catalog-sql.py <üniversite>`.
 Ürün kararları: PLAN.md (karar değişince güncelle). Kurulum ve yapı: README.md.
 
 ## Komutlar
@@ -23,7 +24,11 @@ tüm bölümleri. Katalog `seed/*.csv` → `scripts/make-catalog-sql.py`.
 - Bildirimler kişiyi `reporterKey(secret, reviewId, emailHash)` ile tanır, `user_id` ile değil (hesap silinince
   `user_id` boşalır, bildirim sayılmaya devam eder). Gizleme kararı `dismissed = 0` bildirimler sayılarak verilir.
 - Kullanıcı silmek için `deleteUser` / `banUser` kullan.
-- Ana sayfa fakülte → bölüm seçimi (`/?fakulte=`), dersler bölüm sayfasında (`/bolum/[kod]`). Son bakılan bölüm sadece
+- Çok üniversite: sayfalar `src/routes/[uni=uni]/` altında (eşleyici `src/params.ts`; yeni kök yol eklersen `RESERVED`'a yaz).
+  Bağlantıları `#lib/urls.ts` ile kur. Gizli üniversite kontrolü `hooks.server.ts`'te (`universityForRequest`), sorgular
+  `universityId` ile sınırlanır. Yazma işlemleri `requireOwnUniversity(event)` (öğrenci sadece kendi üniversitesi).
+  Öğrenci alan adları `universities.domains` içinde (admin panelinden), `wrangler.jsonc`'ta değil.
+- Ana sayfa fakülte → bölüm seçimi (`/<uni>?fakulte=`, tek üniversite açıkken `/`), dersler bölüm sayfasında (`/<uni>/bolum/[kod]`). Son bakılan bölüm sadece
   tarayıcıda (localStorage) tutulur; hesaba ya da sunucuya kullanıcıyla bağlı yazılmaz.
 - Öğrencinin eklediği ders (`createCourse`) ekleyene bağlanmaz.
 - Öğrencinin eklediği hoca `addInstructorForStudent` ile "beklemede" açılır; farklı 2 öğrenci kullanınca `confirmInstructorIfUsed`

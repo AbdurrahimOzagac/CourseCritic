@@ -3,6 +3,27 @@ import { slugify } from './text';
 /** Ana sayfadaki "son baktığın bölüm" kısayolu. Sadece bu tarayıcıda tutulur, sunucuya gitmez. */
 export const LAST_DEPARTMENT_KEY = 'derssec:bolum';
 
+/** Değer `üniversite/bölüm`; eski kayıtlar sadece bölüm kodudur (Hacettepe). */
+export function readLastDepartment(): { uni: string; code: string } | null {
+	try {
+		const raw = localStorage.getItem(LAST_DEPARTMENT_KEY);
+		if (!raw) return null;
+		const [uni, code] = raw.includes('/') ? raw.split('/', 2) : ['hacettepe', raw];
+		return { uni, code };
+	} catch {
+		// Tarayıcı depolaması kapalıysa kısayol gösterilmez
+		return null;
+	}
+}
+
+export function writeLastDepartment(uni: string, code: string) {
+	try {
+		localStorage.setItem(LAST_DEPARTMENT_KEY, `${uni}/${code}`);
+	} catch {
+		// Tarayıcı depolaması kapalı
+	}
+}
+
 /**
  * Bölüm olmayan birimler (Ortak Zorunlu Dersler, SEC) bu fakülte adı altında durur. Ana sayfada fakülte listesinde
  * değil, ayrı bir "bölüm dışı dersler" başlığında gösterilir.

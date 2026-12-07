@@ -140,7 +140,7 @@ Her kriterin kendi etiketleri vardır. Etiketler taslaktır.
 - Bölüm dışı iki birim: **Üniversite Seçmeli Dersleri (SEC)** ve **Ortak Zorunlu Dersler** (TKD, AİT, İNG, BEB, MÜH, TRK).
   Servis dersleri dersi veren bölümün altındadır (MAT → Matematik, FİZ → Fizik Müh., İST → İstatistik).
 - Ana sayfa bir seçim ekranıdır: önce **fakülte**, sonra aynı sayfada **bölüm** seçilir (`/?fakulte=…`). Dersler hemen
-  görünmez; her bölümün kendi sayfası vardır (`/bolum/matematik`), "Listede ara" ve sınıf/tür süzgeçleri oradadır.
+  görünmez; her bölümün kendi sayfası vardır (`/hacettepe/bolum/matematik`), "Listede ara" ve sınıf/tür süzgeçleri oradadır.
 - Ortak zorunlu dersler ve SEC dersleri fakülte listesinin altında "Bölüm dışı dersler" başlığındadır.
 - Tüm derslerde ve hocalarda genel arama üstteki arama çubuğuyla yapılır (eski BBM kodlarıyla aramak da buradan).
 - Son bakılan bölüm tarayıcıda hatırlanır ve ana sayfada kısayol olarak çıkar, **hesaba yazılmaz** (anonimlik).
@@ -152,6 +152,25 @@ Her kriterin kendi etiketleri vardır. Etiketler taslaktır.
   (BBM → CMP ile aynı yaklaşım).
 - SEC listesi Seçmeli Dersler Koordinatörlüğü'nün "verilen tüm SEC dersleri" sayfasından alındı; her ders her dönem
   açılmayabilir.
+
+## Çok üniversiteli yapı (Aralık 2026)
+
+- Tek site, tek veritabanı. Adresler üniversiteyle başlar: `/hacettepe/bolum/matematik`, `/hacettepe/ders/cmp101`,
+  `/hacettepe/hoca/…`. Eski adresler (`/bolum/…`, `/ders/…`, `/hoca/…`, `/?bolum=`) 301 ile Hacettepe'ye yönlenir.
+- Üniversiteler `universities` tablosunda; her birinin durumu **açık** ya da **gizli**dir. Gizli üniversitenin sayfaları
+  herkese 404 verir, sadece admin önizler. Açma/gizleme ve öğrenci e-posta alan adları admin panelinde
+  (**Üniversiteler** sekmesi); açmak tek tık. Alan adı girilmemiş üniversite açılamaz, son açık üniversite gizlenemez.
+- Eklenen (gizli) üniversiteler: ODTÜ, Bilkent, Gazi, Ankara, TOBB ETÜ, TEDÜ, AYBÜ. Önceden yazılan alan adları
+  tahmindir; açmadan önce öğrenci adresleri doğrulanmalı (ör. ODTÜ `metu.edu.tr`, Bilkent `ug.bilkent.edu.tr`).
+- Tek üniversite açıkken ana sayfa doğrudan o üniversitenin fakülte seçimidir (bugünkü görünüm). Birden çok açıkken
+  önce üniversite seçilir. Başlıktaki alt yazı bulunulan üniversiteyi gösterir.
+- **Herkes kendi üniversitesi:** öğrenci sadece e-posta alan adının üniversitesinde değerlendirme yazar, ders ekler, ders
+  düzeltmesi önerir (diğerlerini okuyabilir). Üniversite girişte alan adından bulunur ve her girişte yeniden yazılır.
+- Bölüm kodu, ders ve hoca adresleri üniversite başına tektir (iki üniversitede de `cmp101` olabilir).
+- Arama varsayılan olarak bulunulan üniversitede, "Tüm üniversitelerde ara" ile hepsinde.
+- Diğer üniversitelerin kataloğu: Gazi ve AYBÜ Hacettepe ile aynı Bologna sistemini kullanır; ODTÜ (catalog.metu.edu.tr),
+  Bilkent (catalog + STARS, hocalarıyla) ve TOBB ETÜ (bölüm müfredat sayfaları) ayrı ayrı okunur. TEDÜ ve Ankara'nın
+  derslerini şimdilik öğrenciler ekler.
 
 ## Ders kataloğu ve BBM → CMP geçişi (Kasım 2026)
 

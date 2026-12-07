@@ -10,7 +10,8 @@
 		['/admin/hocalar', m.admin_instructors],
 		['/admin/oneriler', m.admin_suggestions],
 		['/admin/esdegerler', m.admin_equivalents],
-		['/admin/ice-aktar', m.admin_import]
+		['/admin/ice-aktar', m.admin_import],
+		['/admin/universiteler', m.admin_universities]
 	] as const;
 </script>
 

@@ -149,3 +149,7 @@ export function departmentName(d: { nameTr: string; nameEn: string }): string {
 export function facultyName(d: { facultyTr: string | null; facultyEn: string | null }): string {
 	return (getLocale() === 'en' ? d.facultyEn || d.facultyTr : d.facultyTr || d.facultyEn) ?? '';
 }
+
+export function universityName(u: { nameTr: string; nameEn: string }): string {
+	return getLocale() === 'en' ? u.nameEn : u.nameTr;
+}

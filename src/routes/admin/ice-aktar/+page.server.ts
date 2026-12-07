@@ -6,7 +6,18 @@ import { UnknownDepartmentError, upsertCourse } from '#lib/server/courses.ts';
 import { courseInstructors, courses } from '#lib/server/db/schema.ts';
 import { findOrCreateInstructor } from '#lib/server/instructors.ts';
 import { courseSlug } from '#lib/text.ts';
-import type { Actions } from './$types';
+import { eq } from 'drizzle-orm';
+import { listUniversities, pickUniversity } from '#lib/server/universities.ts';
+import type { Actions, PageServerLoad } from './$types';
+
+/** İçe aktarma seçili üniversiteye yapılır (`?uni=`, formda gizli alan). */
+export const load: PageServerLoad = async ({ locals, url }) => ({
+	uni: pickUniversity(await listUniversities(locals.db), url.searchParams.get('uni')).id
+});
+
+async function formUniversity(event: { locals: App.Locals }, form: FormData) {
+	return pickUniversity(await listUniversities(event.locals.db), String(form.get('uni') ?? ''));
+}
 
 const KIND_ALIASES: Record<string, string> = {
 	zorunlu: 'compulsory',
@@ -29,7 +40,9 @@ async function readCsv(form: FormData): Promise<string> {
 export const actions: Actions = {
 	courses: async (event) => {
 		requireAdmin(event);
-		const rows = parseCsv(await readCsv(await event.request.formData()));
+		const form = await event.request.formData();
+		const university = await formUniversity(event, form);
+		const rows = parseCsv(await readCsv(form));
 		if (!rows.length) return fail(400, { kind: 'courses', error: 'empty' });
 
 		let created = 0;
@@ -48,7 +61,7 @@ export const actions: Actions = {
 				continue;
 			}
 			try {
-				const r = await upsertCourse(event.locals.db, parsed.data);
+				const r = await upsertCourse(event.locals.db, university.id, parsed.data);
 				if (r.created) created++;
 				else updated++;
 			} catch (e) {
@@ -61,12 +74,15 @@ export const actions: Actions = {
 
 	instructors: async (event) => {
 		requireAdmin(event);
-		const rows = parseCsv(await readCsv(await event.request.formData()));
+		const form = await event.request.formData();
+		const university = await formUniversity(event, form);
+		const rows = parseCsv(await readCsv(form));
 		if (!rows.length) return fail(400, { kind: 'instructors', error: 'empty' });
 
 		const allCourses = await event.locals.db
 			.select({ id: courses.id, slug: courses.slug })
-			.from(courses);
+			.from(courses)
+			.where(eq(courses.universityId, university.id));
 		const bySlug = new Map(allCourses.map((c) => [c.slug, c.id]));
 
 		let processed = 0;
@@ -80,6 +96,7 @@ export const actions: Actions = {
 			}
 			const instructor = await findOrCreateInstructor(
 				event.locals.db,
+				university.id,
 				{ name },
 				{ status: 'approved' }
 			);

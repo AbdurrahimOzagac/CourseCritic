@@ -5,6 +5,7 @@ import { requireAdmin } from '#lib/server/admin.ts';
 import { courseToFields, updateCourse, upsertCourse } from '#lib/server/courses.ts';
 import { courseSuggestions, courses, departments } from '#lib/server/db/schema.ts';
 import { isUniqueViolation } from '#lib/server/db/errors.ts';
+import { LEGACY_UNIVERSITY } from '#lib/server/universities.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -23,6 +24,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 				id: suggestion.id,
 				note: suggestion.note,
 				courseSlug: course?.slug ?? null,
+				universityId: course?.universityId ?? null,
 				isNew: !course,
 				changes: COURSE_FIELD_KEYS.filter(
 					(k) => !current || (current[k] ?? null) !== (proposed[k] ?? null)
@@ -44,9 +46,13 @@ export const actions: Actions = {
 		const s = await db.query.courseSuggestions.findFirst({ where: eq(courseSuggestions.id, id) });
 		if (!s) return fail(404);
 		const fields = JSON.parse(s.payload) as CourseFields;
+		const course = s.courseId
+			? await db.query.courses.findFirst({ where: eq(courses.id, s.courseId) })
+			: null;
 		try {
-			if (s.courseId) await updateCourse(db, s.courseId, fields);
-			else await upsertCourse(db, fields);
+			if (course) await updateCourse(db, course, fields);
+			// Eski "yeni ders" önerileri (ders artık doğrudan eklenir) çok üniversiteli yapıdan önce, Hacettepe için
+			else await upsertCourse(db, LEGACY_UNIVERSITY, fields);
 		} catch (e) {
 			if (isUniqueViolation(e)) return fail(409, { error: 'code_conflict' });
 			throw e;

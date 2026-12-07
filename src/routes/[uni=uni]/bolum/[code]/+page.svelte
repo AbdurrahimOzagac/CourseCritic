@@ -9,7 +9,9 @@
 		kindName,
 		scaleLabel
 	} from '#lib/i18n.ts';
-	import { facultyKey, LAST_DEPARTMENT_KEY } from '#lib/departments.ts';
+	import { facultyKey, writeLastDepartment } from '#lib/departments.ts';
+	import { page } from '$app/state';
+	import { addCourseUrl, courseUrl, facultyUrl, uniUrl } from '#lib/urls.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { matchesQuery } from '#lib/text.ts';
 	import type { PageProps } from './$types';
@@ -25,13 +27,11 @@
 	let sortDesc = $state(false);
 
 	// Ana sayfada "son baktığın bölüm" kısayolu için bu tarayıcıda hatırlanır. Hesaba yazılmaz.
-	onMount(() => {
-		try {
-			localStorage.setItem(LAST_DEPARTMENT_KEY, data.department.code);
-		} catch {
-			// Tarayıcı depolaması kapalıysa kısayol gösterilmez
-		}
-	});
+	onMount(() => writeLastDepartment(uni, data.department.code));
+
+	const uni = $derived(data.university.id);
+	// Ders ekleme: giriş yapmamışsa (girişe yönlendirilir) ya da kendi üniversitesiyse
+	const canAdd = $derived(!page.data.user || data.canContribute);
 
 	const levels = $derived(
 		[...new Set(data.courses.map((c) => c.yearLevel).filter((l): l is number => l !== null))].sort()
@@ -78,8 +78,8 @@
 </svelte:head>
 
 <nav class="mb-4 text-sm text-slate-500">
-	<a href="/">{m.nav_departments()}</a> /
-	<a href="/?fakulte={facultyKey(data.department)}">{facultyName(data.department)}</a>
+	<a href={uniUrl(uni)}>{m.nav_departments()}</a> /
+	<a href={facultyUrl(uni, facultyKey(data.department))}>{facultyName(data.department)}</a>
 </nav>
 
 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -87,12 +87,14 @@
 		<h1 class="text-2xl font-semibold text-brand-900">{departmentName(data.department)}</h1>
 		<p class="mt-1 max-w-2xl text-slate-600">{m.home_intro()}</p>
 	</div>
-	<div class="flex flex-col items-start gap-1 sm:items-end">
-		<span class="text-sm text-slate-600">{m.suggest_course_question()}</span>
-		<a href="/ders/oner?bolum={data.department.code}" class="btn btn-primary no-underline"
-			>+ {m.add_course()}</a
-		>
-	</div>
+	{#if canAdd}
+		<div class="flex flex-col items-start gap-1 sm:items-end">
+			<span class="text-sm text-slate-600">{m.suggest_course_question()}</span>
+			<a href={addCourseUrl(uni, data.department.code)} class="btn btn-primary no-underline"
+				>+ {m.add_course()}</a
+			>
+		</div>
+	{/if}
 </div>
 
 <div class="mb-4 flex flex-wrap items-end gap-3 card p-3">
@@ -152,7 +154,7 @@
 			{#each rows as c (c.id)}
 				<tr>
 					<td class="min-w-56">
-						<a href="/ders/{c.slug}" class="font-medium">
+						<a href={courseUrl(uni, c.slug)} class="font-medium">
 							<span class="text-slate-500 tabular-nums">{c.code}</span>
 							{courseName(c)}
 						</a>
@@ -170,7 +172,8 @@
 					<td class="min-w-40">
 						{#each c.instructors as i (i.id)}
 							<div>
-								<a href="/ders/{c.slug}?hoca={i.slug}" class="text-slate-700">{instructorName(i)}</a
+								<a href="{courseUrl(uni, c.slug)}?hoca={i.slug}" class="text-slate-700"
+									>{instructorName(i)}</a
 								>
 							</div>
 						{:else}
@@ -202,10 +205,12 @@
 					<td colspan="6" class="py-8 text-center text-slate-500">
 						{#if !data.courses.length}
 							<p>{m.department_courses_empty()}</p>
-							<a
-								href="/ders/oner?bolum={data.department.code}"
-								class="mt-3 btn inline-block btn-primary no-underline">+ {m.add_course()}</a
-							>
+							{#if canAdd}
+								<a
+									href={addCourseUrl(uni, data.department.code)}
+									class="mt-3 btn inline-block btn-primary no-underline">+ {m.add_course()}</a
+								>
+							{/if}
 						{:else}
 							{m.no_courses_found()}
 						{/if}

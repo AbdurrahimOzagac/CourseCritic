@@ -1,0 +1,8 @@
+import { redirect } from '@sveltejs/kit';
+import { LEGACY_UNIVERSITY } from '#lib/server/universities.ts';
+import type { RequestHandler } from './$types';
+
+/** Çok üniversiteli yapıdan önceki adresler: /ders/... → /hacettepe/ders/... (kalıcı yönlendirme). */
+export const GET: RequestHandler = ({ params, url }) => {
+	redirect(301, `/${LEGACY_UNIVERSITY}/ders/${params.rest}${url.search}`);
+};

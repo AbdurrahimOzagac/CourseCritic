@@ -4,9 +4,12 @@ import { requireAdmin } from '#lib/server/admin.ts';
 import { courseInstructors, courses, instructors, reviews } from '#lib/server/db/schema.ts';
 import { findOrCreateInstructor } from '#lib/server/instructors.ts';
 import { courseSlug } from '#lib/text.ts';
+import { listUniversities, pickUniversity } from '#lib/server/universities.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
+/** Hocalar üniversite bazındadır; sayfa `?uni=` ile seçilen üniversitenin hocalarını gösterir. */
+export const load: PageServerLoad = async ({ locals, url }) => {
+	const university = pickUniversity(await listUniversities(locals.db), url.searchParams.get('uni'));
 	const all = await locals.db.all<{
 		id: string;
 		slug: string;
@@ -19,9 +22,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 			(SELECT COUNT(*) FROM reviews r WHERE r.instructor_id = i.id) AS reviewCount,
 			(SELECT group_concat(c.code, ', ') FROM course_instructors ci JOIN courses c ON c.id = ci.course_id WHERE ci.instructor_id = i.id) AS courseCodes
 		FROM instructors i
+		WHERE i.university_id = ${university.id}
 		ORDER BY i.name
 	`);
 	return {
+		uni: university.id,
 		pending: all.filter((i) => i.status === 'pending'),
 		approved: all.filter((i) => i.status === 'approved')
 	};
@@ -31,8 +36,8 @@ function field(form: FormData, key: string) {
 	return String(form.get(key) ?? '').trim();
 }
 
-/** "BBM 101, BBM 102" → course id listesi */
-async function courseIdsFromCodes(db: App.Locals['db'], codes: string) {
+/** "BBM 101, BBM 102" → üniversitedeki course id listesi */
+async function courseIdsFromCodes(db: App.Locals['db'], universityId: string, codes: string) {
 	const slugs = codes
 		.split(/[,;\n]/)
 		.map((c) => courseSlug(c))
@@ -41,7 +46,7 @@ async function courseIdsFromCodes(db: App.Locals['db'], codes: string) {
 	const found = await db
 		.select({ id: courses.id, slug: courses.slug })
 		.from(courses)
-		.where(inArray(courses.slug, slugs));
+		.where(and(eq(courses.universityId, universityId), inArray(courses.slug, slugs)));
 	return {
 		ids: found.map((f) => f.id),
 		missing: slugs.filter((s) => !found.some((f) => f.slug === s))
@@ -66,6 +71,13 @@ export const actions: Actions = {
 		const target = field(form, 'target');
 		if (!target || target === id) return fail(400, { error: 'merge_target' });
 		const db = event.locals.db;
+		// Sadece aynı üniversitenin hocaları birleştirilir
+		const pair = await db
+			.select({ id: instructors.id, universityId: instructors.universityId })
+			.from(instructors)
+			.where(inArray(instructors.id, [id, target]));
+		if (pair.length !== 2 || pair[0].universityId !== pair[1].universityId)
+			return fail(400, { error: 'merge_target' });
 		// Aynı kullanıcının hedef hocaya aynı dönem için zaten değerlendirmesi varsa çakışmasın: kopyayı sil
 		await db.run(sql`
 			DELETE FROM reviews WHERE instructor_id = ${id} AND EXISTS (
@@ -94,12 +106,18 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const name = field(form, 'name');
 		if (name.length < 3) return fail(400, { error: 'name' });
+		const university = pickUniversity(await listUniversities(event.locals.db), field(form, 'uni'));
 		const instructor = await findOrCreateInstructor(
 			event.locals.db,
+			university.id,
 			{ name },
 			{ status: 'approved' }
 		);
-		const { ids, missing } = await courseIdsFromCodes(event.locals.db, field(form, 'courses'));
+		const { ids, missing } = await courseIdsFromCodes(
+			event.locals.db,
+			university.id,
+			field(form, 'courses')
+		);
 		if (ids.length) {
 			await event.locals.db
 				.insert(courseInstructors)
@@ -115,8 +133,14 @@ export const actions: Actions = {
 		const id = field(form, 'id');
 		const name = field(form, 'name');
 		if (name.length < 3) return fail(400, { error: 'name' });
-		const { ids, missing } = await courseIdsFromCodes(event.locals.db, field(form, 'courses'));
 		const db = event.locals.db;
+		const existing = await db.query.instructors.findFirst({ where: eq(instructors.id, id) });
+		if (!existing) return fail(404, { error: 'name' });
+		const { ids, missing } = await courseIdsFromCodes(
+			db,
+			existing.universityId,
+			field(form, 'courses')
+		);
 		await db.batch([
 			db.update(instructors).set({ name }).where(eq(instructors.id, id)),
 			db.delete(courseInstructors).where(eq(courseInstructors.instructorId, id)),

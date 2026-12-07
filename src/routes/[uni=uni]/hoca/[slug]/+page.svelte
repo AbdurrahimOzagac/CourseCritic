@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { courseUrl, uniUrl } from '#lib/urls.ts';
 	import { courseName, instructorName, termLabel } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { termKey } from '#lib/terms.ts';
@@ -13,7 +14,7 @@
 </svelte:head>
 
 <nav class="mb-4 text-sm text-slate-500">
-	<a href="/">{m.nav_departments()}</a> / {m.instructor()}
+	<a href={uniUrl(data.university.id)}>{m.nav_departments()}</a> / {m.instructor()}
 </nav>
 
 <h1 class="mb-1 text-3xl font-semibold text-brand-900">{name}</h1>
@@ -32,7 +33,10 @@
 			{#each data.courses as c (c.id)}
 				<tr>
 					<td>
-						<a href="/ders/{c.slug}?hoca={data.instructor.slug}" class="font-medium">
+						<a
+							href="{courseUrl(data.university.id, c.slug)}?hoca={data.instructor.slug}"
+							class="font-medium"
+						>
 							<span class="text-slate-500">{c.code}</span>
 							{courseName(c)}
 						</a>
@@ -41,10 +45,8 @@
 						<div class="flex flex-wrap gap-1">
 							{#each c.terms as t (termKey(t.academicYear, t.term))}
 								<a
-									href="/ders/{c.slug}?hoca={data.instructor.slug}&donem={termKey(
-										t.academicYear,
-										t.term
-									)}"
+									href="{courseUrl(data.university.id, c.slug)}?hoca={data.instructor
+										.slug}&donem={termKey(t.academicYear, t.term)}"
 									class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-600 hover:no-underline"
 									>{termLabel(t.academicYear, t.term)}</a
 								>

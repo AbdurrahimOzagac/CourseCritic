@@ -16,8 +16,14 @@ const CODE_TTL = 10 * 60 * 1000;
 const MAX_CODE_ATTEMPTS = 5;
 const MAX_CODES_PER_HOUR = 5;
 
-/** Sadece sunucuda kalır; istemciye en fazla `role` gönderilir. */
-export type SessionUser = { id: string; role: 'user' | 'admin'; emailHash: string };
+/** Sadece sunucuda kalır; istemciye en fazla `role` (ve üniversite) gönderilir. */
+export type SessionUser = {
+	id: string;
+	role: 'user' | 'admin';
+	emailHash: string;
+	/** E-posta alan adından çıkan üniversite; admin'in Gmail gibi adresinde `null`. */
+	universityId: string | null;
+};
 
 const adminHashCache = new Map<string, Promise<Set<string>>>();
 
@@ -77,7 +83,8 @@ export async function createLoginCode(
 	db: Db,
 	secret: string,
 	normalizedEmail: string,
-	remember: boolean
+	remember: boolean,
+	universityId: string | null
 ): Promise<RequestCodeResult> {
 	const now = Date.now();
 	// Kodlar, saatlik sınır için gereken 1 saatten fazla saklanmaz
@@ -95,7 +102,12 @@ export async function createLoginCode(
 	await db.insert(loginCodes).values({
 		id: attemptId,
 		rateKey,
-		accountSealed: await seal(secret, await emailHash(secret, normalizedEmail), attemptId),
+		// Üniversite de hesap özetiyle birlikte şifrelenir: bekleyen bir kodun hangi okuldan olduğu da okunamaz
+		accountSealed: await seal(
+			secret,
+			`${await emailHash(secret, normalizedEmail)}|${universityId ?? ''}`,
+			attemptId
+		),
 		codeHash: await hmac(secret, `code:${attemptId}:${code}`),
 		remember,
 		expiresAt: new Date(now + CODE_TTL),
@@ -149,11 +161,16 @@ export async function verifyLoginCode(
 
 	// Bu adres için bekleyen tüm kodlar silinir; hesap özeti sadece burada, kod doğrulandıktan sonra açılır
 	await db.delete(loginCodes).where(eq(loginCodes.rateKey, attempt.rateKey));
-	const accountHash = await unseal(secret, attempt.accountSealed, attemptId);
-	if (!accountHash) return { ok: false, reason: 'expired' };
+	const account = await unseal(secret, attempt.accountSealed, attemptId);
+	const [accountHash, universityId] = account?.split('|') ?? [];
+	if (!accountHash || universityId === undefined) return { ok: false, reason: 'expired' };
 	if (await isBanned(db, accountHash)) return { ok: false, reason: 'banned' };
 
-	await db.insert(users).values({ emailHash: accountHash }).onConflictDoNothing();
+	// Üniversite her girişte alan adına göre yeniden yazılır
+	await db
+		.insert(users)
+		.values({ emailHash: accountHash, universityId: universityId || null })
+		.onConflictDoUpdate({ target: users.emailHash, set: { universityId: universityId || null } });
 	const user = await db.query.users.findFirst({
 		where: eq(users.emailHash, accountHash),
 		columns: { id: true }
@@ -195,6 +212,7 @@ export async function validateSession(
 		.select({
 			userId: users.id,
 			emailHash: users.emailHash,
+			universityId: users.universityId,
 			expiresAt: sessions.expiresAt,
 			persistent: sessions.persistent
 		})
@@ -217,7 +235,8 @@ export async function validateSession(
 	return {
 		id: row.userId,
 		role: admins.has(row.emailHash) ? 'admin' : 'user',
-		emailHash: row.emailHash
+		emailHash: row.emailHash,
+		universityId: row.universityId
 	};
 }
 

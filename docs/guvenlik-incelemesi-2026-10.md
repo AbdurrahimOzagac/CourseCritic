@@ -74,6 +74,7 @@ Düzeltmeler 26 Ekim 2026'da canlıya alındı (Worker sürümü `0f01ddf9`, mig
   değerlendirme yazar ya da banlandıktan sonra yeni bir etiketle geri döner.
 - **Düzeltme:** Adresin `@` öncesi kısmında sadece harf, rakam, nokta, tire ve alt çizgi kabul edilir. Alan adı
   `ALLOWED_EMAIL_DOMAINS` listesiyle tam eşleşmeli; alt alan adı ancak listeye açıkça yazılırsa kabul edilir.
+  (Aralık 2026: liste `universities.domains` tablosuna taşındı, kural aynı.)
 
 ## 5. Hesap silip yeniden açarak tek kişi yorum gizletebiliyor
 

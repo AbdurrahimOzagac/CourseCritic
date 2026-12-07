@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { courseUrl, uniUrl } from '#lib/urls.ts';
 	import { enhance } from '$app/forms';
 	import ScaleInput from '#lib/components/ScaleInput.svelte';
 	import {
@@ -112,7 +113,8 @@
 </svelte:head>
 
 <nav class="mb-4 text-sm text-slate-500">
-	<a href="/">{m.nav_departments()}</a> / <a href="/ders/{data.course.slug}">{data.course.code}</a>
+	<a href={uniUrl(data.university.id)}>{m.nav_departments()}</a> /
+	<a href={courseUrl(data.university.id, data.course.slug)}>{data.course.code}</a>
 	/
 	{e ? m.edit_review() : m.write_review()}
 </nav>
@@ -383,7 +385,9 @@
 	{/if}
 
 	<div class="flex justify-end gap-3">
-		<a href="/ders/{data.course.slug}" class="btn btn-secondary">{m.cancel()}</a>
+		<a href={courseUrl(data.university.id, data.course.slug)} class="btn btn-secondary"
+			>{m.cancel()}</a
+		>
 		<button class="btn btn-primary" disabled={submitting || flagged.length > 0}>
 			{e ? m.save() : m.submit_review()}
 		</button>

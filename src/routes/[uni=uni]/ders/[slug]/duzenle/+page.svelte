@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { courseUrl, uniUrl } from '#lib/urls.ts';
 	import { enhance } from '$app/forms';
 	import CourseFieldsForm from '#lib/components/CourseFieldsForm.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -12,7 +13,8 @@
 </svelte:head>
 
 <nav class="mb-4 text-sm text-slate-500">
-	<a href="/">{m.nav_departments()}</a> / <a href="/ders/{data.slug}">{data.fields.code}</a> / {m.edit()}
+	<a href={uniUrl(data.university.id)}>{m.nav_departments()}</a> /
+	<a href={courseUrl(data.university.id, data.slug)}>{data.fields.code}</a> / {m.edit()}
 </nav>
 <h1 class="mb-2 text-2xl font-semibold text-brand-900">
 	{data.isAdmin ? m.edit_course() : m.suggest_course_edit()}
@@ -22,7 +24,9 @@
 {#if form?.suggested}
 	<div class="max-w-3xl card p-6">
 		<p class="text-green-800">{m.suggestion_thanks()}</p>
-		<a href="/ders/{data.slug}" class="mt-3 inline-block">{m.back_to_course()}</a>
+		<a href={courseUrl(data.university.id, data.slug)} class="mt-3 inline-block"
+			>{m.back_to_course()}</a
+		>
 	</div>
 {:else}
 	<form method="POST" action="?/save" class="flex max-w-3xl flex-col gap-4 card p-5" use:enhance>
@@ -34,7 +38,7 @@
 			</div>
 		{/if}
 		<div class="flex justify-end gap-3">
-			<a href="/ders/{data.slug}" class="btn btn-secondary">{m.cancel()}</a>
+			<a href={courseUrl(data.university.id, data.slug)} class="btn btn-secondary">{m.cancel()}</a>
 			<button class="btn btn-primary">{data.isAdmin ? m.save() : m.send_suggestion()}</button>
 		</div>
 	</form>

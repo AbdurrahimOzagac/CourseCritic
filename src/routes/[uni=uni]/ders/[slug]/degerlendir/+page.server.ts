@@ -12,16 +12,20 @@ import {
 import { parseReviewForm } from '#lib/review-form.ts';
 import { selectableYears } from '#lib/terms.ts';
 import { isUniqueViolation } from '#lib/server/db/errors.ts';
+import { requireOwnUniversity } from '#lib/server/scope.ts';
+import { courseUrl } from '#lib/urls.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, params, url }) => {
+export const load: PageServerLoad = async (event) => {
+	const { locals, params, url } = event;
 	if (!locals.user) redirect(303, `/giris?r=${encodeURIComponent(url.pathname + url.search)}`);
+	const university = requireOwnUniversity(event);
 
-	const course = await getCourseBySlug(locals.db, params.slug);
+	const course = await getCourseBySlug(locals.db, university.id, params.slug);
 	if (!course) error(404, 'Ders bulunamadı');
 
 	const [all, linked, instructorAdds] = await Promise.all([
-		listApprovedInstructors(locals.db),
+		listApprovedInstructors(locals.db, university.id),
 		courseInstructorIds(locals.db, course.id),
 		addAllowance(locals.db, locals.env.AUTH_SECRET, 'instructor', locals.user.emailHash)
 	]);
@@ -87,9 +91,11 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ locals, params, request, url }) => {
+	default: async (event) => {
+		const { locals, params, request, url } = event;
 		if (!locals.user) redirect(303, `/giris?r=${encodeURIComponent(url.pathname)}`);
-		const course = await getCourseBySlug(locals.db, params.slug);
+		const university = requireOwnUniversity(event);
+		const course = await getCourseBySlug(locals.db, university.id, params.slug);
 		if (!course) error(404);
 
 		const form = await request.formData();
@@ -100,8 +106,10 @@ export const actions: Actions = {
 		let instructorId: string;
 		let instructorPending = false;
 		if ('id' in data.instructor) {
+			// Hoca aynı üniversiteden olmalı
 			const found = await locals.db.query.instructors.findFirst({
-				where: (t, { eq }) => eq(t.id, (data.instructor as { id: string }).id)
+				where: (t, { and, eq }) =>
+					and(eq(t.id, (data.instructor as { id: string }).id), eq(t.universityId, university.id))
 			});
 			if (!found) return fail(400, { errors: { instructor: 'invalid' as const }, profanity: [] });
 			instructorId = found.id;
@@ -113,6 +121,7 @@ export const actions: Actions = {
 				locals.db,
 				locals.env.AUTH_SECRET,
 				locals.user.emailHash,
+				university.id,
 				data.instructor.name
 			);
 			if (!created.ok) {
@@ -170,7 +179,7 @@ export const actions: Actions = {
 		});
 		redirect(
 			303,
-			`/ders/${course.slug}?${instructorPending ? 'bekliyor=1' : `hoca=${instructor?.slug ?? ''}`}`
+			`${courseUrl(university.id, course.slug)}?${instructorPending ? 'bekliyor=1' : `hoca=${instructor?.slug ?? ''}`}`
 		);
 	}
 };

@@ -60,10 +60,12 @@ npm run db:generate    # schema.ts değişince yeni migration üretir (migration
 
 Hacettepe kataloğu (bölümler, CMP / AID / ELE / MTK / MAT / ortak dersler, SEC dersleri ve hocaları) `seed/` altındaki
 CSV dosyalarındadır ve tek bir SQL dosyasıyla yüklenir. Betik tekrar çalıştırılabilir; var olan derslere dokunmaz.
-Kaynaklar betiğin başında yazılıdır.
+Kaynaklar betiğin başında yazılıdır. Başka bir üniversite için
+`seed/departments.<uni>.csv`, `seed/courses.<uni>.csv`, `seed/instructors.<uni>.csv` hazırlanıp betik o üniversitenin
+kimliğiyle (`odtu`, `bilkent`…) çalıştırılır; üniversite admin panelinden açılana kadar gizli kalır.
 
 ```bash
-python3 scripts/make-catalog-sql.py > /tmp/catalog.sql
+python3 scripts/make-catalog-sql.py hacettepe > /tmp/catalog.sql
 npx wrangler d1 execute DB --local --file=/tmp/catalog.sql     # canlı için --remote
 ```
 
@@ -89,7 +91,8 @@ src/lib/i18n.ts             etiketler ve dönem/hoca adı biçimleri
 src/lib/server/auth.ts      giriş kodu, oturum, ban
 src/lib/server/queries.ts   ders listesi, ders sayfası, hoca sayfası sorguları
 src/lib/server/db/schema.ts veritabanı şeması
-src/routes/                 sayfalar (Türkçe yollar: /ders, /hoca, /giris, /admin…)
+src/routes/                 sayfalar (/<uni>/ders, /<uni>/hoca, /giris, /admin…)
+src/params.ts               [uni] adres eşleyicisi
 messages/{tr,en}.json       arayüz metinleri
 migrations/                 D1 migration'ları (drizzle-kit üretir, wrangler uygular)
 ```

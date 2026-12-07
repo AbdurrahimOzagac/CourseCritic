@@ -2,15 +2,17 @@ import { fail, redirect } from '@sveltejs/kit';
 import { dev } from '$app/env';
 import { m } from '#lib/paraglide/messages.js';
 import { createLoginCode, LOGIN_COOKIE } from '#lib/server/auth.ts';
-import { isAllowedEmail, normalizeEmail, parseDomainList } from '#lib/email.ts';
+import { emailDomain, normalizeEmail, parseDomainList } from '#lib/email.ts';
+import { activeDomains, listUniversities, universityForDomain } from '#lib/server/universities.ts';
 import { sendLoginCode } from '#lib/server/mail.ts';
 import { safeRedirectPath } from '#lib/server/redirect.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	if (locals.user) redirect(303, safeRedirectPath(url.searchParams.get('r')));
 	return {
-		domains: parseDomainList(locals.env.ALLOWED_EMAIL_DOMAINS),
+		// Sadece açık üniversitelerin alan adları (gizli üniversitenin öğrencisi giriş yapamaz)
+		domains: activeDomains(await listUniversities(locals.db)),
 		r: safeRedirectPath(url.searchParams.get('r'))
 	};
 };
@@ -20,11 +22,14 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const email = normalizeEmail(String(form.get('email') ?? ''));
 		const r = safeRedirectPath(String(form.get('r') ?? ''));
-		const domains = parseDomainList(locals.env.ALLOWED_EMAIL_DOMAINS);
+		const domain = emailDomain(email);
+		const university = domain
+			? universityForDomain(await listUniversities(locals.db), domain)
+			: null;
 
 		// Admin adresleri alan adı şartından muaftır (ör. Gmail ile yönetim)
 		const isAdmin = parseDomainList(locals.env.ADMIN_EMAILS).includes(email);
-		if (!isAdmin && !isAllowedEmail(email, domains)) {
+		if (!isAdmin && !university) {
 			// "+etiket" gibi ekler: alan adı doğru olsa da kabul edilmez (bkz. isAllowedEmail)
 			const tagged = /[+%]/.test(email.split('@')[0] ?? '');
 			return fail(400, { email, error: tagged ? ('tagged' as const) : ('domain' as const) });
@@ -34,7 +39,13 @@ export const actions: Actions = {
 		// öğrenebilir (ör. silinen bir yorumun yazarını tespit etmek için). Banlı adrese de kod gönderilir; "banlısın"
 		// bilgisi sadece kod doğrulandıktan sonra, yani sadece posta kutusunun sahibine gösterilir (verifyLoginCode).
 		const remember = form.get('remember') === 'on';
-		const result = await createLoginCode(locals.db, locals.env.AUTH_SECRET, email, remember);
+		const result = await createLoginCode(
+			locals.db,
+			locals.env.AUTH_SECRET,
+			email,
+			remember,
+			university?.id ?? null
+		);
 		if (!result.ok) return fail(429, { email, error: 'rate_limited' as const });
 
 		const sent = await sendLoginCode(locals.env, {

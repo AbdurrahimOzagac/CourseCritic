@@ -31,13 +31,16 @@ export interface CourseListItem {
 /** Ders–hoca eşleşmeleri: admin'in girdikleri + görünür değerlendirmelerden gelenler. */
 async function courseInstructorPairs(
 	db: Db,
-	where: { courseId?: string; instructorId?: string } = {}
+	where: { courseId?: string; instructorId?: string; departmentId?: string } = {}
 ) {
 	const filter = sql.join(
 		[
 			sql`i.status = 'approved'`,
 			where.courseId ? sql`p.course_id = ${where.courseId}` : undefined,
-			where.instructorId ? sql`p.instructor_id = ${where.instructorId}` : undefined
+			where.instructorId ? sql`p.instructor_id = ${where.instructorId}` : undefined,
+			where.departmentId
+				? sql`p.course_id IN (SELECT id FROM courses WHERE department_id = ${where.departmentId})`
+				: undefined
 		].filter(Boolean) as ReturnType<typeof sql>[],
 		sql` AND `
 	);
@@ -54,20 +57,20 @@ async function courseInstructorPairs(
 	`);
 }
 
-/** Dersler; `departmentId` verilirse sadece o bölümün dersleri. */
-export async function listCourses(db: Db, departmentId?: string): Promise<CourseListItem[]> {
+/** Bölümün dersleri (değerlendirme özetleri ve hocalarıyla). */
+export async function listCourses(db: Db, departmentId: string): Promise<CourseListItem[]> {
 	const rows = await db.all<Omit<CourseListItem, 'instructors'>>(sql`
 		SELECT c.id, c.code, c.slug, c.name_tr AS nameTr, c.name_en AS nameEn, c.year_level AS yearLevel, c.kind,
 			COUNT(r.id) AS reviewCount,
 			AVG(r.difficulty) AS difficulty, AVG(r.workload) AS workload, AVG(r.teaching_value) AS teachingValue
 		FROM courses c
 		LEFT JOIN reviews r ON r.course_id = c.id AND ${VISIBLE}
-		${departmentId ? sql`WHERE c.department_id = ${departmentId}` : sql``}
+		WHERE c.department_id = ${departmentId}
 		GROUP BY c.id
 		ORDER BY c.code
 	`);
 	const ids = new Set(rows.map((r) => r.id));
-	const pairs = await courseInstructorPairs(db);
+	const pairs = await courseInstructorPairs(db, { departmentId });
 	const byCourse = new Map<string, InstructorRef[]>();
 	for (const { courseId, ...i } of pairs) {
 		if (!ids.has(courseId)) continue;
@@ -77,8 +80,10 @@ export async function listCourses(db: Db, departmentId?: string): Promise<Course
 	return rows.map((r) => ({ ...r, instructors: byCourse.get(r.id) ?? [] }));
 }
 
-export async function getCourseBySlug(db: Db, slug: string) {
-	return db.query.courses.findFirst({ where: eq(courses.slug, slug) });
+export async function getCourseBySlug(db: Db, universityId: string, slug: string) {
+	return db.query.courses.findFirst({
+		where: and(eq(courses.universityId, universityId), eq(courses.slug, slug))
+	});
 }
 
 export async function getEquivalents(db: Db, courseId: string) {
@@ -192,9 +197,13 @@ export async function getCourseReviews(
 	}));
 }
 
-export async function getApprovedInstructorBySlug(db: Db, slug: string) {
+export async function getApprovedInstructorBySlug(db: Db, universityId: string, slug: string) {
 	return db.query.instructors.findFirst({
-		where: and(eq(instructors.slug, slug), eq(instructors.status, 'approved'))
+		where: and(
+			eq(instructors.universityId, universityId),
+			eq(instructors.slug, slug),
+			eq(instructors.status, 'approved')
+		)
 	});
 }
 
@@ -230,7 +239,7 @@ export async function getInstructorCourses(db: Db, instructorId: string) {
 	}));
 }
 
-export async function listApprovedInstructors(db: Db) {
+export async function listApprovedInstructors(db: Db, universityId: string) {
 	return db
 		.select({
 			id: instructors.id,
@@ -238,7 +247,7 @@ export async function listApprovedInstructors(db: Db) {
 			name: instructors.name
 		})
 		.from(instructors)
-		.where(eq(instructors.status, 'approved'))
+		.where(and(eq(instructors.universityId, universityId), eq(instructors.status, 'approved')))
 		.orderBy(asc(instructors.name));
 }
 

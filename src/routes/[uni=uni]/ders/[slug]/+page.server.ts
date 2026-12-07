@@ -9,12 +9,14 @@ import {
 	getCourseReviews,
 	getEquivalents
 } from '#lib/server/queries.ts';
+import { currentUniversity } from '#lib/server/scope.ts';
 import { summarizeReviews } from '#lib/summary.ts';
 import { compareTerms, parseTermKey, termKey } from '#lib/terms.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, params, url }) => {
-	const course = await getCourseBySlug(locals.db, params.slug);
+export const load: PageServerLoad = async (event) => {
+	const { locals, params, url } = event;
+	const course = await getCourseBySlug(locals.db, currentUniversity(event).id, params.slug);
 	if (!course) error(404, 'Ders bulunamadı');
 
 	const [instructors, equivalents, department] = await Promise.all([

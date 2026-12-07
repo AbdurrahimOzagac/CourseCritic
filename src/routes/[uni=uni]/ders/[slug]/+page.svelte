@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { courseUrl, departmentUrl, uniUrl } from '#lib/urls.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { COURSE_CRITERIA, INSTRUCTOR_CRITERIA, MIN_REVIEWS_FOR_SUMMARY } from '#lib/constants.ts';
@@ -34,9 +35,12 @@
 		goto(`${page.url.pathname}${qs ? '?' + qs : ''}`, { reset: false });
 	}
 
+	const uni = $derived(data.university.id);
 	const reviewHref = $derived(
-		`/ders/${course.slug}/degerlendir${data.selectedInstructor ? `?hoca=${data.selectedInstructor}` : ''}`
+		`${courseUrl(uni, course.slug, 'degerlendir')}${data.selectedInstructor ? `?hoca=${data.selectedInstructor}` : ''}`
 	);
+	// Değerlendirme sadece kendi üniversitesinin öğrencisinden (giriş yapmamışsa bağlantı girişe götürür)
+	const canReview = $derived(!page.data.user || data.canContribute);
 
 	const info = $derived(
 		[
@@ -54,9 +58,9 @@
 </svelte:head>
 
 <nav class="mb-4 text-sm text-slate-500">
-	<a href="/">{m.nav_departments()}</a> /
+	<a href={uniUrl(uni)}>{m.nav_departments()}</a> /
 	{#if data.department}
-		<a href="/bolum/{data.department.code}">{departmentName(data.department)}</a> /
+		<a href={departmentUrl(uni, data.department.code)}>{departmentName(data.department)}</a> /
 	{/if}
 	{course.code}
 </nav>
@@ -88,16 +92,25 @@
 			<div class="mt-4 rounded border border-brand-200 bg-brand-50 px-3 py-2 text-sm">
 				{m.equivalent_courses()}:
 				{#each data.equivalents as e, idx (e.id)}
-					{idx ? ', ' : ''}<a href="/ders/{e.slug}">{e.code} {courseName(e)}</a>
+					{idx ? ', ' : ''}<a href={courseUrl(uni, e.slug)}>{e.code} {courseName(e)}</a>
 				{/each}
 			</div>
 		{/if}
-		<a href="/ders/{course.slug}/duzenle" class="mt-3 inline-block text-xs text-slate-500"
-			>{m.suggest_course_edit()}</a
-		>
+		{#if canReview}
+			<a
+				href={courseUrl(uni, course.slug, 'duzenle')}
+				class="mt-3 inline-block text-xs text-slate-500">{m.suggest_course_edit()}</a
+			>
+		{/if}
 	</div>
 
-	<a href={reviewHref} class="btn btn-primary">{m.write_review()}</a>
+	{#if canReview}
+		<a href={reviewHref} class="btn btn-primary">{m.write_review()}</a>
+	{:else}
+		<p class="max-w-56 text-sm text-slate-500">
+			{m.review_own_university_only({ university: data.university.shortName })}
+		</p>
+	{/if}
 </section>
 
 {#if page.url.searchParams.has('bekliyor')}
@@ -196,7 +209,8 @@
 
 	{#if data.summary.n === 0}
 		<div class="card p-6 text-center text-slate-500">
-			{m.no_reviews_yet()} · <a href={reviewHref}>{m.be_first_reviewer()}</a>
+			{m.no_reviews_yet()}
+			{#if canReview}· <a href={reviewHref}>{m.be_first_reviewer()}</a>{/if}
 		</div>
 	{:else}
 		<p class="mb-3 text-sm text-slate-600">
@@ -263,7 +277,7 @@
 		</div>
 		<div class="flex flex-col gap-4">
 			{#each data.reviews as review (review.id)}
-				<ReviewCard {review} courseSlug={course.slug} loggedIn={!!page.data.user} />
+				<ReviewCard {review} courseHref={courseUrl(uni, course.slug)} loggedIn={!!page.data.user} />
 			{/each}
 		</div>
 	</section>

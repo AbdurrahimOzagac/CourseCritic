@@ -9,14 +9,18 @@ import {
 import { getCourseBySlug } from '#lib/server/queries.ts';
 import { addAllowance, useAddSlot } from '#lib/server/limits.ts';
 import { courseSlug } from '#lib/text.ts';
+import { requireOwnUniversity } from '#lib/server/scope.ts';
+import { courseUrl } from '#lib/urls.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 type Errors = Record<string, string>;
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async (event) => {
+	const { locals, url } = event;
 	if (!locals.user) redirect(303, `/giris?r=${encodeURIComponent(url.pathname + url.search)}`);
+	const university = requireOwnUniversity(event);
 	const isAdmin = locals.user.role === 'admin';
-	const departments = await listDepartments(locals.db);
+	const departments = await listDepartments(locals.db, university.id);
 	const preselected = url.searchParams.get('bolum') ?? '';
 	return {
 		isAdmin,
@@ -34,30 +38,35 @@ export const load: PageServerLoad = async ({ locals, url }) => {
  * bağlanmaz; sınır hesap başına 120 (limits.ts). Yanlış eklenen dersi admin düzeltir ya da siler.
  */
 export const actions: Actions = {
-	default: async ({ locals, request }) => {
+	default: async (event) => {
+		const { locals, request } = event;
 		if (!locals.user) redirect(303, '/giris');
+		const university = requireOwnUniversity(event);
 		const form = await request.formData();
 		const parsed = parseCourseFields((k) => form.get(k) as string | null);
 		if (!parsed.ok)
 			return fail(400, { errors: parsed.errors as Errors, existing: null as string | null });
 		const data = parsed.data;
-		if (!data.department || !(await departmentIdByCode(locals.db, data.department)))
+		if (!data.department || !(await departmentIdByCode(locals.db, university.id, data.department)))
 			return fail(400, { errors: { department: 'required' } as Errors, existing: null });
 
-		const existing = await getCourseBySlug(locals.db, courseSlug(data.code));
+		const existing = await getCourseBySlug(locals.db, university.id, courseSlug(data.code));
 		if (existing)
 			return fail(409, { errors: { code: 'exists' } as Errors, existing: existing.slug });
 
 		if (locals.user.role === 'admin') {
-			const { slug } = await upsertCourse(locals.db, data);
-			redirect(303, `/ders/${slug}`);
+			const { slug } = await upsertCourse(locals.db, university.id, data);
+			redirect(303, courseUrl(university.id, slug));
 		}
 
 		if (!(await useAddSlot(locals.db, locals.env.AUTH_SECRET, 'course', locals.user.emailHash)))
 			return fail(429, { errors: { limit: 'limit' } as Errors, existing: null });
 
-		const created = await createCourse(locals.db, { ...data, department: data.department });
+		const created = await createCourse(locals.db, university.id, {
+			...data,
+			department: data.department
+		});
 		// Aynı anda başka biri aynı kodu eklediyse onun dersine yönlendirilir
-		redirect(303, `/ders/${created?.slug ?? courseSlug(data.code)}`);
+		redirect(303, courseUrl(university.id, created?.slug ?? courseSlug(data.code)));
 	}
 };

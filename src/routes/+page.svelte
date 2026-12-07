@@ -1,122 +1,61 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
-	import { page } from '$app/state';
-	import { departmentName, facultyName } from '#lib/i18n.ts';
-	import { groupByFaculty, LAST_DEPARTMENT_KEY } from '#lib/departments.ts';
+	import { onMount } from 'svelte';
+	import FacultyPicker from '#lib/components/FacultyPicker.svelte';
+	import { universityName } from '#lib/i18n.ts';
+	import { readLastDepartment } from '#lib/departments.ts';
+	import { departmentUrl } from '#lib/urls.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const groups = $derived(groupByFaculty(data.departments, departmentName, facultyName));
-	const selectedKey = $derived(page.url.searchParams.get('fakulte') ?? '');
-	const selected = $derived(groups.faculties.find((f) => f.key === selectedKey) ?? null);
-
-	// "Son baktığın bölüm" kısayolu: bölüm sayfası bu tarayıcıya yazar, sunucuya gitmez
-	let lastDepartment = $state<(typeof data.departments)[number] | null>(null);
+	// Birden fazla üniversite varken: son bakılan bölüme kısayol (sadece bu tarayıcıda tutulur)
+	let last = $state<{ uni: string; code: string; label: string } | null>(null);
 	onMount(() => {
-		try {
-			const code = localStorage.getItem(LAST_DEPARTMENT_KEY);
-			lastDepartment = data.departments.find((d) => d.code === code) ?? null;
-		} catch {
-			// Tarayıcı depolaması kapalıysa kısayol gösterilmez
-		}
+		const l = readLastDepartment();
+		const u = l && data.universities.find((x) => x.id === l.uni);
+		last = l && u ? { ...l, label: u.shortName } : null;
 	});
-
-	// Fakülte seçilince bölüm listesi görünür alanda değilse (ör. telefonda) oraya kaydırılır
-	let departmentsEl = $state<HTMLElement>();
-	afterNavigate(async ({ type }) => {
-		if (type !== 'link' || !selectedKey) return;
-		await tick();
-		const top = departmentsEl?.getBoundingClientRect().top ?? 0;
-		if (top > innerHeight * 0.6)
-			departmentsEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-	});
-
-	const courseCount = (n: number) => (n ? m.course_count({ count: n }) : m.no_courses_short());
 </script>
 
 <svelte:head>
-	<title>{m.site_name()} · {m.site_scope()}</title>
+	<title>{m.site_name()} · {data.single ? universityName(data.single) : m.site_tagline()}</title>
 </svelte:head>
 
-<div class="mb-6">
-	<h1 class="text-2xl font-semibold text-brand-900">{m.pick_title()}</h1>
-	<p class="mt-1 max-w-2xl text-slate-600">{m.pick_intro()}</p>
-	{#if lastDepartment}
-		<p class="mt-3 text-sm">
-			<span class="text-slate-500">{m.last_department()}:</span>
-			<a href="/bolum/{lastDepartment.code}" class="font-medium"
-				>{departmentName(lastDepartment)} →</a
-			>
-		</p>
-	{/if}
-</div>
-
-<section class="mb-8">
-	<h2 class="mb-3 text-sm font-semibold text-slate-500">
-		1. {m.pick_faculty()}
-	</h2>
+{#if data.single}
+	<FacultyPicker
+		departments={data.departments}
+		uni={data.single.id}
+		base="/"
+		title={m.pick_title()}
+	/>
+{:else}
+	<div class="mb-6">
+		<h1 class="text-2xl font-semibold text-brand-900">{m.pick_university_title()}</h1>
+		<p class="mt-1 max-w-2xl text-slate-600">{m.pick_university_intro()}</p>
+		{#if last}
+			<p class="mt-3 text-sm">
+				<span class="text-slate-500">{m.last_department()}:</span>
+				<a href={departmentUrl(last.uni, last.code)} class="font-medium">{last.label} →</a>
+			</p>
+		{/if}
+	</div>
 	<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-		{#each groups.faculties as f (f.key)}
-			{@const active = f.key === selectedKey}
+		{#each data.universities as u (u.id)}
 			<a
-				href={active ? '/' : `/?fakulte=${f.key}`}
-				data-sveltekit-noscroll
-				data-sveltekit-replacestate
-				aria-current={active ? 'true' : undefined}
-				class="flex items-center justify-between gap-3 card px-4 py-3 no-underline hover:border-brand-700 {active
-					? 'border-brand-800 bg-brand-50 ring-1 ring-brand-800'
-					: ''}"
+				href="/{u.id}"
+				class="flex items-center justify-between gap-3 card px-4 py-3 no-underline hover:border-brand-700"
 			>
-				<span class="font-medium text-slate-900">{facultyName(f.departments[0])}</span>
-				<span class="shrink-0 text-xs text-slate-500"
-					>{m.department_count({ count: f.departments.length })}</span
-				>
+				<span>
+					<span class="block font-medium text-slate-900">{universityName(u)}</span>
+					<span class="text-xs text-slate-500">{u.shortName}</span>
+				</span>
+				{#if u.hidden}
+					<span class="shrink-0 rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800"
+						>{m.university_hidden_badge()}</span
+					>
+				{/if}
 			</a>
 		{/each}
 	</div>
-</section>
-
-{#if selected}
-	<section class="mb-8 scroll-mt-4" aria-live="polite" bind:this={departmentsEl}>
-		<h2 class="mb-3 text-sm font-semibold text-slate-500">
-			2. {m.pick_department()} · {facultyName(selected.departments[0])}
-		</h2>
-		<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-			{#each selected.departments as d (d.code)}
-				<a
-					href="/bolum/{d.code}"
-					class="flex items-center justify-between gap-3 card px-4 py-3 no-underline hover:border-brand-700"
-				>
-					<span class="font-medium text-brand-900">{departmentName(d)}</span>
-					<span
-						class="shrink-0 text-xs {d.courseCount ? 'text-slate-500' : 'text-slate-400 italic'}"
-						>{courseCount(d.courseCount)}</span
-					>
-				</a>
-			{/each}
-		</div>
-	</section>
-{/if}
-
-{#if groups.other.length}
-	<section>
-		<h2 class="mb-1 text-sm font-semibold text-slate-500">
-			{m.other_courses()}
-		</h2>
-		<p class="mb-3 text-sm text-slate-500">{m.other_courses_hint()}</p>
-		<div class="grid gap-2 sm:grid-cols-2">
-			{#each groups.other as d (d.code)}
-				<a
-					href="/bolum/{d.code}"
-					class="flex items-center justify-between gap-3 card px-4 py-3 no-underline hover:border-brand-700"
-				>
-					<span class="font-medium text-brand-900">{departmentName(d)}</span>
-					<span class="shrink-0 text-xs text-slate-500">{courseCount(d.courseCount)}</span>
-				</a>
-			{/each}
-		</div>
-	</section>
 {/if}

@@ -13,13 +13,14 @@ export const load: PageServerLoad = async ({ locals }) => {
 		status: 'published' | 'hidden';
 		courseCode: string;
 		courseSlug: string;
+		universityId: string;
 		courseNameTr: string;
 		courseNameEn: string | null;
 		instructorName: string;
 		instructorStatus: 'approved' | 'pending';
 	}>(sql`
 		SELECT r.id, r.academic_year AS academicYear, r.term, r.status,
-			c.code AS courseCode, c.slug AS courseSlug, c.name_tr AS courseNameTr, c.name_en AS courseNameEn,
+			c.code AS courseCode, c.slug AS courseSlug, c.university_id AS universityId, c.name_tr AS courseNameTr, c.name_en AS courseNameEn,
 			i.name AS instructorName, i.status AS instructorStatus
 		FROM reviews r
 		JOIN courses c ON c.id = r.course_id

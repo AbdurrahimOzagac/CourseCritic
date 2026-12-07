@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { courseUrl } from '#lib/urls.ts';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
@@ -30,8 +31,8 @@
 						<span class="mr-2 rounded bg-green-100 px-1.5 py-0.5 text-xs text-green-800"
 							>{m.admin_new_course()}</span
 						>
-					{:else}
-						<a href="/ders/{s.courseSlug}">{s.courseSlug}</a>
+					{:else if s.courseSlug && s.universityId}
+						<a href={courseUrl(s.universityId, s.courseSlug)}>{s.courseSlug}</a>
 					{/if}
 				</div>
 			</header>

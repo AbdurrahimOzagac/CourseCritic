@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { courseUrl } from '#lib/urls.ts';
 	import { courseName, instructorName, termLabel } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
@@ -35,7 +36,7 @@
 			{#each data.reviews as r (r.id)}
 				<tr>
 					<td
-						><a href="/ders/{r.courseSlug}"
+						><a href={courseUrl(r.universityId, r.courseSlug)}
 							>{r.courseCode} {courseName({ nameTr: r.courseNameTr, nameEn: r.courseNameEn })}</a
 						></td
 					>
@@ -51,7 +52,9 @@
 						{/if}
 					</td>
 					<td class="text-right"
-						><a href="/ders/{r.courseSlug}/degerlendir?id={r.id}">{m.edit()}</a></td
+						><a href="{courseUrl(r.universityId, r.courseSlug, 'degerlendir')}?id={r.id}"
+							>{m.edit()}</a
+						></td
 					>
 				</tr>
 			{:else}

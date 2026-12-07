@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { courseUrl } from '#lib/urls.ts';
 	import { enhance } from '$app/forms';
 	import { instructorName, termLabel } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -14,7 +15,7 @@
 		<article class="card p-4 {r.status === 'hidden' ? 'border-red-200' : ''}">
 			<header class="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-sm">
 				<div>
-					<a href="/ders/{r.courseSlug}" class="font-medium">{r.courseCode}</a>
+					<a href={courseUrl(r.universityId, r.courseSlug)} class="font-medium">{r.courseCode}</a>
 					· {r.instructorName}
 					· {termLabel(r.academicYear, r.term)}
 				</div>

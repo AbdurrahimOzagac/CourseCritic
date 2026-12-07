@@ -9,7 +9,7 @@ import {
 	uniqueIndex
 } from 'drizzle-orm/sqlite-core';
 import { dayStart } from '../time';
-import { COURSE_KINDS, CURVE_ANSWERS, OUTCOMES, TERMS } from '../../constants';
+import { COURSE_KINDS, CURVE_ANSWERS, OUTCOMES, TERMS, UNIVERSITY_STATUSES } from '../../constants';
 
 const id = () =>
 	text('id')
@@ -39,7 +39,12 @@ const createdAt = () =>
 
 export const users = sqliteTable('users', {
 	id: id(),
-	emailHash: text('email_hash').notNull().unique()
+	emailHash: text('email_hash').notNull().unique(),
+	/**
+	 * E-posta alan adından çıkan üniversite (her girişte yeniden yazılır). Öğrenci sadece kendi üniversitesinin
+	 * derslerini değerlendirir. Alan adı bir üniversiteye ait değilse (ör. admin Gmail ile girdiyse) boş kalır.
+	 */
+	universityId: text('university_id').references(() => universities.id, { onDelete: 'set null' })
 });
 
 /** Banlanan e-posta özetleri. Kullanıcı ve içerikleri silinir, özet burada kalır. */
@@ -86,34 +91,62 @@ export const sessions = sqliteTable(
 );
 
 // ---------------------------------------------------------------------------
-// Dersler ve hocalar
+// Üniversiteler, dersler ve hocalar
 // ---------------------------------------------------------------------------
 
 /**
- * Üniversitenin bölümleri (ve SEC / ortak dersler gibi bölüm dışı birimler). Liste seed/departments.hacettepe.csv'den
- * gelir. `code` URL'de kullanılır (`/bolum/matematik`). Öğrenci bölüm seçimini tarayıcıda saklar, hesaba bağlanmaz.
+ * Üniversiteler. `id` adreste kullanılır (`/odtu/bolum/...`). `hidden` üniversite admin dışında kimseye görünmez ve
+ * alan adıyla giriş yapılamaz: veri arkada hazırlanır, admin panelinden tek tıkla açılır (bkz. lib/server/universities.ts).
  */
-export const departments = sqliteTable('departments', {
-	id: id(),
-	code: text('code').notNull().unique(),
-	university: text('university').notNull(),
+export const universities = sqliteTable('universities', {
+	id: text('id').primaryKey(),
 	nameTr: text('name_tr').notNull(),
 	nameEn: text('name_en').notNull(),
-	facultyTr: text('faculty_tr'),
-	facultyEn: text('faculty_en')
+	/** Başlıkta ve listelerde kısa ad, ör. "ODTÜ" */
+	shortName: text('short_name').notNull(),
+	/** Öğrenci e-posta alan adları, virgülle ayrılmış, tam eşleşme (alt alan adları ayrıca yazılır). */
+	domains: text('domains').notNull().default(''),
+	status: text('status', { enum: UNIVERSITY_STATUSES }).notNull().default('hidden'),
+	/** Listelerdeki sıra (küçük önce). */
+	sortOrder: integer('sort_order').notNull().default(100)
 });
+
+/**
+ * Üniversitenin bölümleri (ve SEC / ortak dersler gibi bölüm dışı birimler). Hacettepe listesi
+ * seed/departments.hacettepe.csv'den gelir. `code` üniversite içinde tektir ve adreste kullanılır
+ * (`/hacettepe/bolum/matematik`). Öğrenci bölüm seçimini tarayıcıda saklar, hesaba bağlanmaz.
+ */
+export const departments = sqliteTable(
+	'departments',
+	{
+		id: id(),
+		/**
+		 * universities.id. Veritabanında yabancı anahtar yok: SQLite var olan tabloya FK'li NOT NULL sütun ekleyemez
+		 * (migration 0011). Değeri uygulama yazar; üniversite silinmez.
+		 */
+		universityId: text('university_id').notNull(),
+		code: text('code').notNull(),
+		nameTr: text('name_tr').notNull(),
+		nameEn: text('name_en').notNull(),
+		facultyTr: text('faculty_tr'),
+		facultyEn: text('faculty_en')
+	},
+	(t) => [uniqueIndex('departments_university_code').on(t.universityId, t.code)]
+);
 
 export const courses = sqliteTable(
 	'courses',
 	{
 		id: id(),
+		/** Bölümün üniversitesi (tekillik ve sorgular için ayrıca tutulur). */
+		universityId: text('university_id').notNull(),
 		departmentId: text('department_id')
 			.notNull()
 			.references(() => departments.id),
 		/** Görünen kod, ör. "BBM 342" */
 		code: text('code').notNull(),
-		/** URL'de kullanılan kod, ör. "bbm342" */
-		slug: text('slug').notNull().unique(),
+		/** URL'de kullanılan kod, ör. "bbm342". Üniversite içinde tektir. */
+		slug: text('slug').notNull(),
 		nameTr: text('name_tr').notNull(),
 		nameEn: text('name_en'),
 		descriptionTr: text('description_tr'),
@@ -126,7 +159,10 @@ export const courses = sqliteTable(
 		prerequisites: text('prerequisites'),
 		createdAt: createdAt()
 	},
-	(t) => [index('courses_department_idx').on(t.departmentId)]
+	(t) => [
+		index('courses_department_idx').on(t.departmentId),
+		uniqueIndex('courses_university_slug').on(t.universityId, t.slug)
+	]
 );
 
 /** Eşdeğer dersler (ör. müfredat değişince yeni koda geçen ders). Çift sıralı saklanır: courseA < courseB. */
@@ -146,17 +182,23 @@ export const courseEquivalents = sqliteTable(
 	]
 );
 
-export const instructors = sqliteTable('instructors', {
-	id: id(),
-	name: text('name').notNull(),
-	slug: text('slug').notNull().unique(),
-	/** Kullanıcıların eklediği hocalar admin onayına kadar "pending" kalır. */
-	status: text('status', { enum: ['approved', 'pending'] })
-		.notNull()
-		.default('approved'),
-	createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
-	createdAt: createdAt()
-});
+/** Hocalar üniversiteye bağlıdır: iki okulda aynı isim ayrı kayıttır. `slug` üniversite içinde tektir. */
+export const instructors = sqliteTable(
+	'instructors',
+	{
+		id: id(),
+		universityId: text('university_id').notNull(),
+		name: text('name').notNull(),
+		slug: text('slug').notNull(),
+		/** Kullanıcıların eklediği hocalar admin onayına kadar "pending" kalır. */
+		status: text('status', { enum: ['approved', 'pending'] })
+			.notNull()
+			.default('approved'),
+		createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
+		createdAt: createdAt()
+	},
+	(t) => [uniqueIndex('instructors_university_slug').on(t.universityId, t.slug)]
+);
 
 /** Admin'in bildiği ders–hoca eşleşmeleri. Değerlendirmelerden gelen eşleşmeler ayrıca hesaplanır. */
 export const courseInstructors = sqliteTable(

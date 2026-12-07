@@ -1,9 +1,10 @@
 <script lang="ts">
+	import AdminUniversitySelect from '#lib/components/AdminUniversitySelect.svelte';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
-	let { form }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	const sections = [
 		{
@@ -23,6 +24,8 @@
 	] as const;
 </script>
 
+<AdminUniversitySelect value={data.uni} />
+
 <p class="mb-6 max-w-3xl text-sm text-slate-600">{m.admin_import_intro()}</p>
 
 <div class="grid gap-6 lg:grid-cols-2">
@@ -34,6 +37,7 @@
 			class="flex flex-col gap-3 card p-4"
 			use:enhance
 		>
+			<input type="hidden" name="uni" value={data.uni} />
 			<h2 class="font-semibold text-brand-900">{s.title()}</h2>
 			<pre class="overflow-x-auto rounded bg-slate-100 p-2 text-xs">{s.header}
 {s.example}</pre>

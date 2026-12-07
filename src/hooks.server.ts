@@ -8,6 +8,7 @@ import { getEnv } from '#lib/server/env.ts';
 import { validateSession } from '#lib/server/auth.ts';
 import { adminAccess } from '#lib/server/admin.ts';
 import { describeError } from '#lib/server/redact.ts';
+import { universityForRequest } from '#lib/server/universities.ts';
 
 const handleParaglide: Handle = ({ event, resolve }) =>
 	paraglideMiddleware(event.request, ({ request, locale }) => {
@@ -37,6 +38,18 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 		redirect(303, `/giris?r=${encodeURIComponent(event.url.pathname + event.url.search)}`);
 	}
 	if (access === 'not_found') error(404, 'Sayfa bulunamadı');
+
+	// Üniversite sayfaları: üniversite yoksa ya da gizliyse (admin dışında) 404. Burada, her istekte kontrol edilir
+	// (admin kontrolüyle aynı nedenle: layout `load`'u veri isteklerinde atlanabilir).
+	event.locals.university = null;
+	if (event.params.uni) {
+		event.locals.university = await universityForRequest(
+			event.locals.db,
+			event.params.uni,
+			event.locals.user
+		);
+		if (!event.locals.university) error(404, 'Sayfa bulunamadı');
+	}
 
 	const response = await resolve(event);
 	response.headers.set('X-Content-Type-Options', 'nosniff');

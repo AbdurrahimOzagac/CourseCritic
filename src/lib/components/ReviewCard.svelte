@@ -14,15 +14,18 @@
 
 	let {
 		review,
-		courseSlug,
+		courseHref,
 		loggedIn,
 		showInstructor = true
 	}: {
 		review: ReviewRow;
-		courseSlug: string;
+		/** Dersin adresi (`/hacettepe/ders/bbm101`); hoca bağlantısı aynı üniversitededir. */
+		courseHref: string;
 		loggedIn: boolean;
 		showInstructor?: boolean;
 	} = $props();
+
+	const uniBase = $derived(courseHref.split('/ders/')[0]);
 
 	let reporting = $state(false);
 	let reported = $state(false);
@@ -57,7 +60,7 @@
 					>{termLabel(review.academicYear, review.term)}</span
 				>
 				{#if showInstructor}
-					<a href="/hoca/{review.instructor.slug}" class="font-medium text-slate-800"
+					<a href="{uniBase}/hoca/{review.instructor.slug}" class="font-medium text-slate-800"
 						>{instructorName(review.instructor)}</a
 					>
 				{/if}
@@ -118,7 +121,7 @@
 		class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-5 py-2 text-xs"
 	>
 		{#if review.isMine}
-			<a href="/ders/{courseSlug}/degerlendir?id={review.id}">{m.edit()}</a>
+			<a href="{courseHref}/degerlendir?id={review.id}">{m.edit()}</a>
 			<form
 				method="POST"
 				action="?/delete"
@@ -132,7 +135,7 @@
 		{:else if review.reportedByMe || reported}
 			<span class="text-slate-400">{m.report_done()}</span>
 		{:else if !loggedIn}
-			<a href="/giris?r=/ders/{courseSlug}" class="text-slate-500">{m.report()}</a>
+			<a href="/giris?r={encodeURIComponent(courseHref)}" class="text-slate-500">{m.report()}</a>
 		{:else if reporting}
 			<form
 				method="POST"

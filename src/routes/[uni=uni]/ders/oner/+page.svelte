@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { courseUrl, uniUrl } from '#lib/urls.ts';
 	import { enhance } from '$app/forms';
 	import CourseFieldsForm from '#lib/components/CourseFieldsForm.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -31,7 +32,8 @@
 	{/if}
 	{#if form?.existing}
 		<p class="mb-4 text-sm text-amber-800">
-			{m.course_already_exists()} <a href="/ders/{form.existing}">{m.go_to_course()}</a>
+			{m.course_already_exists()}
+			<a href={courseUrl(data.university.id, form.existing)}>{m.go_to_course()}</a>
 		</p>
 	{/if}
 	<form method="POST" class="flex max-w-3xl flex-col gap-4 card p-5" use:enhance>
@@ -41,7 +43,7 @@
 			errors={form?.errors}
 		/>
 		<div class="flex justify-end gap-3">
-			<a href="/" class="btn btn-secondary">{m.cancel()}</a>
+			<a href={uniUrl(data.university.id)} class="btn btn-secondary">{m.cancel()}</a>
 			<button class="btn btn-primary">{m.add_course()}</button>
 		</div>
 	</form>

@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import AdminUniversitySelect from '#lib/components/AdminUniversitySelect.svelte';
 	import { instructorName } from '#lib/i18n.ts';
+	import { instructorUrl } from '#lib/urls.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	let editing = $state<string | null>(null);
 </script>
+
+<AdminUniversitySelect value={data.uni} />
 
 {#if form && 'missing' in form && form.missing?.length}
 	<p class="mb-4 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -62,6 +66,7 @@
 		class="grid gap-3 card p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
 		use:enhance
 	>
+		<input type="hidden" name="uni" value={data.uni} />
 		<div>
 			<label class="label" for="new-name">{m.form_instructor_name()}</label><input
 				id="new-name"
@@ -129,7 +134,7 @@
 						</tr>
 					{:else}
 						<tr>
-							<td><a href="/hoca/{i.slug}">{instructorName(i)}</a></td>
+							<td><a href={instructorUrl(data.uni, i.slug)}>{instructorName(i)}</a></td>
 							<td class="text-slate-600">{i.courseCodes ?? '–'}</td>
 							<td class="text-right tabular-nums">{i.reviewCount}</td>
 							<td class="text-right"

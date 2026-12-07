@@ -1,4 +1,6 @@
 <script lang="ts">
+	import AdminUniversitySelect from '#lib/components/AdminUniversitySelect.svelte';
+	import { courseUrl } from '#lib/urls.ts';
 	import { enhance } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
@@ -6,9 +8,12 @@
 	let { data, form }: PageProps = $props();
 </script>
 
+<AdminUniversitySelect value={data.uni} />
+
 <p class="mb-4 max-w-2xl text-sm text-slate-600">{m.admin_equivalents_intro()}</p>
 
 <form method="POST" action="?/add" class="mb-6 flex flex-wrap items-end gap-3 card p-4" use:enhance>
+	<input type="hidden" name="uni" value={data.uni} />
 	<div>
 		<label class="label" for="eq-a">{m.admin_old_code()}</label><input
 			id="eq-a"
@@ -39,7 +44,10 @@
 		<tbody>
 			{#each data.pairs as p (p.a + p.b)}
 				<tr>
-					<td><a href="/ders/{p.aSlug}">{p.aCode}</a> ↔ <a href="/ders/{p.bSlug}">{p.bCode}</a></td>
+					<td>
+						<a href={courseUrl(data.uni, p.aSlug)}>{p.aCode}</a> ↔
+						<a href={courseUrl(data.uni, p.bSlug)}>{p.bCode}</a>
+					</td>
 					<td class="text-right">
 						<form method="POST" action="?/remove" use:enhance>
 							<input type="hidden" name="a" value={p.a} /><input

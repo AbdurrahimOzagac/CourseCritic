@@ -14,8 +14,14 @@ export function normalizeEmail(email: string): string {
  *   kabul edilir.
  */
 export function isAllowedEmail(email: string, allowedDomains: string[]): boolean {
+	const domain = emailDomain(email);
+	return !!domain && allowedDomains.includes(domain);
+}
+
+/** Geçerli biçimdeki adresin alan adı; `@` öncesi kurala uymuyorsa (bkz. isAllowedEmail) `null`. */
+export function emailDomain(email: string): string | null {
 	const m = normalizeEmail(email).match(/^[a-z0-9._-]+@([a-z0-9-]+(\.[a-z0-9-]+)+)$/);
-	return !!m && allowedDomains.includes(m[1]);
+	return m ? m[1] : null;
 }
 
 export function parseDomainList(value: string | undefined): string[] {

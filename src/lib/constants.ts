@@ -31,3 +31,7 @@ export const REPORT_HIDE_THRESHOLD = 3;
 
 export const COMMENT_MAX_LENGTH = 3000;
 export const MAX_ATTEMPTS = 5;
+
+/** `hidden`: veri hazır ama admin dışında görünmez; admin panelinden açılır. */
+export const UNIVERSITY_STATUSES = ['active', 'hidden'] as const;
+export type UniversityStatus = (typeof UNIVERSITY_STATUSES)[number];

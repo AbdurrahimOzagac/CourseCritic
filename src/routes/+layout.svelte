@@ -9,12 +9,17 @@
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
+	import { universityName } from '#lib/i18n.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
 
 	const locale = getLocale();
 	const q = $derived(page.url.pathname === '/ara' ? (page.url.searchParams.get('q') ?? '') : '');
+	/** Bakılan üniversite (üniversite sayfalarında ve aramada); yoksa tek açık üniversite. */
+	type Uni = { id: string; nameTr: string; nameEn: string; shortName: string };
+	const current = $derived((page.data.university as Uni | undefined) ?? null);
+	const scope = $derived(current ?? data.onlyUniversity);
 </script>
 
 <svelte:head>
@@ -27,7 +32,9 @@
 		<div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
 			<a href="/" class="flex flex-col leading-tight text-brand-800 hover:no-underline">
 				<span class="text-xl font-bold tracking-tight">{m.site_name()}</span>
-				<span class="text-xs text-slate-500">{m.site_scope()}</span>
+				<span class="text-xs text-slate-500"
+					>{scope ? universityName(scope) : m.site_tagline()}</span
+				>
 			</a>
 
 			<form
@@ -36,6 +43,8 @@
 				role="search"
 				class="order-last w-full sm:order-none sm:w-auto sm:flex-1"
 			>
+				<!-- Üniversite sayfasındayken arama o üniversitede yapılır -->
+				{#if current}<input type="hidden" name="uni" value={current.id} />{/if}
 				<label class="sr-only" for="site-search">{m.search_label()}</label>
 				<input
 					id="site-search"
@@ -49,7 +58,7 @@
 			</form>
 
 			<nav class="ml-auto flex items-center gap-4 text-sm">
-				<a href="/">{m.nav_departments()}</a>
+				<a href={current ? `/${current.id}` : '/'}>{m.nav_departments()}</a>
 				{#if data.user}
 					<a href="/hesabim">{m.nav_account()}</a>
 					{#if data.user.role === 'admin'}
