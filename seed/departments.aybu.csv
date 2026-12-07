@@ -1,0 +1,58 @@
+code,faculty_tr,faculty_en,name_tr,name_en
+dis-hekimligi,Diş Hekimliği Fakültesi,Faculty of Dentistry,Diş Hekimliği,Faculty of Dentistry
+havacilik-ve-uzay-muhendisligi,Havacılık ve Uzay Bilimleri Fakültesi,Faculty of Aeronautics and Astronautics,Havacılık ve Uzay Mühendisliği,Aerospace Engineering
+hukuk,Hukuk Fakültesi,Faculty of Law,Hukuk,Law
+dijital-oyun-tasarimi,Mimarlık ve Güzel Sanatlar Fakültesi,Faculty of Architecture and Fine Arts,Dijital Oyun Tasarımı,Digital Game Design
+endustriyel-tasarim,Mimarlık ve Güzel Sanatlar Fakültesi,Faculty of Architecture and Fine Arts,Endüstriyel Tasarım,Industrial Design
+gorsel-iletisim-tasarimi,Mimarlık ve Güzel Sanatlar Fakültesi,Faculty of Architecture and Fine Arts,Görsel İletişim Tasarımı,Visual Communication Design
+mimarlik,Mimarlık ve Güzel Sanatlar Fakültesi,Faculty of Architecture and Fine Arts,Mimarlık,Architecture
+bilgisayar-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Bilgisayar Mühendisliği,Computer Engineering
+elektrik-elektronik-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Elektrik-Elektronik Mühendisliği,Electrical and Electronics Engineering
+elektronik-ve-haberlesme-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Elektronik ve Haberleşme Mühendisliği,Electronic and Communication Engineering
+endustri-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Endüstri Mühendisliği,Industrial Engineering
+enerji-sistemleri-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Enerji Sistemleri Mühendisliği,Energy Systems Engineering
+makine-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Makine Mühendisliği,Mechanical Engineering
+malzeme-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Malzeme Mühendisliği,Material Engineering
+matematik,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Matematik,Mathematics
+metalurji-ve-malzeme-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Metalurji ve Malzeme Mühendisliği,Metallurgical and Materials Engineering
+yazilim-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,Yazılım Mühendisliği,Software Engineering
+insaat-muhendisligi,Mühendislik ve Doğa Bilimleri Fakültesi,Faculty of Engineering and Natural Sciences,İnşaat Mühendisliği,Civil Engineering
+ortak-dersler,Rektörlük,Rectorate,Ortak Dersler,Common Courses
+beslenme-ve-diyetetik,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Beslenme ve Diyetetik,Nutrition and Dietetics
+dil-ve-konusma-terapisi,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Dil ve Konuşma Terapisi,Language and Speech Therapy
+fizyoterapi-ve-rehabilitasyon,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Fizyoterapi ve Rehabilitasyon,Physical Theraphy and Rehabilitation
+hemsirelik,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Hemşirelik,Nursing
+odyoloji,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Odyoloji,Audiology
+saglik-yonetimi,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Sağlık Yönetimi,Health Administration
+sosyal-hizmet,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Sosyal Hizmet,Social Work
+cocuk-gelisimi,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Çocuk Gelişimi,Child Development
+maliye,Siyasal Bilgiler Fakültesi,Faculty of Political Sciences,Maliye,Public Finance
+siyaset-bilimi-ve-kamu-yonetimi,Siyasal Bilgiler Fakültesi,Faculty of Political Sciences,Siyaset Bilimi ve Kamu Yönetimi,Political Science and Public Administration
+siyaset-bilimi-ve-uluslararasi-iliskiler,Siyasal Bilgiler Fakültesi,Faculty of Political Sciences,Siyaset Bilimi ve Uluslararası İlişkiler,Political Science and International Relations
+uluslararasi-iliskiler,Siyasal Bilgiler Fakültesi,Faculty of Political Sciences,Uluslararası İlişkiler,International Relations
+iktisat,Siyasal Bilgiler Fakültesi,Faculty of Political Sciences,İktisat,Economics
+antrenorluk-egitimi,Spor Bilimleri Fakültesi,Faculty of Sports Science,Antrenörlük Eğitimi,Coach Training
+egzersiz-ve-spor-bilimleri,Spor Bilimleri Fakültesi,Faculty of Sports Science,Egzersiz ve Spor Bilimleri,Exercise and Sports Sciences
+spor-bilimleri,Spor Bilimleri Fakültesi,Faculty of Sports Science,Spor Bilimleri,Sport Sciences
+spor-yoneticiligi,Spor Bilimleri Fakültesi,Faculty of Sports Science,Spor Yöneticiliği,Sports Management
+turk-din-musikisi,Türk Musikisi Devlet Konservatuvarı,Conservatory,Türk Din Musikisi,Turkish Religious Music
+turk-muzigi,Türk Musikisi Devlet Konservatuvarı,Conservatory,Türk Müziği,Turkish Music
+tip,Tıp Fakültesi,Faculty of Medicine,Tıp,Medicine
+ilahiyat,İlahiyat Fakültesi,Faculty of Theology,İlahiyat,Theology
+yeni-medya-ve-iletisim,İletişim Fakültesi,Communication Faculty,Yeni Medya ve İletişim,New Media and Communication
+arapca-mutercim-ve-tercumanlik,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,Arapça Mütercim ve Tercümanlık,Translation and Interpretation
+bilgi-ve-belge-yonetimi,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,Bilgi ve Belge Yönetimi,Information and Record Management
+fars-dili-ve-edebiyati,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,Fars Dili ve Edebiyatı,Persian Language and Literature
+felsefe,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,Felsefe,Philosophy
+psikoloji,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,Psikoloji,Psychology
+sanat-tarihi,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,Sanat Tarihi,Art History
+sosyoloji,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,Sosyoloji,Sociology
+tarih,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,Tarih,History
+turk-dili-ve-edebiyati,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,Türk Dili ve Edebiyatı,Turkish Language and Literature
+ingilizce-mutercim-ve-tercumanlik,İnsan ve Toplum Bilimleri Fakültesi,Faculty of Humanities and Social Sciences,İngilizce Mütercim ve Tercümanlık,English Translation and Interpretation
+finans-ve-bankacilik-isletme,İşletme Fakültesi,Business School,Finans ve Bankacılık,Finance and Banking
+uluslararasi-ticaret-ve-isletmecilik,İşletme Fakültesi,Business School,Uluslararası Ticaret ve İşletmecilik,International Trade and Business
+yonetim-bilisim-sistemleri,İşletme Fakültesi,Business School,Yönetim Bilişim Sistemleri,Management Information Systems
+isletme,İşletme Fakültesi,Business School,İşletme,Management
+finans-ve-bankacilik-sereflikochisar,Şereflikoçhisar Uygulamalı Bilimler Fakültesi,Şereflikoçhisar Faculty of Applied Sciences,Finans ve Bankacılık,Finance and Banking
+uluslararasi-ticaret-ve-lojistik,Şereflikoçhisar Uygulamalı Bilimler Fakültesi,Şereflikoçhisar Faculty of Applied Sciences,Uluslararası Ticaret ve Lojistik,International Trade and Logistics

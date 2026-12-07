@@ -310,7 +310,7 @@
 	"course_adds_remaining": "Şimdiye kadar {used} ders ekledin. {remaining} hakkın kaldı.",
 	"course_adds_exhausted": "Bir hesap en fazla {limit} ders ekleyebilir. Bu hakkı doldurdun.",
 	"field_department": "Bölüm",
-	"field_department_hint": "Dersi veren bölüm. Ortak dersler (Türk Dili, İngilizce vb.) ve SEC dersleri Rektörlük başlığı altında.",
+	"field_department_hint": "Dersi veren bölüm. Ortak dersler (Türk Dili, İngilizce vb.) ve üniversite seçmeli dersleri Rektörlük başlığı altında.",
 	"department_courses_empty": "Bu bölümün dersleri henüz eklenmedi. Aldığın dersleri ekleyerek başlayabilirsin.",
 	"delete_course": "Dersi sil",
 	"delete_course_confirm": "Bu ders kalıcı olarak silinecek. Emin misin?",
@@ -326,5 +326,5 @@
 	"no_courses_short": "Henüz ders yok",
 	"department_count": "{count} bölüm",
 	"other_courses": "Bölüm dışı dersler",
-	"other_courses_hint": "Her bölümün aldığı ortak zorunlu dersler ve üniversite seçmeli (SEC) dersleri."
+	"other_courses_hint": "Her bölümün aldığı ortak dersler ve üniversite genelindeki seçmeli dersler."
 }

@@ -1,0 +1,26 @@
+code,faculty_tr,faculty_en,name_tr,name_en
+matematik,Fen-Edebiyat Fakültesi,Faculty of Science and Letters,Matematik,Mathematics
+psikoloji,Fen-Edebiyat Fakültesi,Faculty of Science and Letters,Psikoloji,Psychology
+tarih,Fen-Edebiyat Fakültesi,Faculty of Science and Letters,Tarih,History
+turk-dili-ve-edebiyati,Fen-Edebiyat Fakültesi,Faculty of Science and Letters,Türk Dili ve Edebiyatı,Turkish Language and Literature
+ingiliz-dili-ve-edebiyati,Fen-Edebiyat Fakültesi,Faculty of Science and Letters,İngiliz Dili ve Edebiyatı,English Language and Literature
+hukuk,Hukuk Fakültesi,Faculty of Law,Hukuk,Law
+endustriyel-tasarim,Mimarlık ve Tasarım Fakültesi,Faculty of Architecture and Design,Endüstriyel Tasarım,Industrial Design
+gorsel-iletisim-tasarimi,Mimarlık ve Tasarım Fakültesi,Faculty of Architecture and Design,Görsel İletişim Tasarımı,Visual Communication Design
+mimarlik,Mimarlık ve Tasarım Fakültesi,Faculty of Architecture and Design,Mimarlık,Architecture
+ic-mimarlik-ve-cevre-tasarimi,Mimarlık ve Tasarım Fakültesi,Faculty of Architecture and Design,İç Mimarlık ve Çevre Tasarımı,Interior Architecture and Environmental Design
+bilgisayar-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Bilgisayar Mühendisliği,Computer Engineering
+biyomedikal-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Biyomedikal Mühendisliği,Biomedical Engineering
+elektrik-elektronik-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Elektrik-Elektronik Mühendisliği,Electrical and Electronics Engineering
+endustri-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Endüstri Mühendisliği,Industrial Engineering
+makine-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Makine Mühendisliği,Mechanical Engineering
+malzeme-bilimi-ve-nanoteknoloji-muh,Mühendislik Fakültesi,Faculty of Engineering,Malzeme Bilimi ve Nanoteknoloji Mühendisliği,Materials Science and Nanotechnology Engineering
+yapay-zeka-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Yapay Zeka Mühendisliği,Artificial Intelligence Engineering
+ortak-dersler,Rektörlük,Rectorate,Ortak Dersler,Common Courses
+yabanci-diller-bolumu,Rektörlük,Rectorate,Yabancı Diller,Foreign Languages
+tip-fakultesi,Tıp Fakültesi,Faculty of Medicine,Tıp,Medicine
+siyaset-bilimi-ve-uluslararasi-iliskiler,İktisadi ve İdari Bilimler Fakültesi,Faculty of Economics and Administrative Sciences,Siyaset Bilimi ve Uluslararası İlişkiler,Political Science and International Relations
+uluslararasi-girisimcilik,İktisadi ve İdari Bilimler Fakültesi,Faculty of Economics and Administrative Sciences,Uluslararası Girişimcilik,International Entrepreneurship
+yonetim-bilisim-sistemleri,İktisadi ve İdari Bilimler Fakültesi,Faculty of Economics and Administrative Sciences,Yönetim Bilişim Sistemleri,Management Information Systems
+iktisat,İktisadi ve İdari Bilimler Fakültesi,Faculty of Economics and Administrative Sciences,İktisat,Economics
+isletme,İktisadi ve İdari Bilimler Fakültesi,Faculty of Economics and Administrative Sciences,İşletme,Business Administration

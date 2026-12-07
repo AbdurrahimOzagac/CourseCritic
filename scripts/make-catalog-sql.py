@@ -71,7 +71,10 @@ for d in rows(f'seed/departments.{UNI}.csv'):
         'faculty_en = excluded.faculty_en;'
     )
 
-course_files = [f'seed/courses.{UNI}.csv'] + (['seed/courses.cmp.csv'] if UNI == 'hacettepe' else [])
+# Önce elle düzenlenmiş dosyalar: aynı ders sonraki dosyada tekrar gelirse ilki kalır (ON CONFLICT DO NOTHING)
+course_files = [f'seed/courses.{UNI}.csv'] + (
+    ['seed/courses.cmp.csv', 'seed/courses.hacettepe-bologna.csv'] if UNI == 'hacettepe' else []
+)
 for path in [p for p in course_files if os.path.exists(p)]:
     for c in rows(path):
         dep = c.get('department') or DEFAULT_DEPARTMENT

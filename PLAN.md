@@ -168,9 +168,12 @@ Her kriterin kendi etiketleri vardır. Etiketler taslaktır.
   düzeltmesi önerir (diğerlerini okuyabilir). Üniversite girişte alan adından bulunur ve her girişte yeniden yazılır.
 - Bölüm kodu, ders ve hoca adresleri üniversite başına tektir (iki üniversitede de `cmp101` olabilir).
 - Arama varsayılan olarak bulunulan üniversitede, "Tüm üniversitelerde ara" ile hepsinde.
-- Diğer üniversitelerin kataloğu: Gazi ve AYBÜ Hacettepe ile aynı Bologna sistemini kullanır; ODTÜ (catalog.metu.edu.tr),
-  Bilkent (catalog + STARS, hocalarıyla) ve TOBB ETÜ (bölüm müfredat sayfaları) ayrı ayrı okunur. TEDÜ ve Ankara'nın
-  derslerini şimdilik öğrenciler ekler.
+- Kataloglar (Aralık 2026, `scripts/catalog/README.md`): Hacettepe'nin tüm lisans programlarının dersleri (Bologna,
+  ~8.500 ders; elle düzenlenen CMP/AID/ELE/MAT/SEC listeleri önceliklidir), ODTÜ (42 bölüm, ~2.700), Bilkent (37 birim,
+  ~1.300, STARS'tan ~790 hoca), Gazi (66 bölüm, ~5.500), AYBÜ (57 bölüm, ~6.600), TOBB ETÜ (25 bölüm, ~700). TEDÜ'de sadece
+  bölümler var (dersleri öğrenciler ekler). Ankara'nın katalog sitesi kapalı; bölümleri henüz yok, açmadan önce eklenmeli.
+- Alan adı durumu: Hacettepe `hacettepe.edu.tr`, Gazi `gazi.edu.tr` (öğrenci numarası@) ve TEDÜ `tedu.edu.tr` doğrulandı;
+  ODTÜ `metu.edu.tr` ve Bilkent `ug.bilkent.edu.tr` bilinen biçimler; AYBÜ, Ankara ve TOBB ETÜ doğrulanmadı.
 
 ## Ders kataloğu ve BBM → CMP geçişi (Kasım 2026)
 

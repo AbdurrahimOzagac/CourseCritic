@@ -1,0 +1,38 @@
+code,faculty_tr,faculty_en,name_tr,name_en
+temel-egitim,Eğitim Fakültesi,Faculty of Education,Temel Eğitim,Basic Education
+fizik,Fen Fakültesi,Faculty of Science,Fizik,Physics
+kimya,Fen Fakültesi,Faculty of Science,Kimya,Chemistry
+matematik,Fen Fakültesi,Faculty of Science,Matematik,Mathematics
+molekuler-biyoloji-ve-genetik,Fen Fakültesi,Faculty of Science,Moleküler Biyoloji ve Genetik,Molecular Biology and Genetics
+grafik-tasarim,"Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi","Faculty of Art, Design and Architecture",Grafik Tasarım,Graphic Design
+guzel-sanatlar,"Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi","Faculty of Art, Design and Architecture",Güzel Sanatlar,Fine Arts
+kentsel-tasarim-ve-peyzaj-mimarligi,"Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi","Faculty of Art, Design and Architecture",Kentsel Tasarım ve Peyzaj Mimarlığı,Urban Design and Landscape Architecture
+mimarlik,"Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi","Faculty of Art, Design and Architecture",Mimarlık,Architecture
+iletisim-ve-tasarim,"Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi","Faculty of Art, Design and Architecture",İletişim ve Tasarım,Communication and Design
+ic-mimarlik-ve-cevre-tasarimi,"Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi","Faculty of Art, Design and Architecture",İç Mimarlık ve Çevre Tasarımı,Interior Architecture and Environmental Design
+hukuk,Hukuk Fakültesi,Faculty of Law,Hukuk,Law
+bilgisayar-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Bilgisayar Mühendisliği,Computer Engineering
+elektrik-elektronik-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Elektrik-Elektronik Mühendisliği,Electrical and Electronics Engineering
+endustri-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Endüstri Mühendisliği,Industrial Engineering
+genel-muhendislik,Mühendislik Fakültesi,Faculty of Engineering,Genel Mühendislik (GE),General Engineering (GE)
+makine-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Makine Mühendisliği,Mechanical Engineering
+muzik,Müzik ve Sahne Sanatları Fakültesi,Faculty of Music and Performing Arts,Müzik,Music
+sahne-sanatlari,Müzik ve Sahne Sanatları Fakültesi,Faculty of Music and Performing Arts,Sahne Sanatları,Performing Arts
+akademik-ingilizce,Rektörlük,Rectorate,Akademik İngilizce (ENG),Academic English (ENG)
+kultur-uygarlik-ve-dusunce,Rektörlük,Rectorate,"Kültürler, Uygarlıklar ve Düşünceler (HUM)","Cultures, Civilizations and Ideas (HUM)"
+turkce-birimi,Rektörlük,Rectorate,Türkçe Birimi (TURK),Turkish Unit (TURK)
+ikinci-yabanci-dil,Rektörlük,Rectorate,İkinci Yabancı Dil Programı,Second Foreign Language Program
+turizm-ve-otel-isletmeciligi,Turizm ve Otel İşletmeciliği Yüksekokulu,School of Tourism and Hotel Management,Turizm ve Otel İşletmeciliği,Tourism and Hotel Management
+bilgisayar-teknolojisi-ve-bilisim-sistemleri,Uygulamalı Teknoloji ve İşletmecilik Yüksekokulu,School of Applied Technology and Management,Bilgisayar Teknolojisi ve Bilişim Sistemleri,Information Systems and Technologies
+psikoloji,"İktisadi, İdari ve Sosyal Bilimler Fakültesi","Faculty of Economics, Administrative and Social Sciences",Psikoloji,Psychology
+siyaset-bilimi-ve-kamu-yonetimi,"İktisadi, İdari ve Sosyal Bilimler Fakültesi","Faculty of Economics, Administrative and Social Sciences",Siyaset Bilimi ve Kamu Yönetimi,Political Science and Public Administration
+tarih,"İktisadi, İdari ve Sosyal Bilimler Fakültesi","Faculty of Economics, Administrative and Social Sciences",Tarih,History
+uluslararasi-iliskiler,"İktisadi, İdari ve Sosyal Bilimler Fakültesi","Faculty of Economics, Administrative and Social Sciences",Uluslararası İlişkiler,International Relations
+iktisat,"İktisadi, İdari ve Sosyal Bilimler Fakültesi","Faculty of Economics, Administrative and Social Sciences",İktisat,Economics
+amerikan-kulturu-ve-edebiyati,İnsani Bilimler ve Edebiyat Fakültesi,Faculty of Humanities and Letters,Amerikan Kültürü ve Edebiyatı,American Culture and Literature
+arkeoloji,İnsani Bilimler ve Edebiyat Fakültesi,Faculty of Humanities and Letters,Arkeoloji,Archaeology
+felsefe,İnsani Bilimler ve Edebiyat Fakültesi,Faculty of Humanities and Letters,Felsefe,Philosophy
+mutercim-tercumanlik,İnsani Bilimler ve Edebiyat Fakültesi,Faculty of Humanities and Letters,Mütercim-Tercümanlık,Translation and Interpretation
+turk-edebiyati,İnsani Bilimler ve Edebiyat Fakültesi,Faculty of Humanities and Letters,Türk Edebiyatı,Turkish Literature
+ingiliz-dili-ve-edebiyati,İnsani Bilimler ve Edebiyat Fakültesi,Faculty of Humanities and Letters,İngiliz Dili ve Edebiyatı,English Language and Literature
+isletme,İşletme Fakültesi,Faculty of Business Administration,İşletme,Management

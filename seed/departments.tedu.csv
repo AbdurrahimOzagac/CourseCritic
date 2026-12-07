@@ -1,0 +1,25 @@
+code,faculty_tr,faculty_en,name_tr,name_en
+bilgisayar-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Bilgisayar Mühendisliği,Computer Engineering
+elektrik-elektronik-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Elektrik-Elektronik Mühendisliği,Electrical and Electronics Engineering
+endustri-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Endüstri Mühendisliği,Industrial Engineering
+insaat-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,İnşaat Mühendisliği,Civil Engineering
+makine-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Makine Mühendisliği,Mechanical Engineering
+yazilim-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Yazılım Mühendisliği,Software Engineering
+endustriyel-tasarim,Mimarlık ve Tasarım Fakültesi,Faculty of Architecture and Design,Endüstriyel Tasarım,Industrial Design
+gorsel-iletisim-tasarimi,Mimarlık ve Tasarım Fakültesi,Faculty of Architecture and Design,Görsel İletişim Tasarımı,Visual Communication Design
+ic-mimarlik-ve-cevre-tasarimi,Mimarlık ve Tasarım Fakültesi,Faculty of Architecture and Design,İç Mimarlık ve Çevre Tasarımı,Interior Architecture and Environmental Design
+mimarlik,Mimarlık ve Tasarım Fakültesi,Faculty of Architecture and Design,Mimarlık,Architecture
+sehir-ve-bolge-planlama,Mimarlık ve Tasarım Fakültesi,Faculty of Architecture and Design,Şehir ve Bölge Planlama,City and Regional Planning
+ingiliz-dili-ve-edebiyati,Fen-Edebiyat Fakültesi,Faculty of Arts and Sciences,İngiliz Dili ve Edebiyatı,English Language and Literature
+matematik,Fen-Edebiyat Fakültesi,Faculty of Arts and Sciences,Matematik,Mathematics
+psikoloji,Fen-Edebiyat Fakültesi,Faculty of Arts and Sciences,Psikoloji,Psychology
+sosyoloji,Fen-Edebiyat Fakültesi,Faculty of Arts and Sciences,Sosyoloji,Sociology
+iktisat,İktisadi ve İdari Bilimler Fakültesi,Faculty of Economics and Administrative Sciences,İktisat,Economics
+isletme,İktisadi ve İdari Bilimler Fakültesi,Faculty of Economics and Administrative Sciences,İşletme,Business Administration
+siyaset-bilimi-ve-uluslararasi-iliskiler,İktisadi ve İdari Bilimler Fakültesi,Faculty of Economics and Administrative Sciences,Siyaset Bilimi ve Uluslararası İlişkiler,Political Science and International Relations
+ingilizce-ogretmenligi,Eğitim Fakültesi,Faculty of Education,İngilizce Öğretmenliği,English Language Teaching
+matematik-ogretmenligi,Eğitim Fakültesi,Faculty of Education,Matematik Öğretmenliği,Mathematics Education
+okul-oncesi-ogretmenligi,Eğitim Fakültesi,Faculty of Education,Okul Öncesi Öğretmenliği,Early Childhood Education
+rehberlik-ve-psikolojik-danismanlik,Eğitim Fakültesi,Faculty of Education,Rehberlik ve Psikolojik Danışmanlık,Guidance and Psychological Counseling
+sinif-ogretmenligi,Eğitim Fakültesi,Faculty of Education,Sınıf Öğretmenliği,Primary Education
+ortak-dersler,Rektörlük,Rectorate,"Ortak Dersler (Liberal Eğitim, Temel Bilimler, İngilizce)","Common Courses (Liberal Education, Basic Sciences, English)"

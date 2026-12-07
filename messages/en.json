@@ -328,7 +328,7 @@
 	"course_adds_remaining": "You have added {used} courses so far. {remaining} left.",
 	"course_adds_exhausted": "An account can add at most {limit} courses. You have reached that limit.",
 	"field_department": "Department",
-	"field_department_hint": "The department that teaches the course. Common courses (Turkish, English etc.) and SEC courses are under Rectorate.",
+	"field_department_hint": "The department that teaches the course. Common courses (Turkish, English etc.) and university-wide electives are under Rectorate.",
 	"department_courses_empty": "No courses have been added for this department yet. You can start by adding the courses you took.",
 	"delete_course": "Delete course",
 	"delete_course_confirm": "This course will be deleted permanently. Are you sure?",
@@ -362,5 +362,5 @@
 		}
 	],
 	"other_courses": "Courses outside departments",
-	"other_courses_hint": "Common compulsory courses taken by every department, and university electives (SEC)."
+	"other_courses_hint": "Common courses taken by every department, and university-wide electives."
 }

@@ -1,0 +1,67 @@
+code,faculty_tr,faculty_en,name_tr,name_en
+dis-hekimligi,Diş Hekimliği Fakültesi,Faculty of Dentistry,Diş Hekimliği,Dentistry
+eczacilik,Eczacılık Fakültesi,Faculty of Pharmacy,Eczacılık,Pharmacy
+biyoloji,Fen Fakültesi,Faculty of Sciences,Biyoloji,Biology
+fizik,Fen Fakültesi,Faculty of Sciences,Fizik,Physics
+kimya,Fen Fakültesi,Faculty of Sciences,Kimya,Chemistry
+matematik,Fen Fakültesi,Faculty of Sciences,Matematik,Mathematics
+istatistik,Fen Fakültesi,Faculty of Sciences,İstatistik,Statistics
+almanca-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Almanca Öğretmenliği,Teacher Training in German
+arapca-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Arapça Öğretmenliği,Teacher Training in Arabic
+bilgisayar-ve-ogretim-teknolojileri-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Bilgisayar ve Öğretim Teknolojileri Öğretmenliği,Computer Education and Instructional Technologies
+biyoloji-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Biyoloji Öğretmenliği,Teacher Training in Biology
+cografya-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Coğrafya Öğretmenliği,Teacher Training in Geography
+felsefe-grubu-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Felsefe Grubu Öğretmenliği,Teacher Training in Philosophy Group Education
+fen-bilgisi-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Fen Bilgisi Öğretmenliği,Teacher Training in Sciences
+fizik-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Fizik Öğretmenliği,Teacher Training in Physics
+fransizca-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Fransızca Öğretmenliği,Teacher Training in French
+gorme-engelliler-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Görme Engelliler Öğretmenliği,Teaching Students with Visual Impairments
+kimya-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Kimya Öğretmenliği,Teacher Training in Chemistry
+matematik-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Matematik Öğretmenliği,Teacher Training in Mathematics
+muzik-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Müzik Öğretmenliği,Teacher Training in Music
+okul-oncesi-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Okul Öncesi Öğretmenliği,Teacher Training at Pre-School Level
+rehberlik-ve-psikolojik-danismanlik,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Rehberlik ve Psikolojik Danışmanlık,Guidance and Psychological Programme
+resim-is-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Resim-İş Öğretmenliği,Painting Teaching Programme
+sosyal-bilgiler-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Sosyal Bilgiler Öğretmenliği,Social Sciences Teaching Programme
+sinif-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Sınıf Öğretmenliği,Teacher Training at Primary School Level
+tarih-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Tarih Öğretmenliği,Teacher Training in History
+turk-dili-ve-edebiyati-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Türk Dili ve Edebiyatı Öğretmenliği,Teacher Training in Turkish Language and Literatur
+turkce-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Türkçe Öğretmenliği,Teacher Training in Turkish
+zihin-engelliler-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Zihin Engelliler Öğretmenliği,Teacher Training for the Mentally Retarded
+ozel-egitim-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,Özel Eğitim Öğretmenliği,Özel Eğitim Öğretmenliği
+ilkogretim-matematik-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,İlköğretim Matematik Öğretmenliği,Teacher Training in Mathematics at Primary School
+ingilizce-ogretmenligi,Gazi Eğitim Fakültesi,Gazi Faculty of Education,İngilizce Öğretmenliği,English Language Teacher Training
+hemsirelik-hemsirelik,Hemşirelik Fakültesi,Faculty of Nursing,Hemşirelik,Nursing
+endustriyel-tasarim,Mimarlık Fakültesi,Faculty of Architecture,Endüstriyel Tasarım,Industrial Design
+mimarlik,Mimarlık Fakültesi,Faculty of Architecture,Mimarlık,Architecture
+sehir-ve-bolge-planlama,Mimarlık Fakültesi,Faculty of Architecture,Şehir ve Bölge Planlama,City and Regional Planning
+bilgisayar-muhendisligi-muhendislik,Mühendislik Fakültesi,Faculty of Engineering,Bilgisayar Mühendisliği,Computer Engineering
+elektrik-elektronik-muhendisligi-muhendislik,Mühendislik Fakültesi,Faculty of Engineering,Elektrik-Elektronik Mühendisliği,Electrical-Electronic Engineering
+endustri-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Endüstri Mühendisliği,Industrial Engineering
+kimya-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Kimya Mühendisliği,Chemical Engineering
+makine-muhendisligi-muhendislik,Mühendislik Fakültesi,Faculty of Engineering,Makine Mühendisliği,Mechanical Engineering
+insaat-muhendisligi-muhendislik,Mühendislik Fakültesi,Faculty of Engineering,İnşaat Mühendisliği,Civil Engineering
+alan-disi-secmeli-dersler,Rektörlük,Rectorate,Alan Dışı Seçmeli Dersler,Elective Courses Outside the Field
+ortak-dersler,Rektörlük,Rectorate,Ortak Dersler,Common Courses
+beslenme-ve-diyetetik,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Beslenme ve Diyetetik,Nutrition and Dietetic
+dil-ve-konusma-terapisi,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Dil ve Konuşma Terapisi,Speech and Language Therapy
+fizyoterapi-ve-rehabilitasyon,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Fizyoterapi ve Rehabilitasyon,Physiotherapy and Rehabilitation
+hemsirelik-saglik,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Hemşirelik,Nursing
+odyoloji,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Odyoloji,Audiology
+sosyal-hizmet,Sağlık Bilimleri Fakültesi,Faculty of Health Sciences,Sosyal Hizmet,Sosyal Hizmet
+antrenorluk-egitimi,Spor Bilimleri Fakültesi,Faculty of Sports Sciences,Antrenörlük Eğitimi,Trainer Education
+beden-egitimi-ve-spor-ogretmenligi,Spor Bilimleri Fakültesi,Faculty of Sports Sciences,Beden Eğitimi ve Spor Öğretmenliği,Physical Education and Sports Teaching
+rekreasyon,Spor Bilimleri Fakültesi,Faculty of Sports Sciences,Rekreasyon,Recreation
+spor-yoneticiligi,Spor Bilimleri Fakültesi,Faculty of Sports Sciences,Spor Yöneticiliği,Sports Management
+agac-isleri-endustri-muhendisligi,Teknoloji Fakültesi,Technology Faculty,Ağaç İşleri Endüstri Mühendisliği,Wood Products Industrial Engineering
+bilgisayar-muhendisligi-teknoloji,Teknoloji Fakültesi,Technology Faculty,Bilgisayar Mühendisliği,Computer Engineering
+elektrik-elektronik-muhendisligi-teknoloji,Teknoloji Fakültesi,Technology Faculty,Elektrik-Elektronik Mühendisliği,Electrical-Electronics Engineering
+endustriyel-tasarim-muhendisligi,Teknoloji Fakültesi,Technology Faculty,Endüstriyel Tasarım Mühendisliği,Industrial Design Engineering
+enerji-sistemleri-muhendisligi,Teknoloji Fakültesi,Technology Faculty,Enerji Sistemleri Mühendisliği,Energy Systems Engineering
+metalurji-ve-malzeme-muhendisligi,Teknoloji Fakültesi,Technology Faculty,Metalurji ve Malzeme Mühendisliği,Metallurgical and Materials Engineering
+otomotiv-muhendisligi,Teknoloji Fakültesi,Technology Faculty,Otomotiv Mühendisliği,Automotive Engineering
+imalat-muhendisligi,Teknoloji Fakültesi,Technology Faculty,İmalat Mühendisliği,Manufacturing Engineering
+insaat-muhendisligi-teknoloji,Teknoloji Fakültesi,Technology Faculty,İnşaat Mühendisliği,Civil Engineering
+tip,Tıp Fakültesi,Faculty of Medicine,Tıp,Medicine
+fotonik,Uygulamalı Bilimler Fakültesi,Faculty of Applied Sciences,Fotonik,Photonics
+yonetim-bilisim-sistemleri,Uygulamalı Bilimler Fakültesi,Faculty of Applied Sciences,Yönetim Bilişim Sistemleri,Management Information Systems
