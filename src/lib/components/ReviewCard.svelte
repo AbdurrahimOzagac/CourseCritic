@@ -16,12 +16,15 @@
 		review,
 		courseHref,
 		loggedIn,
+		canReport = true,
 		showInstructor = true
 	}: {
 		review: ReviewRow;
 		/** Dersin adresi (`/hacettepe/ders/bbm101`); hoca bağlantısı aynı üniversitededir. */
 		courseHref: string;
 		loggedIn: boolean;
+		/** Bildirim sadece o üniversitenin öğrencisinden (başka okulun öğrencisine düğme gösterilmez) */
+		canReport?: boolean;
 		showInstructor?: boolean;
 	} = $props();
 
@@ -136,6 +139,8 @@
 			<span class="text-slate-400">{m.report_done()}</span>
 		{:else if !loggedIn}
 			<a href="/giris?r={encodeURIComponent(courseHref)}" class="text-slate-500">{m.report()}</a>
+		{:else if !canReport}
+			<!-- Başka üniversitenin öğrencisi bildiremez -->
 		{:else if reporting}
 			<form
 				method="POST"

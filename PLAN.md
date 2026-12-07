@@ -165,7 +165,7 @@ Her kriterin kendi etiketleri vardır. Etiketler taslaktır.
 - Tek üniversite açıkken ana sayfa doğrudan o üniversitenin fakülte seçimidir (bugünkü görünüm). Birden çok açıkken
   önce üniversite seçilir. Başlıktaki alt yazı bulunulan üniversiteyi gösterir.
 - **Herkes kendi üniversitesi:** öğrenci sadece e-posta alan adının üniversitesinde değerlendirme yazar, ders ekler, ders
-  düzeltmesi önerir (diğerlerini okuyabilir). Üniversite girişte alan adından bulunur ve her girişte yeniden yazılır.
+  düzeltmesi önerir ve bildirir (diğerlerini okuyabilir). Üniversite girişte alan adından bulunur ve her girişte yeniden yazılır.
 - Bölüm kodu, ders ve hoca adresleri üniversite başına tektir (iki üniversitede de `cmp101` olabilir).
 - Arama varsayılan olarak bulunulan üniversitede, "Tüm üniversitelerde ara" ile hepsinde.
 - Kataloglar (Aralık 2026, `scripts/catalog/README.md`): Hacettepe'nin tüm lisans programlarının dersleri (Bologna,

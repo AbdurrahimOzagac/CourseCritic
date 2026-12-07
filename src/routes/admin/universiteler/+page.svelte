@@ -9,6 +9,7 @@
 	const errorText = (e: string) =>
 		({
 			no_domains: m.admin_uni_error_no_domains(),
+			no_departments: m.admin_uni_error_no_departments(),
 			bad_domain: m.admin_uni_error_bad_domain(),
 			domain_taken: m.admin_uni_error_domain_taken(),
 			last_active: m.admin_uni_error_last_active(),

@@ -47,6 +47,11 @@ export const actions: Actions = {
 		if (!u) return fail(404, { id, error: 'not_found' as const });
 		// Alan adı yoksa açmanın anlamı yok: kimse giriş yapamaz
 		if (!u.domains.length) return fail(400, { id, error: 'no_domains' as const });
+		// Bölümsüz üniversitede öğrenci ders ekleyemez, sayfalar boş kalır
+		const [{ n }] = await event.locals.db.all<{ n: number }>(
+			sql`SELECT COUNT(*) AS n FROM departments WHERE university_id = ${id}`
+		);
+		if (!n) return fail(400, { id, error: 'no_departments' as const });
 		await setUniversityStatus(event.locals.db, id, 'active');
 		return { id, done: 'opened' as const };
 	},

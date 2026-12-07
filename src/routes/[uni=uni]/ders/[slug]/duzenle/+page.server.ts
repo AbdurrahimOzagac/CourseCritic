@@ -2,7 +2,12 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { eq, sql } from 'drizzle-orm';
 import { parseCourseFields } from '#lib/course-form.ts';
 import { requireAdmin } from '#lib/server/admin.ts';
-import { courseToFields, listDepartments, updateCourse } from '#lib/server/courses.ts';
+import {
+	courseListChanged,
+	courseToFields,
+	listDepartments,
+	updateCourse
+} from '#lib/server/courses.ts';
 import { courseSuggestions, courses } from '#lib/server/db/schema.ts';
 import { isUniqueViolation } from '#lib/server/db/errors.ts';
 import { getCourseBySlug } from '#lib/server/queries.ts';
@@ -11,6 +16,9 @@ import { courseUrl, uniUrl } from '#lib/urls.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 type Errors = Record<string, string>;
+
+/** Bir hesabın aynı anda bekleyen en fazla ders düzeltme önerisi */
+const MAX_PENDING_SUGGESTIONS = 20;
 
 async function reviewCount(db: App.Locals['db'], courseId: string) {
 	const [{ n }] = await db.all<{ n: number }>(
@@ -62,6 +70,12 @@ export const actions: Actions = {
 			}
 		}
 
+		// Bekleyen öneri sınırı: tek hesap admin kuyruğunu ve veritabanını doldurmasın
+		const [{ n }] = await locals.db.all<{ n: number }>(
+			sql`SELECT COUNT(*) AS n FROM course_suggestions WHERE user_id = ${locals.user.id}`
+		);
+		if (n >= MAX_PENDING_SUGGESTIONS) return fail(429, { errors: { limit: 'limit' } as Errors });
+
 		await locals.db.insert(courseSuggestions).values({
 			userId: locals.user.id,
 			courseId: course.id,
@@ -83,6 +97,7 @@ export const actions: Actions = {
 		if ((await reviewCount(db, course.id)) > 0)
 			return fail(409, { errors: { delete: 'has_reviews' } as Errors });
 		await db.delete(courses).where(eq(courses.id, course.id));
+		courseListChanged(university.id);
 		redirect(303, uniUrl(university.id));
 	}
 };

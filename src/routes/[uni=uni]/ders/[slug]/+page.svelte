@@ -277,7 +277,12 @@
 		</div>
 		<div class="flex flex-col gap-4">
 			{#each data.reviews as review (review.id)}
-				<ReviewCard {review} courseHref={courseUrl(uni, course.slug)} loggedIn={!!page.data.user} />
+				<ReviewCard
+					{review}
+					courseHref={courseUrl(uni, course.slug)}
+					loggedIn={!!page.data.user}
+					canReport={canReview}
+				/>
 			{/each}
 		</div>
 	</section>

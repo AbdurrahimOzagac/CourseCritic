@@ -8,6 +8,13 @@
 
 	const sections = [
 		{
+			action: 'departments',
+			title: m.admin_import_departments,
+			header: 'code,faculty_tr,faculty_en,name_tr,name_en',
+			example:
+				'bilgisayar-muhendisligi,Mühendislik Fakültesi,Faculty of Engineering,Bilgisayar Mühendisliği,Computer Engineering'
+		},
+		{
 			action: 'courses',
 			title: m.admin_import_courses,
 			header:

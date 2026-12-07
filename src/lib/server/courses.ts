@@ -1,4 +1,5 @@
 import { and, asc, eq, sql } from 'drizzle-orm';
+import { forget, memo } from './memo.ts';
 import type { CourseFields } from '#lib/course-form.ts';
 import { courseSlug } from '#lib/text.ts';
 import type { Db } from './db';
@@ -22,7 +23,23 @@ export interface DepartmentItem {
 }
 
 /** Üniversitenin bölümleri, fakülte ve ada göre sıralı (ders sayısıyla birlikte). */
-export async function listDepartments(db: Db, universityId: string): Promise<DepartmentItem[]> {
+/**
+ * Bölümler ve ders sayıları. Sayım üniversitenin tüm derslerini okur (Hacettepe'de ~8.700 satır); ana sayfa her
+ * görüntülendiğinde çalıştığı için kısa süre önbellekte tutulur (memo.ts).
+ */
+export function listDepartments(db: Db, universityId: string): Promise<DepartmentItem[]> {
+	return memo(`departments:${universityId}`, 5 * 60 * 1000, () =>
+		readDepartments(db, universityId)
+	);
+}
+
+/** Bölüm ya da ders eklenince/değişince/silinince aynı Worker örneğinde bölüm listesi ve arama hemen yenilensin */
+export function courseListChanged(universityId: string) {
+	forget(`departments:${universityId}`);
+	forget(`search:${universityId}`);
+}
+
+async function readDepartments(db: Db, universityId: string): Promise<DepartmentItem[]> {
 	return db
 		.select({
 			id: departments.id,
@@ -91,6 +108,7 @@ export async function upsertCourse(
 			.update(courses)
 			.set({ ...values, ...(departmentId ? { departmentId } : {}) })
 			.where(eq(courses.id, existing.id));
+		courseListChanged(universityId);
 		return { id: existing.id, slug: values.slug, created: false };
 	}
 	if (!departmentId) throw new UnknownDepartmentError('');
@@ -98,6 +116,7 @@ export async function upsertCourse(
 		.insert(courses)
 		.values({ ...values, universityId, departmentId })
 		.returning({ id: courses.id });
+	courseListChanged(universityId);
 	return { id: row.id, slug: values.slug, created: true };
 }
 
@@ -114,6 +133,7 @@ export async function createCourse(
 		.values({ ...values, universityId, departmentId })
 		.onConflictDoNothing()
 		.returning({ id: courses.id });
+	if (row) courseListChanged(universityId);
 	return row ? { id: row.id, slug: values.slug } : null;
 }
 
@@ -132,6 +152,7 @@ export async function updateCourse(
 		.update(courses)
 		.set({ ...values, ...(departmentId ? { departmentId } : {}) })
 		.where(eq(courses.id, id));
+	courseListChanged(course.universityId);
 	return values.slug;
 }
 

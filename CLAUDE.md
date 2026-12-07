@@ -28,6 +28,9 @@ tüm bölümleri; diğer üniversiteler gizli eklenmiş (admin panelinden açıl
   Bağlantıları `#lib/urls.ts` ile kur. Gizli üniversite kontrolü `hooks.server.ts`'te (`universityForRequest`), sorgular
   `universityId` ile sınırlanır. Yazma işlemleri `requireOwnUniversity(event)` (öğrenci sadece kendi üniversitesi).
   Öğrenci alan adları `universities.domains` içinde (admin panelinden), `wrangler.jsonc`'ta değil.
+  Bildirim de "kendi üniversitesi" kuralına tabidir (başka okulun öğrencileri yorum gizletemez).
+- Büyük taramalar (arama, bölüm ders sayıları) her istekte yapılmaz: `memo.ts` ile kısa süre önbellekte tutulur, ders/bölüm
+  değişince `courseListChanged(uni)`. D1 okunan her satırı kotadan düşer. Üniversite açık/gizli durumu önbelleğe alınmaz.
 - Ana sayfa fakülte → bölüm seçimi (`/<uni>?fakulte=`, tek üniversite açıkken `/`), dersler bölüm sayfasında (`/<uni>/bolum/[kod]`). Son bakılan bölüm sadece
   tarayıcıda (localStorage) tutulur; hesaba ya da sunucuya kullanıcıyla bağlı yazılmaz.
 - Öğrencinin eklediği ders (`createCourse`) ekleyene bağlanmaz.

@@ -4,5 +4,8 @@ import type { RequestHandler } from './$types';
 
 /** Çok üniversiteli yapıdan önceki adresler: /hoca/... → /hacettepe/hoca/... (kalıcı yönlendirme). */
 export const GET: RequestHandler = ({ params, url }) => {
-	redirect(301, `/${LEGACY_UNIVERSITY}/hoca/${params.rest}${url.search}`);
+	redirect(
+		301,
+		`/${LEGACY_UNIVERSITY}/hoca/${params.rest.split('/').map(encodeURIComponent).join('/')}${url.search}`
+	);
 };

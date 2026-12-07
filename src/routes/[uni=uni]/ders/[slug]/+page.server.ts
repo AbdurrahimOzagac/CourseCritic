@@ -9,7 +9,7 @@ import {
 	getCourseReviews,
 	getEquivalents
 } from '#lib/server/queries.ts';
-import { currentUniversity } from '#lib/server/scope.ts';
+import { currentUniversity, requireOwnUniversity } from '#lib/server/scope.ts';
 import { summarizeReviews } from '#lib/summary.ts';
 import { compareTerms, parseTermKey, termKey } from '#lib/terms.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -90,8 +90,13 @@ export const load: PageServerLoad = async (event) => {
 };
 
 export const actions: Actions = {
-	report: async ({ locals, request, url }) => {
+	report: async (event) => {
+		const { locals, params, request, url } = event;
 		if (!locals.user) redirect(303, `/giris?r=${encodeURIComponent(url.pathname)}`);
+		// Bildirim (3'ü yorumu gizler) sadece o üniversitenin öğrencisinden: başka okulun öğrencileri yorum gizletemez
+		const university = requireOwnUniversity(event);
+		const course = await getCourseBySlug(locals.db, university.id, params.slug);
+		if (!course) error(404);
 		const form = await request.formData();
 		const reviewId = String(form.get('reviewId') ?? '');
 		const reason =
@@ -99,7 +104,10 @@ export const actions: Actions = {
 				.trim()
 				.slice(0, 500) || null;
 
-		const review = await locals.db.query.reviews.findFirst({ where: eq(reviews.id, reviewId) });
+		// Değerlendirme bu derse ait olmalı (adresteki üniversitenin kontrolü başka okulun yorumuna uygulanmasın)
+		const review = await locals.db.query.reviews.findFirst({
+			where: and(eq(reviews.id, reviewId), eq(reviews.courseId, course.id))
+		});
 		if (!review) return fail(404, { reportError: 'not_found' });
 		if (review.userId === locals.user.id) return fail(400, { reportError: 'own_review' });
 

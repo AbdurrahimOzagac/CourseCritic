@@ -31,6 +31,11 @@
 {:else}
 	<form method="POST" action="?/save" class="flex max-w-3xl flex-col gap-4 card p-5" use:enhance>
 		<CourseFieldsForm values={data.fields} departments={data.departments} errors={form?.errors} />
+		{#if form?.errors?.limit}
+			<p class="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+				{m.suggestion_limit()}
+			</p>
+		{/if}
 		{#if !data.isAdmin}
 			<div>
 				<label class="label" for="note">{m.suggestion_note()}</label>

@@ -155,7 +155,13 @@ export const actions: Actions = {
 				const updated = await locals.db
 					.update(reviews)
 					.set({ ...values, updatedAt: dayStart() })
-					.where(and(eq(reviews.id, reviewId), eq(reviews.userId, locals.user.id)))
+					.where(
+						and(
+							eq(reviews.id, reviewId),
+							eq(reviews.userId, locals.user.id),
+							eq(reviews.courseId, course.id)
+						)
+					)
 					.returning({ id: reviews.id });
 				if (!updated.length) error(404);
 			} else {
