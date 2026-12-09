@@ -305,7 +305,7 @@ Eski müfredattaki ayrı laboratuvar dersleri (BBM 409, 414, 415, 418 vb.) yeni 
 ## Açık konular
 
 - [ ] Ek sorular ve formatları: yoklama nasıl alındı, hoca dersi gerçekte hangi dilde işliyor, slaytlar yeterli mi, kaynak bulunuyor mu vb.
-- [ ] Ders tablosundaki sütunlar, filtreler ve sıralama seçenekleri (şimdilik: kod, hocalar, konu zorluğu, iş yükü, öğreticilik, değerlendirme sayısı; sınıf ve tür filtresi).
+- [ ] Ders tablosundaki sütunlar, filtreler ve sıralama seçenekleri (Aralık 2026: kod, hocalar, tavsiye, değerlendirme sayısı; sınıf ve tür filtresi. Diğer kriterler ders sayfasında).
 - [ ] Kullanım koşulları ve KVKK metinlerinin hukuki kontrolü (avukat). Koşullar Aralık 2026'da yeniden yazıldı (aşağıda).
 - [x] İletişim adresi (`CONTACT_EMAIL`): `iletisim@abdurrahimozagac.com` (Cloudflare Email Routing ile admin'in
       kutusuna yönlenir) ve `/geribildirim` formu. Yargıtay "uyar-kaldır" düzeni işletilmeyen yorum sitesinin sahibini

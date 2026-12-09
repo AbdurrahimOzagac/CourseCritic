@@ -31,9 +31,8 @@ export interface CourseListItem {
 	yearLevel: number | null;
 	kind: CourseKind | null;
 	reviewCount: number;
-	difficulty: number | null;
-	workload: number | null;
-	teachingValue: number | null;
+	/** Ortalama "Tavsiye" puanı (1-7) */
+	recommend: number | null;
 	instructors: InstructorRef[];
 }
 
@@ -71,7 +70,7 @@ export async function listCourses(db: Db, departmentId: string): Promise<CourseL
 	const rows = await db.all<Omit<CourseListItem, 'instructors'>>(sql`
 		SELECT c.id, c.code, c.slug, c.name_tr AS nameTr, c.name_en AS nameEn, c.year_level AS yearLevel, c.kind,
 			COUNT(r.id) AS reviewCount,
-			AVG(r.difficulty) AS difficulty, AVG(r.workload) AS workload, AVG(r.teaching_value) AS teachingValue
+			AVG(r.recommend) AS recommend
 		FROM courses c
 		LEFT JOIN reviews r ON r.course_id = c.id AND ${VISIBLE}
 		WHERE c.department_id = ${departmentId}

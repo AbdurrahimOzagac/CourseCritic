@@ -18,7 +18,7 @@
 
 	let { data }: PageProps = $props();
 
-	type SortKey = 'code' | 'difficulty' | 'workload' | 'teachingValue' | 'reviewCount';
+	type SortKey = 'code' | 'recommend' | 'reviewCount';
 
 	let query = $state('');
 	let yearLevel = $state('');
@@ -66,9 +66,7 @@
 	}
 
 	const columns: { key: SortKey; label: () => string; className?: string }[] = [
-		{ key: 'difficulty', label: m.criterion_difficulty },
-		{ key: 'workload', label: m.criterion_workload },
-		{ key: 'teachingValue', label: m.criterion_teachingValue },
+		{ key: 'recommend', label: m.criterion_recommend },
 		{ key: 'reviewCount', label: m.col_reviews, className: 'text-right' }
 	];
 </script>
@@ -181,20 +179,12 @@
 						{/each}
 					</td>
 					{#if c.reviewCount >= MIN_REVIEWS_FOR_SUMMARY}
-						<!-- Puanlar isteğe bağlı: bir kriter için hiç puan yoksa "–" -->
-						<td
-							>{c.difficulty === null
-								? '–'
-								: scaleLabel('difficulty', Math.round(c.difficulty))}</td
-						>
-						<td>{c.workload === null ? '–' : scaleLabel('workload', Math.round(c.workload))}</td>
+						<!-- Listede tek özet: tavsiye (ayrıntılar ders sayfasında). Puan yoksa "–" -->
 						<td>
-							{c.teachingValue === null
-								? '–'
-								: scaleLabel('teachingValue', Math.round(c.teachingValue))}
+							{c.recommend === null ? '–' : scaleLabel('recommend', Math.round(c.recommend))}
 						</td>
 					{:else}
-						<td colspan="3" class="text-slate-400 italic">
+						<td class="text-slate-400 italic">
 							{c.reviewCount ? m.not_enough_reviews({ count: c.reviewCount }) : m.no_reviews_yet()}
 						</td>
 					{/if}
@@ -202,7 +192,7 @@
 				</tr>
 			{:else}
 				<tr>
-					<td colspan="6" class="py-8 text-center text-slate-500">
+					<td colspan="4" class="py-8 text-center text-slate-500">
 						{#if !data.courses.length}
 							<p>{m.department_courses_empty()}</p>
 							{#if canAdd}
