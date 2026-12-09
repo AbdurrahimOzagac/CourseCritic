@@ -351,16 +351,19 @@
 					{#each g.criteria as c (c)}
 						<ScaleInput criterion={c} bind:value={ratings[c]} error={errorText(errors[c])} />
 					{/each}
-					{#if g.id === 'course'}
-						<ChoiceInput field="attendance" bind:value={choices.attendance} />
-					{/if}
 				</div>
 			{/each}
+
+			<!-- Yoklama ve devamın nota etkisi birlikte -->
+			<div class="flex flex-col gap-2">
+				<ChoiceInput field="attendance" vertical bind:value={choices.attendance} />
+				<FactInput fact="attendanceGraded" bind:value={facts.attendanceGraded} />
+			</div>
 
 			{#each FACT_GROUPS as g (g.id)}
 				<div>
 					<h3 class="mb-1 font-semibold text-brand-900">{factGroupName(g.id)}</h3>
-					{#each g.facts as f (f)}
+					{#each g.facts.filter((f) => f !== 'attendanceGraded') as f (f)}
 						<FactInput fact={f} bind:value={facts[f]} />
 					{/each}
 				</div>

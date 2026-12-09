@@ -296,6 +296,7 @@ export const reviews = sqliteTable(
 		textbookRequired: text('textbook_required', { enum: FACT_ANSWERS }),
 		pastExams: text('past_exams_available', { enum: FACT_ANSWERS }),
 		examsShown: text('exams_shown', { enum: FACT_ANSWERS }),
+		attendanceGraded: text('attendance_graded', { enum: FACT_ANSWERS }),
 
 		// İsteğe bağlı bilgiler
 		attempts: integer('attempts'),

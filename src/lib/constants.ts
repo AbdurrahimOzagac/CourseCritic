@@ -87,7 +87,17 @@ export const NEUTRAL_CRITERIA: readonly Criterion[] = [
 
 /** Tek seçimli isteğe bağlı sorular. */
 export const DELIVERY_LANGUAGES = ['tr', 'en', 'mixed', 'alternating', 'other'] as const;
-export const ATTENDANCE = ['none', 'notEnforced', 'lenient', 'strict'] as const;
+/** Yoklama: hiç yoktan katıya doğru sıralı; `other` en sonda. */
+export const ATTENDANCE = [
+	'none',
+	'notEnforced',
+	'veryLenient',
+	'lenient',
+	'moderate',
+	'firm',
+	'strict',
+	'other'
+] as const;
 export const WEEKLY_HOURS = ['h0to2', 'h2to4', 'h4to7', 'h7to10', 'h10plus'] as const;
 export const PARTICIPATION = ['almostNone', 'lessThanHalf', 'moreThanHalf', 'almostAll'] as const;
 export const CHOICES = {
@@ -115,7 +125,8 @@ export const FACT_GROUPS = [
 			'lab',
 			'openBook',
 			'onlineExams',
-			'curve'
+			'curve',
+			'attendanceGraded'
 		]
 	},
 	{ id: 'delivery', facts: ['recordings', 'onlineHybrid'] },
