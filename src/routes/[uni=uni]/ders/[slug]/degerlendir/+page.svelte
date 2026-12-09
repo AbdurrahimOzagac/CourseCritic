@@ -6,6 +6,7 @@
 	import FactInput from '#lib/components/FactInput.svelte';
 	import {
 		CHOICE_FIELDS,
+		ATTENDANCE_OTHER_MAX_LENGTH,
 		COMMENT_MAX_LENGTH,
 		CORE_CRITERIA,
 		CRITERIA,
@@ -58,6 +59,7 @@
 	);
 	// İsteğe bağlı alanlar state'e bağlanır: bağlanmayan `value={…}` alanları başka bir alana yazınca
 	// (ör. yorum) sıfırlanabiliyordu ve girilen sınıf ortalaması sessizce kayboluyordu
+	let attendanceOther = $state(e?.attendanceOther ?? '');
 	let attempts = $state(e?.attempts ? String(e.attempts) : '');
 	let outcome = $state<string>(e?.outcome ?? '');
 	let classAverage = $state<number | null>(e?.classAverage ?? null);
@@ -111,12 +113,16 @@
 	}
 
 	const flagged = $derived(comment ? findProfanity(comment) : []);
+	const flaggedOther = $derived(
+		choices.attendance === 'other' && attendanceOther ? findProfanity(attendanceOther) : []
+	);
 	const errors = $derived((form?.errors ?? {}) as Record<string, string | undefined>);
 	// Ayrıntılardaki bir alanda hata varsa bölüm açılsın
 	$effect(() => {
 		const inMore = [
 			...moreGroups.flatMap((g) => g.criteria),
 			'attendance',
+			'attendanceOther',
 			'weeklyHours',
 			'participation',
 			'classAverage',
@@ -357,6 +363,26 @@
 			<!-- Yoklama ve devamın nota etkisi birlikte -->
 			<div class="flex flex-col gap-2">
 				<ChoiceInput field="attendance" vertical bind:value={choices.attendance} />
+				{#if choices.attendance === 'other'}
+					<div>
+						<label class="label" for="attendanceOther">{m.field_attendance_other()}</label>
+						<input
+							id="attendanceOther"
+							name="attendanceOther"
+							maxlength={ATTENDANCE_OTHER_MAX_LENGTH}
+							autocomplete="off"
+							bind:value={attendanceOther}
+							class="w-full"
+						/>
+						{#if flaggedOther.length}
+							<p class="mt-1 text-sm text-red-700">
+								{m.profanity_live_warning({ words: flaggedOther.join(', ') })}
+							</p>
+						{:else if errorText(errors.attendanceOther)}
+							<p class="mt-1 text-sm text-red-700">{errorText(errors.attendanceOther)}</p>
+						{/if}
+					</div>
+				{/if}
 				<FactInput fact="attendanceGraded" bind:value={facts.attendanceGraded} />
 			</div>
 
@@ -460,7 +486,10 @@
 		<a href={courseUrl(data.university.id, data.course.slug)} class="btn btn-secondary"
 			>{m.cancel()}</a
 		>
-		<button class="btn btn-primary" disabled={submitting || flagged.length > 0}>
+		<button
+			class="btn btn-primary"
+			disabled={submitting || flagged.length > 0 || flaggedOther.length > 0}
+		>
 			{e ? m.save() : m.submit_review()}
 		</button>
 	</div>

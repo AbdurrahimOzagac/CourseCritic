@@ -491,6 +491,7 @@
 	"attendance_firm": "Taken, the instructor is firm but shows some tolerance",
 	"attendance_strict": "Taken and strictly enforced (exceeding the limit means failing)",
 	"attendance_other": "Other",
+	"field_attendance_other": "Briefly describe",
 	"field_weekly_hours": "On average, how many hours a week did you spend on this course?",
 	"hours_h0to2": "0–2 hours",
 	"hours_h2to4": "2–4 hours",

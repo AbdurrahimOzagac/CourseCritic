@@ -147,6 +147,8 @@ export const MIN_REVIEWS_FOR_SUMMARY = 3;
 export const REPORT_HIDE_THRESHOLD = 3;
 
 export const COMMENT_MAX_LENGTH = 3000;
+/** Yoklamada "Diğer" seçilince yazılan kısa açıklama */
+export const ATTENDANCE_OTHER_MAX_LENGTH = 200;
 export const MAX_ATTEMPTS = 5;
 
 /** `hidden`: veri hazır ama admin dışında görünmez; admin panelinden açılır. */

@@ -1,0 +1,1 @@
+ALTER TABLE `reviews` ADD `attendance_other` text;

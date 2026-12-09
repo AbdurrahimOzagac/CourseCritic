@@ -276,6 +276,8 @@ export const reviews = sqliteTable(
 		// Tek seçimli sorular
 		deliveryLanguage: text('delivery_language', { enum: DELIVERY_LANGUAGES }),
 		attendance: text('attendance', { enum: ATTENDANCE }),
+		/** Yoklama "Diğer" ise öğrencinin kısa açıklaması (küfür denetiminden geçer) */
+		attendanceOther: text('attendance_other'),
 		weeklyHours: text('weekly_hours', { enum: WEEKLY_HOURS }),
 		participation: text('participation', { enum: PARTICIPATION }),
 

@@ -36,6 +36,7 @@
 
 	let reporting = $state(false);
 	let reported = $state(false);
+	let reportProfanity = $state(false);
 
 	// Kartın üstünde küçük rozetler: kaç kez alındığı, sonuç, sınıf ortalaması
 	const chips = $derived(
@@ -58,7 +59,14 @@
 	const details = $derived([
 		...CHOICE_FIELDS.flatMap((f) => {
 			const v = review[f];
-			return v ? [{ key: f, label: choiceFieldName(f), value: choiceName(f, v) }] : [];
+			if (!v) return [];
+			const text = choiceName(f, v);
+			// "Diğer" seçildiyse öğrencinin kısa açıklaması
+			const value =
+				f === 'attendance' && v === 'other' && review.attendanceOther
+					? `${text}: ${review.attendanceOther}`
+					: text;
+			return [{ key: f, label: choiceFieldName(f), value }];
 		}),
 		...FACTS.flatMap((f) => {
 			const v = review[f];
@@ -185,6 +193,7 @@
 							reported = true;
 							reporting = false;
 						}
+						reportProfanity = result.type === 'failure' && result.data?.reportError === 'profanity';
 						await update({ reset: false, invalidateAll: false });
 					}}
 			>
@@ -192,6 +201,7 @@
 				<label class="text-slate-600" for="reason-{review.id}">{m.report_reason()}</label>
 				<textarea id="reason-{review.id}" name="reason" rows="2" maxlength="500" class="w-full"
 				></textarea>
+				{#if reportProfanity}<p class="text-red-700">{m.error_profanity()}</p>{/if}
 				<div class="flex justify-end gap-2">
 					<button type="button" class="btn btn-secondary py-1" onclick={() => (reporting = false)}
 						>{m.cancel()}</button

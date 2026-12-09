@@ -9,6 +9,7 @@ import {
 	updateCourse
 } from '#lib/server/courses.ts';
 import { courseSuggestions, courses } from '#lib/server/db/schema.ts';
+import { findProfanity } from '#lib/profanity.ts';
 import { isUniqueViolation } from '#lib/server/db/errors.ts';
 import { getCourseBySlug } from '#lib/server/queries.ts';
 import { currentUniversity, requireOwnUniversity } from '#lib/server/scope.ts';
@@ -58,7 +59,15 @@ export const actions: Actions = {
 
 		const form = await request.formData();
 		const parsed = parseCourseFields((k) => form.get(k) as string | null);
-		if (!parsed.ok) return fail(400, { errors: parsed.errors as Errors });
+		const note =
+			String(form.get('note') ?? '')
+				.trim()
+				.slice(0, 1000) || null;
+		// Öneri notu da küfür denetiminden geçer (admin'e gösterilir)
+		const noteError = note && findProfanity(note).length ? { note: 'profanity' } : {};
+		if (!parsed.ok || noteError.note) {
+			return fail(400, { errors: { ...(parsed.ok ? {} : parsed.errors), ...noteError } as Errors });
+		}
 
 		if (locals.user.role === 'admin') {
 			try {
@@ -80,10 +89,7 @@ export const actions: Actions = {
 			userId: locals.user.id,
 			courseId: course.id,
 			payload: JSON.stringify(parsed.data),
-			note:
-				String(form.get('note') ?? '')
-					.trim()
-					.slice(0, 1000) || null
+			note
 		});
 		return { suggested: true };
 	},

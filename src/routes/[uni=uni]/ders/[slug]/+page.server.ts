@@ -1,3 +1,4 @@
+import { findProfanity } from '#lib/profanity.ts';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { and, eq, sql } from 'drizzle-orm';
 import { REPORT_HIDE_THRESHOLD } from '#lib/constants.ts';
@@ -103,6 +104,8 @@ export const actions: Actions = {
 			String(form.get('reason') ?? '')
 				.trim()
 				.slice(0, 500) || null;
+		// Gerekçe admin'e gösterilir; o da küfür denetiminden geçer
+		if (reason && findProfanity(reason).length) return fail(400, { reportError: 'profanity' });
 
 		// Değerlendirme bu derse ait olmalı (adresteki üniversitenin kontrolü başka okulun yorumuna uygulanmasın)
 		const review = await locals.db.query.reviews.findFirst({

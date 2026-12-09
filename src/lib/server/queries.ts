@@ -144,7 +144,7 @@ export async function getCourseInstructors(
 }
 
 /** Değerlendirmenin cevapları (puanlar, seçimler, evet/hayır); sütun adları şemadan alınır. */
-export const ANSWER_KEYS = [...CRITERIA, ...CHOICE_FIELDS, ...FACTS] as const;
+export const ANSWER_KEYS = [...CRITERIA, ...CHOICE_FIELDS, 'attendanceOther', ...FACTS] as const;
 export type Answers = Record<Criterion, number | null> & ChoiceAnswers & FactAnswers;
 
 const ANSWER_COLUMNS = sql.raw(ANSWER_KEYS.map((k) => `r.${reviews[k].name} AS "${k}"`).join(', '));

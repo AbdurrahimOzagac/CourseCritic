@@ -455,6 +455,7 @@
 	"attendance_firm": "Alınıyor, hoca sıkı ama biraz tolerans gösteriyor",
 	"attendance_strict": "Alınıyor ve katı uygulanıyor (sınırı aşan kalıyor)",
 	"attendance_other": "Diğer",
+	"field_attendance_other": "Kısaca açıkla",
 	"field_weekly_hours": "Bu derse haftada ortalama kaç saat ayırdın?",
 	"hours_h0to2": "0–2 saat",
 	"hours_h2to4": "2–4 saat",

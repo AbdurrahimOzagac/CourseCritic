@@ -40,6 +40,7 @@
 			<div>
 				<label class="label" for="note">{m.suggestion_note()}</label>
 				<textarea id="note" name="note" rows="2" maxlength="1000" class="w-full"></textarea>
+				{#if form?.errors?.note}<p class="mt-1 text-sm text-red-700">{m.error_profanity()}</p>{/if}
 			</div>
 		{/if}
 		<div class="flex justify-end gap-3">

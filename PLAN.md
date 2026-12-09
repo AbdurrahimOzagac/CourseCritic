@@ -56,7 +56,9 @@ genişletildi; liste `constants.ts` içinde (`CRITERION_GROUPS`, `CORE_CRITERIA`
   Geri kalanı "Daha fazla ayrıntı ver" altında.
 - **Yoklama (alt alta, hiç yoktan katıya):** alınmıyor / alınıyor ama uygulanmıyor / hoca çok esnek / esnek (az devamla
   kalınmaz) / orta düzeyde esnek / sıkı ama biraz toleranslı / katı (sınırı aşan kalıyor) / diğer. Yanında evet/hayır:
-  "Devam durumu notu etkiliyor".
+  "Devam durumu notu etkiliyor". "Diğer" seçilince kısa açıklama (en fazla 200 karakter).
+- **Küfür denetimi** öğrencinin yazdığı her metinde: yorum, yoklama açıklaması, yeni hoca adı, ders alanları, öneri notu,
+  bildirim gerekçesi.
 - **Evet / Hayır / Bilmiyorum (18):** devamın nota etkisi, ara sınav, final, quiz, ödev, proje, sunum, grup çalışması, laboratuvar, açık kitap,
   online sınav, çan eğrisi; ders kayıtları, online/hibrit; slayt paylaşımı, zorunlu kitap, çıkmış sorular, sınav kağıdı gösterimi.
 - **Bağlam:** haftalık ayrılan saat, derslere katılım. Sadece yorumun ayrıntılarında görünür; özete, ağırlığa ya da

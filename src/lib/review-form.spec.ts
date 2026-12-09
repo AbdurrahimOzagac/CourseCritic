@@ -72,6 +72,29 @@ describe('parseReviewForm', () => {
 		if (!r.ok) expect(r.errors.term).toBe('future_term');
 	});
 
+	it('keeps the attendance note only for "other" and checks it for profanity', () => {
+		const ok = parseReviewForm(
+			form({ ...valid, attendance: 'other', attendanceOther: '  Ara sınavdan   sonra  ' }),
+			now
+		);
+		expect(ok.ok && ok.data.attendanceOther).toBe('Ara sınavdan sonra');
+		const ignored = parseReviewForm(
+			form({ ...valid, attendance: 'strict', attendanceOther: 'amk' }),
+			now
+		);
+		expect(ignored.ok && ignored.data.attendanceOther).toBeNull();
+		const bad = parseReviewForm(
+			form({ ...valid, attendance: 'other', attendanceOther: 'amk' }),
+			now
+		);
+		expect(!bad.ok && bad.errors.attendanceOther).toBe('profanity');
+		const long = parseReviewForm(
+			form({ ...valid, attendance: 'other', attendanceOther: 'a'.repeat(201) }),
+			now
+		);
+		expect(!long.ok && long.errors.attendanceOther).toBe('too_long');
+	});
+
 	it('rejects profanity in comments', () => {
 		const r = parseReviewForm(form({ ...valid, comment: 'amk dersi' }), now);
 		expect(r.ok).toBe(false);

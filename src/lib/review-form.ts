@@ -1,4 +1,5 @@
 import {
+	ATTENDANCE_OTHER_MAX_LENGTH,
 	CHOICE_FIELDS,
 	CHOICES,
 	COMMENT_MAX_LENGTH,
@@ -33,7 +34,10 @@ export function isValidInstructorName(name: string): boolean {
 export type FieldError =
 	'required' | 'invalid' | 'profanity' | 'too_long' | 'future_term' | 'empty_review';
 
-export type ChoiceAnswers = { [F in ChoiceField]: ChoiceValue<F> | null };
+export type ChoiceAnswers = { [F in ChoiceField]: ChoiceValue<F> | null } & {
+	/** Yoklama "Diğer" ise kısa açıklama; diğer seçeneklerde boş */
+	attendanceOther: string | null;
+};
 /** `curve` eski kayıtlarda 'unknown' olabilir; formdan sadece 'yes' / 'no' gelir. */
 export type FactAnswers = { [F in Exclude<Fact, 'curve'>]: FactAnswer | null } & {
 	curve: CurveAnswer | null;
@@ -139,6 +143,25 @@ export function parseReviewForm(form: FormData, now = new Date()): ReviewFormRes
 		if (v === 'invalid') errors[f] = 'invalid';
 		else choices[f] = v;
 	}
+	// Serbest metinler küfür denetiminden geçer
+	function checkText(key: string, text: string | null, max: number) {
+		if (!text) return;
+		if (text.length > max) errors[key] = 'too_long';
+		else {
+			const bad = findProfanity(text);
+			if (bad.length) {
+				errors[key] = 'profanity';
+				profanity = profanity.concat(bad);
+			}
+		}
+	}
+
+	const attendanceOther =
+		choices.attendance === 'other'
+			? str(form, 'attendanceOther').replace(/\s+/g, ' ') || null
+			: null;
+	checkText('attendanceOther', attendanceOther, ATTENDANCE_OTHER_MAX_LENGTH);
+
 	const facts = {} as Record<Fact, FactAnswer | null>;
 	for (const f of FACTS) {
 		if (f === 'curve') continue;
@@ -151,14 +174,7 @@ export function parseReviewForm(form: FormData, now = new Date()): ReviewFormRes
 		str(form, 'comment')
 			.replace(/\r\n/g, '\n')
 			.replace(/\n{3,}/g, '\n\n') || null;
-	if (comment && comment.length > COMMENT_MAX_LENGTH) errors.comment = 'too_long';
-	else if (comment) {
-		const bad = findProfanity(comment);
-		if (bad.length) {
-			errors.comment = 'profanity';
-			profanity = profanity.concat(bad);
-		}
-	}
+	checkText('comment', comment, COMMENT_MAX_LENGTH);
 
 	// Boş bir değerlendirme anlamsız: en az bir puan ya da yorum olmalı
 	if (!Object.keys(errors).length && CRITERIA.every((c) => ratings[c] === null) && !comment) {
@@ -174,7 +190,8 @@ export function parseReviewForm(form: FormData, now = new Date()): ReviewFormRes
 			academicYear,
 			term,
 			...ratings,
-			...(choices as ChoiceAnswers),
+			...(choices as Omit<ChoiceAnswers, 'attendanceOther'>),
+			attendanceOther,
 			...(facts as Omit<FactAnswers, 'curve'>),
 			attempts: attempts as number | null,
 			outcome: outcome as Outcome | null,
