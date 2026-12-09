@@ -195,11 +195,6 @@
 			<label class="label" for="instructor">{m.col_instructor()}</label>
 			<select id="instructor" name="instructor" bind:value={instructor} required class="w-full">
 				<option value="" disabled>{m.form_select_instructor()}</option>
-				{#if data.pendingInstructor}
-					<option value={data.pendingInstructor.id}
-						>{instructorName(data.pendingInstructor)} ({m.pending()})</option
-					>
-				{/if}
 				{#if data.courseInstructors.length}
 					<optgroup label={m.form_course_instructors()}>
 						{#each data.courseInstructors as i (i.id)}

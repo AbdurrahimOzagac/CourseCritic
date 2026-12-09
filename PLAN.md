@@ -115,12 +115,12 @@ genişletildi; liste `constants.ts` içinde (`CRITERION_GROUPS`, `CORE_CRITERIA`
 
 - Öğrenci değerlendirme yazarken listede olmayan hocayı ekleyebilir. Yazarken listedeki **benzer isimler önerilir**; çoğu
   zaman yeni eklemek yerine var olan seçilir.
-- Yeni hoca "beklemede" açılır: ekleyen öğrenciye dışında kimseye görünmez. **İkinci bir öğrenci** aynı ismi seçince herkese
-  görünür olur ve bekleyen değerlendirmeler yayına girer. Sayım farklı hesaplara göre yapılır.
+- Yeni hoca **hemen görünür**, onay beklemez (Aralık 2026: "admin'e neredeyse sıfır yük" kararı; önceki "ikinci öğrenci
+  onaylar" kuralı kaldırıldı).
 - Sınırlar: isim en az iki sözcük (ad ve soyad), sadece harf; küfür filtresi; bir öğrenci **ayda en fazla 30 yeni hoca**
   ekleyebilir (var olan ismi seçmek hakkı harcamaz). Formda bu ay kaç hoca eklediği ve kalan hakkı görünür. Hak sayacı kimseye bağlı değildir (yalnızca bir HMAC anahtarı).
-- Admin isterse bekleyen hocayı yine elle onaylar, birleştirir ya da reddeder; ama beklemek zorunda değildir.
-- Bilinen risk: iki kişi anlaşıp gerçek bir kişinin adını hoca diye ekleyebilir. Yorumlar yine bildirim ve küfür filtresiyle korunur.
+- Admin isterse hocayı birleştirir ya da düzenler; ama hiçbir işlem admin'i beklemez.
+- Bilinen risk: bir kişi gerçek bir kişinin adını hoca diye ekleyebilir. Yorumlar yine bildirim ve küfür filtresiyle korunur.
 - Sıradaki iş: admin panelinde "birbirine çok benzeyen hocalar" listesi ve tek tıkla birleştirme.
 
 ## Denetim ve admin
@@ -130,7 +130,7 @@ genişletildi; liste `constants.ts` içinde (`CRITERION_GROUPS`, `CORE_CRITERIA`
 - **Bildir butonu:** 3 bildirim alan yorum otomatik gizlenir ve admin kuyruğuna düşer.
 - **Admin paneli:**
   - Bildirilen yorumlar
-  - Onay bekleyen hocalar
+  - Hocalar (birleştirme, düzenleme)
   - Ders ve hoca listesini CSV ile yükleme
   - Eşdeğer ders bağlantıları
   - Ban: kullanıcının tüm içeriği silinir ve e-postası kara listeye alınır.

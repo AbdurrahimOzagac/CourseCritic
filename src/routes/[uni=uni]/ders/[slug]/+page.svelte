@@ -153,12 +153,6 @@
 	{/if}
 </section>
 
-{#if page.url.searchParams.has('bekliyor')}
-	<div class="mb-6 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-		{m.review_saved_pending()}
-	</div>
-{/if}
-
 <!-- Hocalar -->
 <section class="mb-8">
 	<h2 class="mb-3 text-lg font-semibold text-brand-900">{m.course_instructors()}</h2>

@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import { reviews } from '#lib/server/db/schema.ts';
 import { dayStart } from '#lib/server/time.ts';
-import { addInstructorForStudent, confirmInstructorIfUsed } from '#lib/server/instructors.ts';
+import { addInstructorForStudent } from '#lib/server/instructors.ts';
 import { addAllowance } from '#lib/server/limits.ts';
 import {
 	ANSWER_KEYS,
@@ -49,15 +49,6 @@ export const load: PageServerLoad = async (event) => {
 		: null;
 	if (reviewId && !existing) error(404, 'Değerlendirme bulunamadı');
 
-	// Bekleyen (onaysız) bir hoca için yapılmış değerlendirme düzenleniyorsa o hocayı da listeye ekle
-	let pendingInstructor = null;
-	if (existing && !all.some((i) => i.id === existing.instructorId)) {
-		pendingInstructor = await locals.db.query.instructors.findFirst({
-			where: (t, { eq }) => eq(t.id, existing.instructorId),
-			columns: { id: true, slug: true, name: true }
-		});
-	}
-
 	const preselected = all.find((i) => i.slug === url.searchParams.get('hoca'))?.id ?? '';
 
 	return {
@@ -70,7 +61,6 @@ export const load: PageServerLoad = async (event) => {
 		},
 		courseInstructors: all.filter((i) => linked.has(i.id)),
 		otherInstructors: all.filter((i) => !linked.has(i.id)),
-		pendingInstructor,
 		years: selectableYears(),
 		existing: existing
 			? {
@@ -105,7 +95,6 @@ export const actions: Actions = {
 		const data = parsed.data;
 
 		let instructorId: string;
-		let instructorPending = false;
 		if ('id' in data.instructor) {
 			// Hoca aynı üniversiteden olmalı
 			const found = await locals.db.query.instructors.findFirst({
@@ -114,10 +103,8 @@ export const actions: Actions = {
 			});
 			if (!found) return fail(400, { errors: { instructor: 'invalid' as const }, profanity: [] });
 			instructorId = found.id;
-			instructorPending = found.status === 'pending';
 		} else {
-			// Öğrencinin eklediği hoca "beklemede" açılır; ikinci bir öğrenci seçince herkese görünür (admin onayı gerekmez).
-			// Admin'in eklediği hoca da aynı yoldan geçer: hemen yayınlanan yorum yazarın admin olduğunu belli ederdi.
+			// Öğrencinin eklediği hoca hemen görünür (onay yok). Admin de aynı yoldan geçer.
 			const created = await addInstructorForStudent(
 				locals.db,
 				locals.env.AUTH_SECRET,
@@ -129,7 +116,6 @@ export const actions: Actions = {
 				return fail(429, { errors: { newInstructorName: 'limit' as const }, profanity: [] });
 			}
 			instructorId = created.id;
-			instructorPending = created.status === 'pending';
 		}
 
 		const values = {
@@ -169,18 +155,10 @@ export const actions: Actions = {
 			throw e;
 		}
 
-		// İkinci bir öğrenci aynı hocayı kullandıysa hoca (ve bekleyen değerlendirmeler) herkese görünür olur
-		if (instructorPending && (await confirmInstructorIfUsed(locals.db, instructorId))) {
-			instructorPending = false;
-		}
-
 		const instructor = await locals.db.query.instructors.findFirst({
 			where: (t, { eq }) => eq(t.id, instructorId),
 			columns: { slug: true }
 		});
-		redirect(
-			303,
-			`${courseUrl(university.id, course.slug)}?${instructorPending ? 'bekliyor=1' : `hoca=${instructor?.slug ?? ''}`}`
-		);
+		redirect(303, `${courseUrl(university.id, course.slug)}?hoca=${instructor?.slug ?? ''}`);
 	}
 };

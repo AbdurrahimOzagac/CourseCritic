@@ -1,11 +1,8 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { Db } from './db';
-import { instructors, reviews } from './db/schema';
+import { instructors } from './db/schema';
 import { useAddSlot } from './limits';
 import { foldText, slugify } from '#lib/text.ts';
-
-/** Öğrencinin eklediği hoca, bu kadar farklı öğrenci kullanınca herkese görünür. */
-export const INSTRUCTOR_CONFIRMATIONS = 2;
 
 /** Üniversitede aynı isimde (Türkçe karakterden bağımsız) hoca var mı? Onaylı ya da beklemede olabilir. */
 export async function findInstructorByName(
@@ -52,8 +49,9 @@ export async function findOrCreateInstructor(
 }
 
 /**
- * Öğrencinin yeni hoca eklemesi. İsim zaten varsa o hoca kullanılır ve sınır harcanmaz (ikinci öğrenci aynı ismi
- * yazarak ilkini onaylamış olur). Yoksa aylık sınır (limits.ts) kontrol edilir ve hoca "beklemede" oluşturulur.
+ * Öğrencinin yeni hoca eklemesi. İsim zaten varsa o hoca kullanılır ve sınır harcanmaz. Yoksa aylık sınır
+ * (limits.ts) kontrol edilir ve hoca hemen görünür oluşturulur: onay beklemez, admin'e iş çıkarmaz.
+ * Kötüye kullanıma karşı: isim biçimi ve küfür denetimi (review-form.ts), aylık sınır, benzer isim önerisi.
  */
 export async function addInstructorForStudent(
 	db: Db,
@@ -71,25 +69,7 @@ export async function addInstructorForStudent(
 	if (!(await useAddSlot(db, secret, 'instructor', userEmailHash)))
 		return { ok: false, reason: 'limit' };
 
-	return { ok: true, ...(await createInstructor(db, universityId, name, 'pending')) };
-}
-
-/**
- * Beklemedeki hoca, farklı öğrenciler tarafından yeterince kullanıldıysa herkese görünür yapılır.
- * Sayı değerlendirmeyi yazan farklı hesaplara göre hesaplanır; aynı kişinin birden fazla değerlendirmesi tek sayılır.
- */
-export async function confirmInstructorIfUsed(db: Db, instructorId: string): Promise<boolean> {
-	const [{ n }] = await db
-		.select({ n: sql<number>`COUNT(DISTINCT ${reviews.userId})` })
-		.from(reviews)
-		.where(eq(reviews.instructorId, instructorId));
-	if (n < INSTRUCTOR_CONFIRMATIONS) return false;
-	const updated = await db
-		.update(instructors)
-		.set({ status: 'approved' })
-		.where(and(eq(instructors.id, instructorId), eq(instructors.status, 'pending')))
-		.returning({ id: instructors.id });
-	return updated.length > 0;
+	return { ok: true, ...(await createInstructor(db, universityId, name, 'approved')) };
 }
 
 async function uniqueSlug(db: Db, universityId: string, base: string): Promise<string> {

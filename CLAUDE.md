@@ -34,8 +34,7 @@ tüm bölümleri; diğer üniversiteler gizli eklenmiş (admin panelinden açıl
 - Ana sayfa fakülte → bölüm seçimi (`/<uni>?fakulte=`, tek üniversite açıkken `/`), dersler bölüm sayfasında (`/<uni>/bolum/[kod]`). Son bakılan bölüm sadece
   tarayıcıda (localStorage) tutulur; hesaba ya da sunucuya kullanıcıyla bağlı yazılmaz.
 - Öğrencinin eklediği ders (`createCourse`) ekleyene bağlanmaz.
-- Öğrencinin eklediği hoca `addInstructorForStudent` ile "beklemede" açılır; farklı 2 öğrenci kullanınca `confirmInstructorIfUsed`
-  onaylar. Ekleme sınırları (`limits.ts`: ayda 30 hoca, hesap başına 120 ders) `add_limits` sayacında; kullanıcıya bağlanmaz.
+- Admin'e iş çıkarma: öğrencinin eklediği hoca (`addInstructorForStudent`) ve ders hemen görünür, onay beklemez. Ekleme sınırları (`limits.ts`: ayda 30 hoca, hesap başına 120 ders) `add_limits` sayacında; kullanıcıya bağlanmaz.
 - E-posta gizliliği (bkz. docs/guvenlik-incelemesi-2026-10.md, "E-posta gizliliği"):
   - Veritabanına yazılan zamanlar güne yuvarlanır (`dayStart()`); `createdAt()` yardımcısına `.default(sql…)` ekleme
     (Drizzle o zaman `$defaultFn`'i çalıştırmaz).
