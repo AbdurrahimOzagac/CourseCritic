@@ -195,6 +195,8 @@
 			<label class="label" for="instructor">{m.col_instructor()}</label>
 			<select id="instructor" name="instructor" bind:value={instructor} required class="w-full">
 				<option value="" disabled>{m.form_select_instructor()}</option>
+				<!-- Uzun listenin sonunda kaybolmasın diye en üstte de -->
+				<option value={NEW_INSTRUCTOR}>+ {m.form_instructor_not_listed()}</option>
 				{#if data.courseInstructors.length}
 					<optgroup label={m.form_course_instructors()}>
 						{#each data.courseInstructors as i (i.id)}
@@ -209,11 +211,27 @@
 						{/each}
 					</optgroup>
 				{/if}
-				<option value={NEW_INSTRUCTOR}>{m.form_instructor_not_listed()}</option>
 			</select>
 			{#if errorText(errors.instructor)}<p class="mt-1 text-sm text-red-700">
 					{errorText(errors.instructor)}
 				</p>{/if}
+			<!-- Listede olmayan hoca: açıkça görünen düğme -->
+			{#if instructor !== NEW_INSTRUCTOR}
+				<p class="mt-2 text-sm text-slate-600">
+					{m.form_instructor_missing()}
+					<button
+						type="button"
+						class="ml-1 font-medium text-brand-700 underline hover:text-brand-900"
+						onclick={() => (instructor = NEW_INSTRUCTOR)}>{m.form_instructor_add_new()}</button
+					>
+				</p>
+			{:else}
+				<button
+					type="button"
+					class="mt-2 text-sm text-slate-600 underline"
+					onclick={() => (instructor = '')}>{m.form_instructor_back_to_list()}</button
+				>
+			{/if}
 		</div>
 
 		{#if instructor === NEW_INSTRUCTOR}
