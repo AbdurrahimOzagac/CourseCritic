@@ -272,6 +272,17 @@
 		</div>
 	</section>
 
+	<!-- Adil puanlama için tavsiyeler -->
+	<aside class="rounded border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
+		<p class="font-semibold">{m.advice_title()}</p>
+		<ul class="mt-2 list-disc space-y-1 pl-5">
+			<li>{m.advice_fair()}</li>
+			<li>{m.advice_moderate()}</li>
+			<li>{m.advice_course_not_person()}</li>
+			<li>{m.advice_skip()}</li>
+		</ul>
+	</aside>
+
 	<!-- Ders -->
 	<section class="flex flex-col gap-6 card p-5">
 		<div>

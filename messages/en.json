@@ -319,7 +319,7 @@
 	"confirm_back": "Go back",
 	"confirm_yes": "Yes, submit",
 	"clear_rating": "Clear",
-	"form_ratings_hint": "All ratings are optional; leave out any you do not know or do not want to give. At least one rating or a comment is required.",
+	"form_ratings_hint": "At least one rating or a comment is required.",
 	"error_empty_review": "Please give at least one rating or write a comment.",
 	"reviews_anonymous_note": "All reviews are anonymous.",
 	"form_instructor_suggestions": "These are already listed. Is one of them the instructor you mean?",
@@ -376,5 +376,10 @@
 	"terms_contact_missing": "A contact address will be published here shortly.",
 	"terms_accept_intro": "To keep writing reviews and adding content, you need to accept these terms. If you do not accept them, you can delete your account from \"My account\".",
 	"terms_accept_button": "I have read and accept",
-	"rules_terms": "By submitting, you agree to follow the terms of use and accept that you are responsible for what you write."
+	"rules_terms": "By submitting, you agree to follow the terms of use and accept that you are responsible for what you write.",
+	"advice_title": "Before you rate",
+	"advice_fair": "Be fair: think about the whole term. Do not let a single exam, a single grade or one bad day decide every rating.",
+	"advice_moderate": "Avoid exaggeration: keep the extreme steps (1 and 7) for truly exceptional cases. \"Fairly good\" already means good; you do not need to give the top score to every course you liked.",
+	"advice_skip": "You do not have to answer every question: leave out any criterion you are unsure about or could not observe; empty criteria are not counted in the average. You can undo a rating with \"Clear\".",
+	"advice_course_not_person": "Rate how the course was taught, not how you feel about the instructor personally."
 }

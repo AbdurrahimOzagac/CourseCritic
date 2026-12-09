@@ -57,6 +57,10 @@ Her kriterin kendi etiketleri vardır. Etiketler taslaktır.
 - Özet puan, ortalamanın etiketiyle gösterilir (ör. "Orta zor"). Yanında 7 basamağın dağılımını gösteren küçük bir çubuk olur.
 - **Az değerlendirme:** Değerlendirme sayısı 3'ten azsa ders listesinde özet puan yerine "Yetersiz değerlendirme (n)" yazar. Ders sayfasında puanlar ve yorumlar yine görünür.
 
+- **Adil puanlama tavsiyeleri (Aralık 2026):** Formda puanların üstünde kutu: dönemin tamamını düşün, uç basamakları
+  (1 ve 7) istisnalara sakla ("Orta iyi" de iyidir), kişiyi değil dersi puanla, emin olmadığın kriteri boş bırak.
+  Bütün kriterler isteğe bağlıdır; boş kriter ortalamaya girmez.
+
 ### Değerlendirmeye eklenen bilgiler (isteğe bağlı)
 
 - **Durum:** "Dersi X kez aldım" ve sonucu: Geçtim / Kaldım / Bıraktım.

@@ -301,7 +301,7 @@
 	"confirm_back": "Geri dön",
 	"confirm_yes": "Evet, gönder",
 	"clear_rating": "Temizle",
-	"form_ratings_hint": "Puanların hepsi isteğe bağlı; bilmediğiniz ya da vermek istemediğiniz puanları boş bırakabilirsiniz. En az bir puan ya da yorum gerekir.",
+	"form_ratings_hint": "En az bir puan ya da yorum gerekir.",
 	"error_empty_review": "Lütfen en az bir puan verin ya da yorum yazın.",
 	"reviews_anonymous_note": "Tüm değerlendirmeler anonimdir.",
 	"form_instructor_suggestions": "Listede bunlar var. Biri senin aradığın hoca mı?",
@@ -340,5 +340,10 @@
 	"terms_contact_missing": "İletişim adresi kısa süre içinde burada yayımlanacak.",
 	"terms_accept_intro": "Değerlendirme yazmaya ve içerik eklemeye devam etmek için bu koşulları kabul etmelisin. Kabul etmezsen \"Hesabım\" sayfasından hesabını silebilirsin.",
 	"terms_accept_button": "Okudum, kabul ediyorum",
-	"rules_terms": "Göndererek kullanım koşullarına uyduğunu ve yazdıklarından kendinin sorumlu olduğunu kabul edersin."
+	"rules_terms": "Göndererek kullanım koşullarına uyduğunu ve yazdıklarından kendinin sorumlu olduğunu kabul edersin.",
+	"advice_title": "Puan vermeden önce",
+	"advice_fair": "Adil ol: Dersi dönemin tamamıyla düşün. Tek bir sınav, tek bir not ya da tek bir kötü gün bütün puanları belirlemesin.",
+	"advice_moderate": "Abartıdan uzak dur: En uç basamakları (1 ve 7) gerçekten istisnai durumlar için sakla. \"Orta iyi\" de iyi demektir; beğendiğin her ders için en üst puanı vermen gerekmez.",
+	"advice_skip": "Her soruyu cevaplamak zorunda değilsin: Emin olmadığın ya da gözlemleyemediğin kriteri boş bırak; boş kriter ortalamaya girmez. Seçtiğin puanı \"Temizle\" ile geri alabilirsin.",
+	"advice_course_not_person": "Puanı hocaya duyduğun kişisel hisle değil, dersin işlenişine göre ver."
 }
