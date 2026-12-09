@@ -307,8 +307,9 @@ Eski müfredattaki ayrı laboratuvar dersleri (BBM 409, 414, 415, 418 vb.) yeni 
 - [ ] Ek sorular ve formatları: yoklama nasıl alındı, hoca dersi gerçekte hangi dilde işliyor, slaytlar yeterli mi, kaynak bulunuyor mu vb.
 - [ ] Ders tablosundaki sütunlar, filtreler ve sıralama seçenekleri (şimdilik: kod, hocalar, konu zorluğu, iş yükü, öğreticilik, değerlendirme sayısı; sınıf ve tür filtresi).
 - [ ] Kullanım koşulları ve KVKK metinlerinin hukuki kontrolü (avukat). Koşullar Aralık 2026'da yeniden yazıldı (aşağıda).
-- [ ] İletişim adresi (`CONTACT_EMAIL`): kaldırma talepleri için gerekli, canlıda boş. Yargıtay "uyar-kaldır" düzeni
-      işletilmeyen yorum sitesinin sahibini sorumlu tutuyor; yazarlar tanınamadığında site sahibine gidilmesini makul buluyor.
+- [x] İletişim adresi (`CONTACT_EMAIL`): `iletisim@abdurrahimozagac.com` (Cloudflare Email Routing ile admin'in
+      kutusuna yönlenir) ve `/geribildirim` formu. Yargıtay "uyar-kaldır" düzeni işletilmeyen yorum sitesinin sahibini
+      sorumlu tutuyor; yazarlar tanınamadığında site sahibine gidilmesini makul buluyor.
 - [ ] 5651 m.5: yer sağlayıcı trafik bilgisini 1–2 yıl saklamakla yükümlü; site IP kaydı tutmuyor. Avukata sorulmalı.
 - [ ] KVKK: aydınlatma metninde veri sorumlusunun kimliği yok; Cloudflare ve Resend (ABD) için yurt dışı aktarım
       (KVKK m.9, standart sözleşme + 5 iş günü içinde Kuruma bildirim). Avukata sorulmalı.

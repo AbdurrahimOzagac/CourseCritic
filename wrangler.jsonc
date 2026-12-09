@@ -26,6 +26,6 @@
 	"vars": {
 		"EMAIL_FROM": "DersSeç <giris@derssec.abdurrahimozagac.com>",
 		"FEEDBACK_FROM": "DersSeç Geri Bildirim <geribildirim@derssec.abdurrahimozagac.com>",
-		"CONTACT_EMAIL": ""
+		"CONTACT_EMAIL": "iletisim@abdurrahimozagac.com"
 	}
 }
