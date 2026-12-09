@@ -24,7 +24,11 @@
 
 <div class="mx-auto max-w-md">
 	<h1 class="mb-2 text-2xl font-semibold text-brand-900">{m.verify_title()}</h1>
-	<p class="mb-6 text-slate-600">{m.verify_intro()}</p>
+	<p class="mb-4 text-slate-600">{m.verify_intro()}</p>
+	<!-- Yeni alan adından giden mailler ilk zamanlarda spam klasörüne düşebiliyor -->
+	<p class="mb-6 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+		{m.verify_spam_hint()}
+	</p>
 
 	<form method="POST" class="flex flex-col gap-4 card p-5" use:enhance>
 		<div>
@@ -49,6 +53,6 @@
 		{/if}
 	</form>
 	<p class="mt-4 text-sm text-slate-500">
-		{m.verify_spam_hint()} <a href="/giris">{m.verify_resend()}</a>
+		{m.verify_no_code()} <a href="/giris">{m.verify_resend()}</a>
 	</p>
 </div>

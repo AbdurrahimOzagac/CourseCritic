@@ -218,7 +218,7 @@
 	"verify_error_expired": "The code has expired.",
 	"verify_error_too_many": "Too many wrong attempts.",
 	"verify_restart": "Request a new code",
-	"verify_spam_hint": "No code? Check your spam folder.",
+	"verify_spam_hint": "If the e-mail has not arrived, check your spam (junk) folder. If it is there, mark it as \"Not spam\" so future codes reach your inbox.",
 	"verify_resend": "Send again",
 	"account_privacy_note": "Your account is stored as an irreversible hash of your e-mail, not the address itself. Your name or e-mail never appears with your reviews.",
 	"my_reviews": "My reviews",
@@ -566,5 +566,6 @@
 	"anonymous_student": "Anonymous student",
 	"review_instructor_label": "Instructor:",
 	"review_left_blank": "Left blank",
-	"review_no_comment": "No comment written."
+	"review_no_comment": "No comment written.",
+	"verify_no_code": "Still nothing?"
 }

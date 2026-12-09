@@ -218,7 +218,7 @@
 	"verify_error_expired": "Kodun süresi doldu.",
 	"verify_error_too_many": "Çok fazla hatalı deneme.",
 	"verify_restart": "Yeni kod iste",
-	"verify_spam_hint": "Kod gelmediyse spam klasörünü kontrol et.",
+	"verify_spam_hint": "Mail gelmediyse spam (gereksiz) klasörüne bak. Oradaysa \"Spam değil\" olarak işaretlersen sonraki kodlar gelen kutuna düşer.",
 	"verify_resend": "Yeniden gönder",
 	"account_privacy_note": "Hesabın e-posta adresinle değil, adresinin geri çevrilemeyen bir özetiyle tutulur. Değerlendirmelerinde adın ya da e-postan görünmez.",
 	"my_reviews": "Değerlendirmelerim",
@@ -530,5 +530,6 @@
 	"anonymous_student": "Anonim öğrenci",
 	"review_instructor_label": "Öğretim üyesi:",
 	"review_left_blank": "Boş bırakıldı",
-	"review_no_comment": "Yorum yazılmamış."
+	"review_no_comment": "Yorum yazılmamış.",
+	"verify_no_code": "Hâlâ gelmedi mi?"
 }
