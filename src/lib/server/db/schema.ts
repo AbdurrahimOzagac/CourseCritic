@@ -9,7 +9,19 @@ import {
 	uniqueIndex
 } from 'drizzle-orm/sqlite-core';
 import { dayStart } from '../time';
-import { COURSE_KINDS, CURVE_ANSWERS, OUTCOMES, TERMS, UNIVERSITY_STATUSES } from '../../constants';
+import {
+	ATTENDANCE,
+	COURSE_KINDS,
+	COURSE_LANGUAGES,
+	CURVE_ANSWERS,
+	DELIVERY_LANGUAGES,
+	FACT_ANSWERS,
+	OUTCOMES,
+	PARTICIPATION,
+	TERMS,
+	UNIVERSITY_STATUSES,
+	WEEKLY_HOURS
+} from '../../constants';
 
 const id = () =>
 	text('id')
@@ -158,6 +170,8 @@ export const courses = sqliteTable(
 		/** Kaçıncı sınıfta alındığı (1-4) */
 		yearLevel: integer('year_level'),
 		kind: text('kind', { enum: COURSE_KINDS }),
+		/** Resmi ders dili (fiilen hangi dilde işlendiği değerlendirmelerde sorulur). */
+		language: text('language', { enum: COURSE_LANGUAGES }),
 		prerequisites: text('prerequisites'),
 		createdAt: createdAt()
 	},
@@ -246,6 +260,42 @@ export const reviews = sqliteTable(
 		instructorClarity: integer('instructor_clarity'),
 		instructorAttitude: integer('instructor_attitude'),
 		instructorExpertise: integer('instructor_expertise'),
+		// Aralık 2026'da eklenen kriterler (1-7; aralık uygulamada denetlenir, tabloyu yeniden kurmamak için CHECK yok)
+		practicalValue: integer('practical_value'),
+		enjoyment: integer('enjoyment'),
+		materials: integer('materials'),
+		organization: integer('organization'),
+		examAlignment: integer('exam_alignment'),
+		examRepetition: integer('exam_repetition'),
+		gradingFairness: integer('grading_fairness'),
+		gradingGenerosity: integer('grading_generosity'),
+		instructorAvailability: integer('instructor_availability'),
+		instructorLanguage: integer('instructor_language'),
+		recommend: integer('recommend'),
+
+		// Tek seçimli sorular
+		deliveryLanguage: text('delivery_language', { enum: DELIVERY_LANGUAGES }),
+		attendance: text('attendance', { enum: ATTENDANCE }),
+		weeklyHours: text('weekly_hours', { enum: WEEKLY_HOURS }),
+		participation: text('participation', { enum: PARTICIPATION }),
+
+		// Evet / Hayır (boş = bilmiyorum); çan eğrisi aşağıdaki `curve` sütunu
+		midterm: text('has_midterm', { enum: FACT_ANSWERS }),
+		final: text('has_final', { enum: FACT_ANSWERS }),
+		quiz: text('has_quiz', { enum: FACT_ANSWERS }),
+		homework: text('has_homework', { enum: FACT_ANSWERS }),
+		project: text('has_project', { enum: FACT_ANSWERS }),
+		presentation: text('has_presentation', { enum: FACT_ANSWERS }),
+		groupWork: text('has_group_work', { enum: FACT_ANSWERS }),
+		lab: text('has_lab', { enum: FACT_ANSWERS }),
+		openBook: text('open_book', { enum: FACT_ANSWERS }),
+		onlineExams: text('online_exams', { enum: FACT_ANSWERS }),
+		recordings: text('recordings_shared', { enum: FACT_ANSWERS }),
+		onlineHybrid: text('online_hybrid', { enum: FACT_ANSWERS }),
+		slidesShared: text('slides_shared', { enum: FACT_ANSWERS }),
+		textbookRequired: text('textbook_required', { enum: FACT_ANSWERS }),
+		pastExams: text('past_exams_available', { enum: FACT_ANSWERS }),
+		examsShown: text('exams_shown', { enum: FACT_ANSWERS }),
 
 		// İsteğe bağlı bilgiler
 		attempts: integer('attempts'),

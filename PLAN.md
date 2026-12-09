@@ -43,16 +43,27 @@ Yapı her ders için aynıdır. Tek hocalı dersler için ayrı bir davranış y
 
 ### Puanlama: 7 basamaklı adlandırılmış ölçek (yıldız yok)
 
-Her kriterin kendi etiketleri vardır. Etiketler taslaktır.
+Her kriterin kendi etiketleri vardır (`messages/*.json`, `scale_*`). Hepsi isteğe bağlıdır. Soru seti Aralık 2026'da
+genişletildi; liste `constants.ts` içinde (`CRITERION_GROUPS`, `CORE_CRITERIA`, `CHOICES`, `FACT_GROUPS`).
 
-| Kriter                  | 1 → 7                                                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------- |
-| Konu zorluğu            | Çok kolay · Kolay · Orta kolay · Orta · Orta zor · Zor · Çok zor                          |
-| İş yükü                 | Çok az · Az · Orta az · Orta · Orta fazla · Fazla · Çok fazla                             |
-| Öğreticilik             | Hiç öğretici değil · Az öğretici · Orta altı · Orta · Orta üstü · Öğretici · Çok öğretici |
-| Hocanın anlatımı        | Çok kötü · Kötü · Orta kötü · Orta · Orta iyi · İyi · Çok iyi                             |
-| Hocanın tutumu          | Çok kötü · Kötü · Orta kötü · Orta · Orta iyi · İyi · Çok iyi                             |
-| Hocanın konu hakimiyeti | Çok zayıf · Zayıf · Orta zayıf · Orta · Orta iyi · İyi · Çok iyi                          |
+- **Puanlı (1–7), 4 grup:**
+  - Ders: konu zorluğu, iş yükü, öğreticilik, pratik fayda, keyif, ders materyalleri, düzen.
+  - Sınav ve notlandırma: sınav–ders uyumu, soru benzerliği (yıllar arası), notlandırma adaleti, not verme (cimri ↔ cömert).
+  - Hoca: anlatım, tutum, konu hakimiyeti, ulaşılabilirlik, dil hakimiyeti ("aksanı değil, anlaşılırlığı değerlendir").
+  - Genel: tavsiye.
+- **Ana sorular** (formda hep açık): zorluk, iş yükü, öğreticilik, sınav–ders uyumu, not verme, anlatım, tutum,
+  dil hakimiyeti, tavsiye ve dersin fiilen işlendiği dil (Türkçe / İngilizce / karışık / iki dilde art arda / diğer).
+  Geri kalanı "Daha fazla ayrıntı ver" altında.
+- **Yoklama:** yok / var ama takip edilmiyor / var, hoca esnek (kimseyi bırakmıyor) / var ve katı (devamsızlıktan kalınıyor).
+- **Evet / Hayır / Bilmiyorum (17):** ara sınav, final, quiz, ödev, proje, sunum, grup çalışması, laboratuvar, açık kitap,
+  online sınav, çan eğrisi; ders kayıtları, online/hibrit; slayt paylaşımı, zorunlu kitap, çıkmış sorular, sınav kağıdı gösterimi.
+- **Bağlam:** haftalık ayrılan saat, derslere katılım. Sadece yorumun ayrıntılarında görünür; özete, ağırlığa ya da
+  başlığa girmez.
+- **Harf notu sorulmaz** (anonimlik).
+- **Resmi ders dili** dersin alanıdır (ders eklenirken girilir). Değerlendirmelerde en sık işlenme dili resmi dilden farklıysa
+  ders sayfasında not düşülür.
+- Nötr ölçekler (zorluk, iş yükü, soru benzerliği, not verme) özetlerde gri, diğerleri lacivert gösterilir.
+- Ders sayfasındaki özetler seçili hoca/dönem süzgecine göre hesaplanır; hocaya bağlı sonuçlar böyle görülür.
 
 - Özet puan, ortalamanın etiketiyle gösterilir (ör. "Orta zor"). Yanında 7 basamağın dağılımını gösteren küçük bir çubuk olur.
 - **Az değerlendirme:** Değerlendirme sayısı 3'ten azsa ders listesinde özet puan yerine "Yetersiz değerlendirme (n)" yazar. Ders sayfasında puanlar ve yorumlar yine görünür.
@@ -64,7 +75,7 @@ Her kriterin kendi etiketleri vardır. Etiketler taslaktır.
 ### Değerlendirmeye eklenen bilgiler (isteğe bağlı)
 
 - **Durum:** "Dersi X kez aldım" ve sonucu: Geçtim / Kaldım / Bıraktım.
-- **O dönemin not bilgisi:** Sınıf ortalaması yaklaşık kaçtı, çan eğrisi uygulandı mı. Bireysel not sorulmaz.
+- **O dönemin not bilgisi:** Sınıf ortalaması yaklaşık kaçtı (çan eğrisi evet/hayır sorularında). Bireysel not sorulmaz.
 - **Yorum:** Serbest metin.
 
 ## Yorumlar

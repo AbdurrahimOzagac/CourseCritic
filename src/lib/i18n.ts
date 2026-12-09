@@ -1,82 +1,47 @@
 import { m } from '#lib/paraglide/messages.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
-import type { CourseKind, Criterion, CurveAnswer, Outcome, Term } from './constants';
+import type {
+	ChoiceField,
+	ChoiceValue,
+	CourseKind,
+	CourseLanguage,
+	Criterion,
+	CriterionGroup,
+	Fact,
+	FACT_GROUPS,
+	Outcome,
+	Term
+} from './constants';
+
+type FactGroup = (typeof FACT_GROUPS)[number]['id'];
 
 type Msg = () => string;
 
-const CRITERION_NAMES: Record<Criterion, Msg> = {
-	difficulty: m.criterion_difficulty,
-	workload: m.criterion_workload,
-	teachingValue: m.criterion_teachingValue,
-	instructorClarity: m.criterion_instructorClarity,
-	instructorAttitude: m.criterion_instructorAttitude,
-	instructorExpertise: m.criterion_instructorExpertise
-};
+/** Paraglide mesajına anahtarla erişim (anahtarlar messages/*.json'da; `npm run check` eksikleri yakalamaz, testler yakalar). */
+const messages = m as unknown as Record<string, Msg | undefined>;
+export function msg(key: string): string {
+	return messages[key]?.() ?? key;
+}
 
-const CRITERION_HINTS: Record<Criterion, Msg> = {
-	difficulty: m.criterion_difficulty_hint,
-	workload: m.criterion_workload_hint,
-	teachingValue: m.criterion_teachingValue_hint,
-	instructorClarity: m.criterion_instructorClarity_hint,
-	instructorAttitude: m.criterion_instructorAttitude_hint,
-	instructorExpertise: m.criterion_instructorExpertise_hint
-};
-
-const SCALES: Record<Criterion, Msg[]> = {
-	difficulty: [
-		m.scale_difficulty_1,
-		m.scale_difficulty_2,
-		m.scale_difficulty_3,
-		m.scale_difficulty_4,
-		m.scale_difficulty_5,
-		m.scale_difficulty_6,
-		m.scale_difficulty_7
-	],
-	workload: [
-		m.scale_workload_1,
-		m.scale_workload_2,
-		m.scale_workload_3,
-		m.scale_workload_4,
-		m.scale_workload_5,
-		m.scale_workload_6,
-		m.scale_workload_7
-	],
-	teachingValue: [
-		m.scale_teachingValue_1,
-		m.scale_teachingValue_2,
-		m.scale_teachingValue_3,
-		m.scale_teachingValue_4,
-		m.scale_teachingValue_5,
-		m.scale_teachingValue_6,
-		m.scale_teachingValue_7
-	],
-	instructorClarity: [
-		m.scale_quality_1,
-		m.scale_quality_2,
-		m.scale_quality_3,
-		m.scale_quality_4,
-		m.scale_quality_5,
-		m.scale_quality_6,
-		m.scale_quality_7
-	],
-	instructorAttitude: [
-		m.scale_quality_1,
-		m.scale_quality_2,
-		m.scale_quality_3,
-		m.scale_quality_4,
-		m.scale_quality_5,
-		m.scale_quality_6,
-		m.scale_quality_7
-	],
-	instructorExpertise: [
-		m.scale_expertise_1,
-		m.scale_expertise_2,
-		m.scale_expertise_3,
-		m.scale_expertise_4,
-		m.scale_expertise_5,
-		m.scale_expertise_6,
-		m.scale_expertise_7
-	]
+/** Ölçek etiket kümesi: bazı kriterler aynı etiketleri paylaşır. */
+const SCALE_KEYS: Record<Criterion, string> = {
+	difficulty: 'difficulty',
+	workload: 'workload',
+	teachingValue: 'teachingValue',
+	practicalValue: 'practicalValue',
+	enjoyment: 'enjoyment',
+	materials: 'materials',
+	organization: 'organization',
+	examAlignment: 'examAlignment',
+	examRepetition: 'examRepetition',
+	gradingFairness: 'gradingFairness',
+	gradingGenerosity: 'gradingGenerosity',
+	instructorClarity: 'quality',
+	instructorAttitude: 'quality',
+	instructorExpertise: 'expertise',
+	instructorAvailability: 'availability',
+	instructorLanguage: 'expertise',
+	recommend: 'recommend'
 };
 
 const TERM_NAMES: Record<Term, Msg> = {
@@ -92,25 +57,35 @@ const OUTCOME_NAMES: Record<Outcome, Msg> = {
 	ongoing: m.outcome_ongoing
 };
 
-const CURVE_NAMES: Record<CurveAnswer, Msg> = {
-	yes: m.curve_yes,
-	no: m.curve_no,
-	unknown: m.curve_unknown
-};
-
 const KIND_NAMES: Record<CourseKind, Msg> = {
 	compulsory: m.kind_compulsory,
 	elective: m.kind_elective
 };
 
-export const criterionName = (c: Criterion) => CRITERION_NAMES[c]();
-export const criterionHint = (c: Criterion) => CRITERION_HINTS[c]();
+export const criterionName = (c: Criterion) => msg(`criterion_${c}`);
+export const criterionHint = (c: Criterion) => msg(`criterion_${c}_hint`);
 /** level: 1-7 */
-export const scaleLabel = (c: Criterion, level: number) => SCALES[c][level - 1]?.() ?? '';
-export const scaleLabels = (c: Criterion) => SCALES[c].map((f) => f());
+export const scaleLabel = (c: Criterion, level: number) =>
+	level >= 1 && level <= 7 ? msg(`scale_${SCALE_KEYS[c]}_${level}`) : '';
+export const scaleLabels = (c: Criterion) =>
+	[1, 2, 3, 4, 5, 6, 7].map((n) => msg(`scale_${SCALE_KEYS[c]}_${n}`));
+export const groupName = (g: CriterionGroup) => msg(`section_${g}`);
+export const factGroupName = (g: FactGroup) => msg(`facts_${g}`);
+export const factName = (f: Fact) => msg(`fact_${f}`);
+export const factAnswerName = (a: 'yes' | 'no' | 'unknown') => msg(`answer_${a}`);
+const CHOICE_PREFIX: Record<ChoiceField, string> = {
+	deliveryLanguage: 'delivery',
+	attendance: 'attendance',
+	weeklyHours: 'hours',
+	participation: 'participation'
+};
+export const choiceName = <F extends ChoiceField>(field: F, value: ChoiceValue<F>) =>
+	msg(`${CHOICE_PREFIX[field]}_${value}`);
+export const choiceFieldName = (field: ChoiceField) =>
+	msg(`field_${field.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase())}`);
+export const courseLanguageName = (l: CourseLanguage) => msg(`lang_${l}`);
 export const termName = (t: Term) => TERM_NAMES[t]();
 export const outcomeName = (o: Outcome) => OUTCOME_NAMES[o]();
-export const curveName = (c: CurveAnswer) => CURVE_NAMES[c]();
 export const kindName = (k: CourseKind) => KIND_NAMES[k]();
 
 /** "2025-2026 Güz" */

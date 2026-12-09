@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { summarizeCriterion, summarizeReviews } from './summary';
+import { mostCommon, summarizeCriterion, summarizeReviews } from './summary';
 
 describe('summary', () => {
 	it('summarizes one criterion', () => {
@@ -32,7 +32,7 @@ describe('summary', () => {
 			{ ...base, classAverage: 70, curve: 'yes', outcome: null }
 		]);
 		expect(s.classAverage).toEqual({ n: 2, average: 60 });
-		expect(s.curve.yes).toBe(2);
+		expect(s.facts.curve).toEqual({ yes: 2, no: 0 });
 		expect(s.outcomes).toEqual({ passed: 1, failed: 0, dropped: 1, ongoing: 0 });
 	});
 
@@ -55,5 +55,41 @@ describe('summary', () => {
 		expect(s.criteria.workload.n).toBe(0);
 		expect(s.criteria.workload.average).toBeNull();
 		expect(s.criteria.teachingValue.n).toBe(1);
+	});
+
+	it('counts yes/no facts and choices, ignoring unknown', () => {
+		const s = summarizeReviews([
+			{
+				classAverage: null,
+				curve: 'unknown',
+				outcome: null,
+				midterm: 'yes',
+				deliveryLanguage: 'tr',
+				attendance: 'strict'
+			},
+			{
+				classAverage: null,
+				curve: 'no',
+				outcome: null,
+				midterm: 'yes',
+				deliveryLanguage: 'tr',
+				attendance: 'lenient'
+			},
+			{
+				classAverage: null,
+				curve: null,
+				outcome: null,
+				midterm: 'no',
+				deliveryLanguage: 'en',
+				recommend: 6
+			}
+		]);
+		expect(s.facts.midterm).toEqual({ yes: 2, no: 1 });
+		expect(s.facts.curve).toEqual({ yes: 0, no: 1 });
+		expect(s.facts.quiz).toEqual({ yes: 0, no: 0 });
+		expect(mostCommon(s.deliveryLanguage)).toBe('tr');
+		expect(s.attendance.strict).toBe(1);
+		expect(s.criteria.recommend).toMatchObject({ n: 1, level: 6 });
+		expect(mostCommon(s.attendance)).toBe('lenient');
 	});
 });

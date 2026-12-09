@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { COURSE_KINDS } from '#lib/constants.ts';
+	import { COURSE_KINDS, COURSE_LANGUAGES } from '#lib/constants.ts';
 	import type { CourseFields } from '#lib/course-form.ts';
 	import DepartmentSelect, { type DepartmentOption } from './DepartmentSelect.svelte';
-	import { kindName } from '#lib/i18n.ts';
+	import { courseLanguageName, kindName } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let {
@@ -64,6 +64,13 @@
 		<select id="kind" name="kind" value={values.kind ?? ''} class="w-full">
 			<option value="">–</option>
 			{#each COURSE_KINDS as k (k)}<option value={k}>{kindName(k)}</option>{/each}
+		</select>
+	</div>
+	<div>
+		<label class="label" for="language">{m.field_course_language()}</label>
+		<select id="language" name="language" value={values.language ?? ''} class="w-full">
+			<option value="">–</option>
+			{#each COURSE_LANGUAGES as l (l)}<option value={l}>{courseLanguageName(l)}</option>{/each}
 		</select>
 	</div>
 	<div>

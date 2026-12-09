@@ -1,7 +1,16 @@
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { Db } from './db';
-import { courses, instructors } from './db/schema';
-import type { CourseKind, CurveAnswer, Outcome, Term } from '#lib/constants.ts';
+import { courses, instructors, reviews } from './db/schema';
+import {
+	CHOICE_FIELDS,
+	CRITERIA,
+	FACTS,
+	type CourseKind,
+	type Criterion,
+	type Outcome,
+	type Term
+} from '#lib/constants.ts';
+import type { ChoiceAnswers, FactAnswers } from '#lib/review-form.ts';
 
 /** Görünür değerlendirme: yayında + hocası onaylı. Tüm sorgular bu koşulu kullanır. */
 const VISIBLE = sql`r.status = 'published' AND r.instructor_id IN (SELECT id FROM instructors WHERE status = 'approved')`;
@@ -134,23 +143,22 @@ export async function getCourseInstructors(
 	});
 }
 
-export interface ReviewRow {
+/** Değerlendirmenin cevapları (puanlar, seçimler, evet/hayır); sütun adları şemadan alınır. */
+export const ANSWER_KEYS = [...CRITERIA, ...CHOICE_FIELDS, ...FACTS] as const;
+export type Answers = Record<Criterion, number | null> & ChoiceAnswers & FactAnswers;
+
+const ANSWER_COLUMNS = sql.raw(ANSWER_KEYS.map((k) => `r.${reviews[k].name} AS "${k}"`).join(', '));
+
+export interface ReviewRow extends Answers {
 	id: string;
 	isMine: boolean;
 	reportedByMe: boolean;
 	instructor: InstructorRef;
 	academicYear: number;
 	term: Term;
-	difficulty: number | null;
-	workload: number | null;
-	teachingValue: number | null;
-	instructorClarity: number | null;
-	instructorAttitude: number | null;
-	instructorExpertise: number | null;
 	attempts: number | null;
 	outcome: Outcome | null;
 	classAverage: number | null;
-	curve: CurveAnswer | null;
 	comment: string | null;
 	edited: boolean;
 }
@@ -175,11 +183,8 @@ export async function getCourseReviews(
 		conditions.push(sql`r.academic_year = ${filter.academicYear} AND r.term = ${filter.term}`);
 	}
 	const rows = await db.all<RawReview>(sql`
-		SELECT r.id, r.academic_year AS academicYear, r.term,
-			r.difficulty, r.workload, r.teaching_value AS teachingValue,
-			r.instructor_clarity AS instructorClarity, r.instructor_attitude AS instructorAttitude,
-			r.instructor_expertise AS instructorExpertise,
-			r.attempts, r.outcome, r.class_average AS classAverage, r.curve, r.comment,
+		SELECT r.id, r.academic_year AS academicYear, r.term, ${ANSWER_COLUMNS},
+			r.attempts, r.outcome, r.class_average AS classAverage, r.comment,
 			r.updated_at IS NOT NULL AS edited,
 			r.user_id = ${userId ?? ''} AS isMine,
 			i.id AS iId, i.slug AS iSlug, i.name AS iName

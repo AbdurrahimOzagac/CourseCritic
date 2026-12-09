@@ -2,13 +2,26 @@
 	import { courseUrl, departmentUrl, uniUrl } from '#lib/urls.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { COURSE_CRITERIA, INSTRUCTOR_CRITERIA, MIN_REVIEWS_FOR_SUMMARY } from '#lib/constants.ts';
+	import {
+		ATTENDANCE,
+		CORE_CRITERIA,
+		CRITERION_GROUPS,
+		DELIVERY_LANGUAGES,
+		FACTS,
+		MIN_REVIEWS_FOR_SUMMARY
+	} from '#lib/constants.ts';
+	import { mostCommon } from '#lib/summary.ts';
 	import ReviewCard from '#lib/components/ReviewCard.svelte';
 	import ScaleSummary from '#lib/components/ScaleSummary.svelte';
 	import {
 		courseDescription,
+		choiceFieldName,
+		choiceName,
+		courseLanguageName,
 		courseName,
-		curveName,
+		factAnswerName,
+		factName,
+		groupName,
 		instructorName,
 		kindName,
 		termLabel,
@@ -48,8 +61,35 @@
 			[m.field_ects(), course.ects],
 			[m.filter_year_level(), course.yearLevel ? m.year_level({ level: course.yearLevel }) : null],
 			[m.filter_kind(), course.kind ? kindName(course.kind) : null],
+			[m.field_course_language(), course.language ? courseLanguageName(course.language) : null],
 			[m.field_prerequisites(), course.prerequisites]
 		].filter(([, v]) => v !== null && v !== '') as [string, string | number][]
+	);
+
+	// Özet kartları: ana sorular her zaman, diğerleri en az bir cevap varsa
+	const summaryGroups = $derived(
+		CRITERION_GROUPS.map((g) => ({
+			id: g.id,
+			criteria: g.criteria.filter(
+				(c) => CORE_CRITERIA.includes(c) || data.summary.criteria[c].n > 0
+			)
+		})).filter((g) => g.criteria.length)
+	);
+
+	// "Öğrencilere göre": dersin fiilen işlendiği dil, yoklama ve evet/hayır soruları
+	const delivery = $derived(mostCommon(data.summary.deliveryLanguage));
+	const deliveryN = $derived(
+		DELIVERY_LANGUAGES.reduce((a, k) => a + data.summary.deliveryLanguage[k], 0)
+	);
+	const deliveryDiffers = $derived(
+		!!delivery &&
+			(course.language === 'tr' || course.language === 'en') &&
+			delivery !== course.language
+	);
+	const attendance = $derived(mostCommon(data.summary.attendance));
+	const attendanceN = $derived(ATTENDANCE.reduce((a, k) => a + data.summary.attendance[k], 0));
+	const answeredFacts = $derived(
+		FACTS.filter((f) => data.summary.facts[f].yes + data.summary.facts[f].no > 0)
 	);
 </script>
 
@@ -220,48 +260,71 @@
 			{/if}
 		</p>
 
-		<h3 class="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">
-			{m.section_course()}
-		</h3>
-		<div class="mb-6 grid gap-3 md:grid-cols-3">
-			{#each COURSE_CRITERIA as c (c)}
-				<ScaleSummary criterion={c} summary={data.summary.criteria[c]} />
-			{/each}
-		</div>
-
-		<h3 class="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">
-			{m.section_instructor()}{selected ? `: ${instructorName(selected)}` : ''}
-		</h3>
-		{#if !selected && data.instructors.length > 1}
-			<p class="mb-2 text-xs text-slate-500">{m.instructor_criteria_all_hint()}</p>
-		{/if}
-		<div class="mb-6 grid gap-3 md:grid-cols-3">
-			{#each INSTRUCTOR_CRITERIA as c (c)}
-				<ScaleSummary criterion={c} summary={data.summary.criteria[c]} />
-			{/each}
-		</div>
+		{#each summaryGroups as g (g.id)}
+			<h3 class="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">
+				{groupName(g.id)}{g.id === 'instructor' && selected ? `: ${instructorName(selected)}` : ''}
+			</h3>
+			{#if g.id === 'instructor' && !selected && data.instructors.length > 1}
+				<p class="mb-2 text-xs text-slate-500">{m.instructor_criteria_all_hint()}</p>
+			{/if}
+			<div class="mb-6 grid gap-3 md:grid-cols-3">
+				{#each g.criteria as c (c)}
+					<ScaleSummary criterion={c} summary={data.summary.criteria[c]} />
+				{/each}
+			</div>
+		{/each}
 
 		{@const s = data.summary}
-		{#if s.classAverage.n || s.curve.yes + s.curve.no}
-			<dl class="mb-6 grid gap-4 card p-4 text-sm sm:grid-cols-3">
-				{#if s.classAverage.average !== null}
-					<div>
-						<dt class="text-slate-500">{m.field_class_average()}</dt>
-						<dd class="font-medium">
-							~{Math.round(s.classAverage.average)}
-							<span class="text-slate-400">({s.classAverage.n})</span>
-						</dd>
-					</div>
+		{#if s.classAverage.n || delivery || attendance || answeredFacts.length}
+			<div class="mb-6 card p-4 text-sm">
+				<h3 class="mb-3 text-sm font-semibold tracking-wide text-slate-500 uppercase">
+					{m.facts_summary_title()}
+				</h3>
+				<dl class="grid gap-x-8 gap-y-1 sm:grid-cols-2">
+					{#if s.classAverage.average !== null}
+						<div class="flex justify-between gap-3 border-b border-slate-100 py-1">
+							<dt class="text-slate-500">{m.field_class_average()}</dt>
+							<dd class="font-medium">
+								~{Math.round(s.classAverage.average)}
+								<span class="text-slate-400">({s.classAverage.n})</span>
+							</dd>
+						</div>
+					{/if}
+					{#if delivery}
+						<div class="flex justify-between gap-3 border-b border-slate-100 py-1">
+							<dt class="text-slate-500">{m.delivery_summary()}</dt>
+							<dd class="text-right font-medium">
+								{choiceName('deliveryLanguage', delivery)}
+								<span class="text-slate-400">({s.deliveryLanguage[delivery]}/{deliveryN})</span>
+							</dd>
+						</div>
+					{/if}
+					{#if attendance}
+						<div class="flex justify-between gap-3 border-b border-slate-100 py-1">
+							<dt class="text-slate-500">{choiceFieldName('attendance')}</dt>
+							<dd class="text-right font-medium">
+								{choiceName('attendance', attendance)}
+								<span class="text-slate-400">({s.attendance[attendance]}/{attendanceN})</span>
+							</dd>
+						</div>
+					{/if}
+					{#each answeredFacts as f (f)}
+						<div class="flex justify-between gap-3 border-b border-slate-100 py-1">
+							<dt class="text-slate-500">{factName(f)}</dt>
+							<dd class="text-right whitespace-nowrap">
+								<span class="font-medium">{factAnswerName('yes')} {s.facts[f].yes}</span>
+								<span class="text-slate-400">·</span>
+								<span class="font-medium">{factAnswerName('no')} {s.facts[f].no}</span>
+							</dd>
+						</div>
+					{/each}
+				</dl>
+				{#if deliveryDiffers && course.language}
+					<p class="mt-3 rounded bg-amber-50 px-3 py-2 text-amber-900">
+						{m.delivery_differs({ official: courseLanguageName(course.language) })}
+					</p>
 				{/if}
-				{#if s.curve.yes + s.curve.no}
-					<div>
-						<dt class="text-slate-500">{m.field_curve()}</dt>
-						<dd class="font-medium">
-							{curveName('yes')}: {s.curve.yes} · {curveName('no')}: {s.curve.no}
-						</dd>
-					</div>
-				{/if}
-			</dl>
+			</div>
 		{/if}
 	{/if}
 </section>

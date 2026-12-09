@@ -5,9 +5,11 @@ import { dayStart } from '#lib/server/time.ts';
 import { addInstructorForStudent, confirmInstructorIfUsed } from '#lib/server/instructors.ts';
 import { addAllowance } from '#lib/server/limits.ts';
 import {
+	ANSWER_KEYS,
 	courseInstructorIds,
 	getCourseBySlug,
-	listApprovedInstructors
+	listApprovedInstructors,
+	type Answers
 } from '#lib/server/queries.ts';
 import { parseReviewForm } from '#lib/review-form.ts';
 import { selectableYears } from '#lib/terms.ts';
@@ -15,6 +17,11 @@ import { isUniqueViolation } from '#lib/server/db/errors.ts';
 import { requireOwnUniversity } from '#lib/server/scope.ts';
 import { courseUrl } from '#lib/urls.ts';
 import type { Actions, PageServerLoad } from './$types';
+
+/** Puanlar, seçimler ve evet/hayır cevapları (çan eğrisi dahil). */
+function pickAnswers(source: Answers): Answers {
+	return Object.fromEntries(ANSWER_KEYS.map((k) => [k, source[k] ?? null])) as Answers;
+}
 
 export const load: PageServerLoad = async (event) => {
 	const { locals, params, url } = event;
@@ -71,16 +78,10 @@ export const load: PageServerLoad = async (event) => {
 					instructor: existing.instructorId,
 					academicYear: existing.academicYear,
 					term: existing.term,
-					difficulty: existing.difficulty,
-					workload: existing.workload,
-					teachingValue: existing.teachingValue,
-					instructorClarity: existing.instructorClarity,
-					instructorAttitude: existing.instructorAttitude,
-					instructorExpertise: existing.instructorExpertise,
+					...pickAnswers(existing),
 					attempts: existing.attempts,
 					outcome: existing.outcome,
 					classAverage: existing.classAverage,
-					curve: existing.curve,
 					comment: existing.comment
 				}
 			: null,
@@ -136,16 +137,10 @@ export const actions: Actions = {
 			instructorId,
 			academicYear: data.academicYear,
 			term: data.term,
-			difficulty: data.difficulty,
-			workload: data.workload,
-			teachingValue: data.teachingValue,
-			instructorClarity: data.instructorClarity,
-			instructorAttitude: data.instructorAttitude,
-			instructorExpertise: data.instructorExpertise,
+			...pickAnswers(data),
 			attempts: data.attempts,
 			outcome: data.outcome,
 			classAverage: data.classAverage,
-			curve: data.curve,
 			comment: data.comment
 		};
 

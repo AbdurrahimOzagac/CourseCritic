@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { COURSE_CRITERIA, INSTRUCTOR_CRITERIA } from '#lib/constants.ts';
+	import { CHOICE_FIELDS, CRITERION_GROUPS, FACTS, NEUTRAL_CRITERIA } from '#lib/constants.ts';
 	import {
+		choiceFieldName,
+		choiceName,
 		criterionName,
-		curveName,
+		factAnswerName,
+		factName,
+		groupName,
 		instructorName,
 		outcomeName,
 		scaleLabel,
@@ -33,25 +37,36 @@
 	let reporting = $state(false);
 	let reported = $state(false);
 
-	// Kartın üstünde küçük rozetler: kaç kez alındığı, sonuç, sınıf ortalaması, çan
+	// Kartın üstünde küçük rozetler: kaç kez alındığı, sonuç, sınıf ortalaması
 	const chips = $derived(
 		[
 			review.attempts ? m.review_attempts({ count: review.attempts }) : null,
 			review.outcome ? outcomeName(review.outcome) : null,
-			review.classAverage !== null ? `${m.field_class_average()}: ~${review.classAverage}` : null,
-			review.curve ? `${m.field_curve()} ${curveName(review.curve)}` : null
+			review.classAverage !== null ? `${m.field_class_average()}: ~${review.classAverage}` : null
 		].filter((c): c is string => !!c)
 	);
 
-	// Puanlar iki grupta; hiç puanı olmayan grup gösterilmez
+	// Puanlar gruplar halinde; hiç puanı olmayan grup gösterilmez
 	const groups = $derived(
-		[
-			{ title: m.section_course(), criteria: COURSE_CRITERIA },
-			{ title: m.section_instructor(), criteria: INSTRUCTOR_CRITERIA }
-		]
-			.map((g) => ({ ...g, rated: g.criteria.filter((c) => review[c] !== null) }))
-			.filter((g) => g.rated.length)
+		CRITERION_GROUPS.map((g) => ({
+			title: groupName(g.id),
+			rated: g.criteria.filter((c) => review[c] !== null)
+		})).filter((g) => g.rated.length)
 	);
+
+	// Cevaplanmış seçmeli ve evet/hayır soruları ("bilmiyorum" gösterilmez)
+	const details = $derived([
+		...CHOICE_FIELDS.flatMap((f) => {
+			const v = review[f];
+			return v ? [{ key: f, label: choiceFieldName(f), value: choiceName(f, v) }] : [];
+		}),
+		...FACTS.flatMap((f) => {
+			const v = review[f];
+			return v === 'yes' || v === 'no'
+				? [{ key: f, label: factName(f), value: factAnswerName(v) }]
+				: [];
+		})
+	]);
 </script>
 
 <article class="overflow-hidden card">
@@ -97,9 +112,11 @@
 									<div class="mt-1 flex gap-0.5" aria-hidden="true">
 										{#each [1, 2, 3, 4, 5, 6, 7] as n (n)}
 											<span
-												class="h-1.5 flex-1 rounded-full {n <= level
-													? 'bg-brand-600'
-													: 'bg-slate-200'}"
+												class="h-1.5 flex-1 rounded-full {n > level
+													? 'bg-slate-200'
+													: NEUTRAL_CRITERIA.includes(c)
+														? 'bg-slate-500'
+														: 'bg-brand-600'}"
 											></span>
 										{/each}
 									</div>
@@ -109,6 +126,22 @@
 					</section>
 				{/each}
 			</div>
+		{/if}
+
+		{#if details.length}
+			<details class="mt-4 text-sm">
+				<summary class="cursor-pointer text-slate-500">
+					{m.review_details()} ({details.length})
+				</summary>
+				<dl class="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+					{#each details as d (d.key)}
+						<div class="flex justify-between gap-3 border-b border-slate-100 py-1">
+							<dt class="text-slate-500">{d.label}</dt>
+							<dd class="text-right font-medium text-slate-800">{d.value}</dd>
+						</div>
+					{/each}
+				</dl>
+			</details>
 		{/if}
 
 		{#if review.comment}

@@ -1,14 +1,22 @@
 import {
+	CHOICE_FIELDS,
+	CHOICES,
 	COMMENT_MAX_LENGTH,
 	CRITERIA,
 	CURVE_ANSWERS,
+	FACT_ANSWERS,
+	FACTS,
 	MAX_ATTEMPTS,
 	OUTCOMES,
 	SCALE_MAX,
 	SCALE_MIN,
 	TERMS,
+	type ChoiceField,
+	type ChoiceValue,
 	type Criterion,
 	type CurveAnswer,
+	type Fact,
+	type FactAnswer,
 	type Outcome,
 	type Term
 } from './constants';
@@ -25,7 +33,14 @@ export function isValidInstructorName(name: string): boolean {
 export type FieldError =
 	'required' | 'invalid' | 'profanity' | 'too_long' | 'future_term' | 'empty_review';
 
-export interface ReviewInput extends Record<Criterion, number | null> {
+export type ChoiceAnswers = { [F in ChoiceField]: ChoiceValue<F> | null };
+/** `curve` eski kayıtlarda 'unknown' olabilir; formdan sadece 'yes' / 'no' gelir. */
+export type FactAnswers = { [F in Exclude<Fact, 'curve'>]: FactAnswer | null } & {
+	curve: CurveAnswer | null;
+};
+
+export interface ReviewInput
+	extends Record<Criterion, number | null>, ChoiceAnswers, Omit<FactAnswers, 'curve'> {
 	instructor: { id: string } | { name: string };
 	academicYear: number;
 	term: Term;
@@ -118,6 +133,20 @@ export function parseReviewForm(form: FormData, now = new Date()): ReviewFormRes
 	const curve = optionalEnum(form, 'curve', CURVE_ANSWERS);
 	if (curve === 'invalid') errors.curve = 'invalid';
 
+	const choices = {} as Record<ChoiceField, string | null>;
+	for (const f of CHOICE_FIELDS) {
+		const v = optionalEnum(form, f, CHOICES[f] as readonly string[]);
+		if (v === 'invalid') errors[f] = 'invalid';
+		else choices[f] = v;
+	}
+	const facts = {} as Record<Fact, FactAnswer | null>;
+	for (const f of FACTS) {
+		if (f === 'curve') continue;
+		const v = optionalEnum(form, f, FACT_ANSWERS);
+		if (v === 'invalid') errors[f] = 'invalid';
+		else facts[f] = v;
+	}
+
 	const comment =
 		str(form, 'comment')
 			.replace(/\r\n/g, '\n')
@@ -145,6 +174,8 @@ export function parseReviewForm(form: FormData, now = new Date()): ReviewFormRes
 			academicYear,
 			term,
 			...ratings,
+			...(choices as ChoiceAnswers),
+			...(facts as Omit<FactAnswers, 'curve'>),
 			attempts: attempts as number | null,
 			outcome: outcome as Outcome | null,
 			classAverage: classAverage as number | null,

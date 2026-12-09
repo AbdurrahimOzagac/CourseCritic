@@ -1,4 +1,4 @@
-import { COURSE_KINDS, type CourseKind } from './constants';
+import { COURSE_KINDS, COURSE_LANGUAGES, type CourseKind, type CourseLanguage } from './constants';
 import { findProfanity } from './profanity';
 import { normalizeCourseCode } from './text';
 
@@ -14,6 +14,8 @@ export interface CourseFields {
 	ects: number | null;
 	yearLevel: number | null;
 	kind: CourseKind | null;
+	/** Resmi ders dili */
+	language: CourseLanguage | null;
 	prerequisites: string | null;
 }
 
@@ -26,6 +28,7 @@ export const COURSE_FIELD_KEYS = [
 	'ects',
 	'yearLevel',
 	'kind',
+	'language',
 	'prerequisites',
 	'descriptionTr',
 	'descriptionEn'
@@ -76,6 +79,12 @@ export function parseCourseFields(
 		: null;
 	if (kindRaw && !kind) errors.kind = 'invalid';
 
+	const languageRaw = (get('language') ?? '').trim();
+	const language = (COURSE_LANGUAGES as readonly string[]).includes(languageRaw)
+		? (languageRaw as CourseLanguage)
+		: null;
+	if (languageRaw && !language) errors.language = 'invalid';
+
 	const data: CourseFields = {
 		department,
 		code,
@@ -87,6 +96,7 @@ export function parseCourseFields(
 		ects: int('ects', 0, 60),
 		yearLevel: int('yearLevel', 1, 6),
 		kind,
+		language,
 		prerequisites: text('prerequisites', 300)
 	};
 	return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };

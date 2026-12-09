@@ -14,6 +14,7 @@
 		ects: m.field_ects,
 		yearLevel: m.filter_year_level,
 		kind: m.filter_kind,
+		language: m.field_course_language,
 		prerequisites: m.field_prerequisites,
 		descriptionTr: m.field_description_tr,
 		descriptionEn: m.field_description_en

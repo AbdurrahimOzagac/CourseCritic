@@ -2,25 +2,33 @@
 	import { courseUrl, uniUrl } from '#lib/urls.ts';
 	import { enhance } from '$app/forms';
 	import ScaleInput from '#lib/components/ScaleInput.svelte';
+	import ChoiceInput from '#lib/components/ChoiceInput.svelte';
+	import FactInput from '#lib/components/FactInput.svelte';
 	import {
+		CHOICE_FIELDS,
 		COMMENT_MAX_LENGTH,
-		COURSE_CRITERIA,
-		CURVE_ANSWERS,
-		INSTRUCTOR_CRITERIA,
+		CORE_CRITERIA,
+		CRITERIA,
+		CRITERION_GROUPS,
+		FACT_GROUPS,
+		FACTS,
 		MAX_ATTEMPTS,
 		OUTCOMES,
 		TERMS,
-		type Criterion
+		type ChoiceField,
+		type Criterion,
+		type Fact
 	} from '#lib/constants.ts';
 	import {
+		choiceFieldName,
 		courseName,
 		criterionName,
-		curveName,
+		factGroupName,
+		groupName,
 		instructorName,
 		outcomeName,
 		termName
 	} from '#lib/i18n.ts';
-	import { CRITERIA } from '#lib/constants.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { findProfanity } from '#lib/profanity.ts';
 	import { foldText, matchesQuery } from '#lib/text.ts';
@@ -36,22 +44,43 @@
 	let instructor = $state(e?.instructor ?? data.preselected);
 	let academicYear = $state(e ? String(e.academicYear) : '');
 	let term = $state<string>(e?.term ?? '');
-	let ratings = $state<Record<Criterion, number | null>>({
-		difficulty: e?.difficulty ?? null,
-		workload: e?.workload ?? null,
-		teachingValue: e?.teachingValue ?? null,
-		instructorClarity: e?.instructorClarity ?? null,
-		instructorAttitude: e?.instructorAttitude ?? null,
-		instructorExpertise: e?.instructorExpertise ?? null
-	});
+	let ratings = $state(
+		Object.fromEntries(CRITERIA.map((c) => [c, e?.[c] ?? null])) as Record<Criterion, number | null>
+	);
+	let choices = $state(
+		Object.fromEntries(CHOICE_FIELDS.map((f) => [f, e?.[f] ?? ''])) as Record<ChoiceField, string>
+	);
+	// Boş = "Bilmiyorum"; eski kayıtlardaki curve = 'unknown' da öyle gösterilir
+	let facts = $state(
+		Object.fromEntries(
+			FACTS.map((f) => [f, e?.[f] === 'yes' || e?.[f] === 'no' ? e[f] : ''])
+		) as Record<Fact, string>
+	);
 	// İsteğe bağlı alanlar state'e bağlanır: bağlanmayan `value={…}` alanları başka bir alana yazınca
 	// (ör. yorum) sıfırlanabiliyordu ve girilen sınıf ortalaması sessizce kayboluyordu
 	let attempts = $state(e?.attempts ? String(e.attempts) : '');
 	let outcome = $state<string>(e?.outcome ?? '');
 	let classAverage = $state<number | null>(e?.classAverage ?? null);
-	let curve = $state<string>(e?.curve ?? '');
 	let comment = $state(e?.comment ?? '');
 	let submitting = $state(false);
+
+	/** Ana sorular her zaman açık; geri kalanlar "Daha fazla ayrıntı" altında. */
+	const coreGroups = CRITERION_GROUPS.map((g) => ({
+		id: g.id,
+		criteria: g.criteria.filter((c) => CORE_CRITERIA.includes(c))
+	}));
+	const moreGroups = CRITERION_GROUPS.map((g) => ({
+		id: g.id,
+		criteria: g.criteria.filter((c) => !CORE_CRITERIA.includes(c))
+	})).filter((g) => g.criteria.length);
+	// Düzenlenen değerlendirmede ayrıntılardan biri doluysa bölüm açık başlar
+	const moreFilled =
+		!!e &&
+		(CRITERIA.some((c) => !CORE_CRITERIA.includes(c) && e[c] !== null) ||
+			CHOICE_FIELDS.some((f) => f !== 'deliveryLanguage' && e[f]) ||
+			FACTS.some((f) => e[f] === 'yes' || e[f] === 'no') ||
+			!!(e.attempts || e.outcome || e.classAverage !== null));
+	let moreOpen = $state(moreFilled);
 
 	// Yeni hoca eklerken listedeki benzer isimler (Türkçe karakterden bağımsız, en fazla 5)
 	let newName = $state('');
@@ -69,13 +98,11 @@
 	let unfilled = $state<string[]>([]);
 	let confirmed = false;
 
+	/** Onay penceresinde sadece ana sorular listelenir; ayrıntılar zaten isteğe bağlı. */
 	function unfilledFields(data: FormData): string[] {
 		const fields: [string, () => string][] = [
-			...CRITERIA.map((c): [string, () => string] => [c, () => criterionName(c)]),
-			['attempts', m.field_attempts],
-			['outcome', m.field_outcome],
-			['classAverage', m.field_class_average],
-			['curve', m.field_curve],
+			...CORE_CRITERIA.map((c): [string, () => string] => [c, () => criterionName(c)]),
+			['deliveryLanguage', () => choiceFieldName('deliveryLanguage')],
 			['comment', m.field_comment]
 		];
 		return fields
@@ -85,6 +112,18 @@
 
 	const flagged = $derived(comment ? findProfanity(comment) : []);
 	const errors = $derived((form?.errors ?? {}) as Record<string, string | undefined>);
+	// Ayrıntılardaki bir alanda hata varsa bölüm açılsın
+	$effect(() => {
+		const inMore = [
+			...moreGroups.flatMap((g) => g.criteria),
+			'attendance',
+			'weeklyHours',
+			'participation',
+			'classAverage',
+			...FACTS
+		];
+		if (inMore.some((k) => errors[k])) moreOpen = true;
+	});
 
 	function errorText(code: string | undefined): string | undefined {
 		switch (code) {
@@ -283,103 +322,119 @@
 		</ul>
 	</aside>
 
-	<!-- Ders -->
-	<section class="flex flex-col gap-6 card p-5">
-		<div>
-			<h2 class="font-semibold text-brand-900">{m.section_course()}</h2>
-			<p class="text-sm text-slate-500">{m.form_ratings_hint()}</p>
-		</div>
-		{#each COURSE_CRITERIA as c (c)}
-			<ScaleInput criterion={c} bind:value={ratings[c]} error={errorText(errors[c])} />
-		{/each}
-	</section>
+	<!-- Ana sorular: grup başına bir kart -->
+	{#each coreGroups as g, gi (g.id)}
+		<section class="flex flex-col gap-6 card p-5">
+			<div>
+				<h2 class="font-semibold text-brand-900">{groupName(g.id)}</h2>
+				{#if gi === 0}<p class="text-sm text-slate-500">{m.form_ratings_hint()}</p>{/if}
+			</div>
+			{#each g.criteria as c (c)}
+				<ScaleInput criterion={c} bind:value={ratings[c]} error={errorText(errors[c])} />
+			{/each}
+			{#if g.id === 'instructor'}
+				<ChoiceInput field="deliveryLanguage" bind:value={choices.deliveryLanguage} />
+			{/if}
+		</section>
+	{/each}
 
-	<!-- Hoca -->
-	<section class="flex flex-col gap-6 card p-5">
-		<h2 class="font-semibold text-brand-900">{m.section_instructor()}</h2>
-		{#each INSTRUCTOR_CRITERIA as c (c)}
-			<ScaleInput criterion={c} bind:value={ratings[c]} error={errorText(errors[c])} />
-		{/each}
-	</section>
-
-	<!-- İsteğe bağlı -->
-	<section class="flex flex-col gap-4 card p-5">
-		<div>
-			<h2 class="font-semibold text-brand-900">{m.form_optional_section()}</h2>
-			<p class="text-sm text-slate-500">{m.form_optional_hint()}</p>
-		</div>
-		<div class="grid gap-4 sm:grid-cols-2">
-			<div>
-				<label class="label" for="attempts">{m.field_attempts()}</label>
-				<select id="attempts" name="attempts" class="w-full" bind:value={attempts}>
-					<option value="">–</option>
-					{#each Array.from({ length: MAX_ATTEMPTS }, (_, i) => i + 1) as n (n)}
-						<option value={String(n)}>{n === MAX_ATTEMPTS ? `${n}+` : n}</option>
+	<!-- Daha fazla ayrıntı: kapalı başlar, içindeki alanlar yine de gönderilir -->
+	<details class="card" bind:open={moreOpen}>
+		<summary class="cursor-pointer p-5 font-semibold text-brand-900">
+			{m.form_more_details()}
+			<span class="ml-2 text-sm font-normal text-slate-500">{m.form_more_details_hint()}</span>
+		</summary>
+		<div class="flex flex-col gap-8 border-t border-slate-200 p-5">
+			{#each moreGroups as g (g.id)}
+				<div class="flex flex-col gap-6">
+					<h3 class="font-semibold text-brand-900">{groupName(g.id)}</h3>
+					{#each g.criteria as c (c)}
+						<ScaleInput criterion={c} bind:value={ratings[c]} error={errorText(errors[c])} />
 					{/each}
-				</select>
-			</div>
-			<div>
-				<label class="label" for="outcome">{m.field_outcome()}</label>
-				<select id="outcome" name="outcome" class="w-full" bind:value={outcome}>
-					<option value="">–</option>
-					{#each OUTCOMES as o (o)}
-						<option value={o}>{outcomeName(o)}</option>
-					{/each}
-				</select>
-			</div>
-			<div>
-				<label class="label" for="classAverage">{m.field_class_average()}</label>
-				<input
-					id="classAverage"
-					name="classAverage"
-					type="number"
-					min="0"
-					max="100"
-					inputmode="numeric"
-					placeholder="0–100"
-					class="w-full"
-					bind:value={classAverage}
-				/>
-				<p class="mt-1 text-xs text-slate-500">{m.field_class_average_hint()}</p>
-				{#if errorText(errors.classAverage)}<p class="mt-1 text-sm text-red-700">
-						{errorText(errors.classAverage)}
-					</p>{/if}
-			</div>
-			<div>
-				<label class="label" for="curve">{m.field_curve()}</label>
-				<select id="curve" name="curve" class="w-full" bind:value={curve}>
-					<option value="">–</option>
-					{#each CURVE_ANSWERS as c (c)}
-						<option value={c}>{curveName(c)}</option>
-					{/each}
-				</select>
-			</div>
-		</div>
-
-		<div>
-			<label class="label" for="comment">{m.field_comment()}</label>
-			<textarea
-				id="comment"
-				name="comment"
-				rows="6"
-				maxlength={COMMENT_MAX_LENGTH}
-				bind:value={comment}
-				placeholder={m.field_comment_placeholder()}
-				class="w-full"></textarea>
-			<div class="mt-1 flex justify-between text-xs text-slate-500">
-				<span>
-					{#if flagged.length}
-						<span class="text-red-700"
-							>{m.profanity_live_warning({ words: flagged.join(', ') })}</span
-						>
+					{#if g.id === 'course'}
+						<ChoiceInput field="attendance" bind:value={choices.attendance} />
 					{/if}
-				</span>
-				<span class="tabular-nums">{comment.length}/{COMMENT_MAX_LENGTH}</span>
+				</div>
+			{/each}
+
+			{#each FACT_GROUPS as g (g.id)}
+				<div>
+					<h3 class="mb-1 font-semibold text-brand-900">{factGroupName(g.id)}</h3>
+					{#each g.facts as f (f)}
+						<FactInput fact={f} bind:value={facts[f]} />
+					{/each}
+				</div>
+			{/each}
+
+			<div class="flex flex-col gap-6">
+				<h3 class="font-semibold text-brand-900">{m.form_context()}</h3>
+				<ChoiceInput field="weeklyHours" bind:value={choices.weeklyHours} />
+				<ChoiceInput field="participation" bind:value={choices.participation} />
+				<div class="grid gap-4 sm:grid-cols-3">
+					<div>
+						<label class="label" for="attempts">{m.field_attempts()}</label>
+						<select id="attempts" name="attempts" class="w-full" bind:value={attempts}>
+							<option value="">–</option>
+							{#each Array.from({ length: MAX_ATTEMPTS }, (_, i) => i + 1) as n (n)}
+								<option value={String(n)}>{n === MAX_ATTEMPTS ? `${n}+` : n}</option>
+							{/each}
+						</select>
+					</div>
+					<div>
+						<label class="label" for="outcome">{m.field_outcome()}</label>
+						<select id="outcome" name="outcome" class="w-full" bind:value={outcome}>
+							<option value="">–</option>
+							{#each OUTCOMES as o (o)}
+								<option value={o}>{outcomeName(o)}</option>
+							{/each}
+						</select>
+					</div>
+					<div>
+						<label class="label" for="classAverage">{m.field_class_average()}</label>
+						<input
+							id="classAverage"
+							name="classAverage"
+							type="number"
+							min="0"
+							max="100"
+							inputmode="numeric"
+							placeholder="0–100"
+							class="w-full"
+							bind:value={classAverage}
+						/>
+						<p class="mt-1 text-xs text-slate-500">{m.field_class_average_hint()}</p>
+						{#if errorText(errors.classAverage)}<p class="mt-1 text-sm text-red-700">
+								{errorText(errors.classAverage)}
+							</p>{/if}
+					</div>
+				</div>
 			</div>
-			{#if errorText(errors.comment)}<p class="mt-1 text-sm text-red-700">
-					{errorText(errors.comment)}
-				</p>{/if}
 		</div>
+	</details>
+
+	<!-- Yorum -->
+	<section class="flex flex-col gap-2 card p-5">
+		<label class="font-semibold text-brand-900" for="comment">{m.field_comment()}</label>
+		<textarea
+			id="comment"
+			name="comment"
+			rows="6"
+			maxlength={COMMENT_MAX_LENGTH}
+			bind:value={comment}
+			placeholder={m.field_comment_placeholder()}
+			class="w-full"></textarea>
+		<div class="flex justify-between text-xs text-slate-500">
+			<span>
+				{#if flagged.length}
+					<span class="text-red-700">{m.profanity_live_warning({ words: flagged.join(', ') })}</span
+					>
+				{/if}
+			</span>
+			<span class="tabular-nums">{comment.length}/{COMMENT_MAX_LENGTH}</span>
+		</div>
+		{#if errorText(errors.comment)}<p class="text-sm text-red-700">
+				{errorText(errors.comment)}
+			</p>{/if}
 	</section>
 
 	<div class="rounded border border-red-200 bg-red-50 p-4 text-sm text-red-900">

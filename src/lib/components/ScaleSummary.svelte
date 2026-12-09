@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Criterion } from '#lib/constants.ts';
+	import { NEUTRAL_CRITERIA, type Criterion } from '#lib/constants.ts';
 	import { criterionName, formatAverage, scaleLabel, scaleLabels } from '#lib/i18n.ts';
 	import type { CriterionSummary } from '#lib/summary.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -8,6 +8,8 @@
 
 	const max = $derived(Math.max(1, ...summary.distribution));
 	const labels = $derived(scaleLabels(criterion));
+	// İyi/kötü yönü olmayan ölçekler (zorluk, iş yükü...) nötr renkte
+	const bar = $derived(NEUTRAL_CRITERIA.includes(criterion) ? 'bg-slate-500' : 'bg-brand-600');
 </script>
 
 <div class="flex flex-col gap-2 rounded border border-slate-200 bg-white p-4">
@@ -25,7 +27,7 @@
 	<div class="flex h-10 items-end gap-1" aria-hidden="true">
 		{#each summary.distribution as count, i (i)}
 			<div
-				class="flex-1 rounded-sm {count ? 'bg-brand-600' : 'bg-slate-100'}"
+				class="flex-1 rounded-sm {count ? bar : 'bg-slate-100'}"
 				style="height: {count ? Math.max(12, (count / max) * 100) : 8}%"
 				title="{labels[i]}: {count}"
 			></div>

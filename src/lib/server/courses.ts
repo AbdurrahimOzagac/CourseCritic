@@ -86,6 +86,7 @@ function columns(fields: CourseFields) {
 		ects: fields.ects,
 		yearLevel: fields.yearLevel,
 		kind: fields.kind,
+		language: fields.language,
 		prerequisites: fields.prerequisites
 	};
 }
@@ -171,6 +172,7 @@ export function courseToFields(
 		ects: c.ects,
 		yearLevel: c.yearLevel,
 		kind: c.kind,
+		language: c.language,
 		prerequisites: c.prerequisites
 	};
 }
