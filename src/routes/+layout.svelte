@@ -106,6 +106,11 @@
 			<a href="/hakkinda">{m.nav_about()}</a>
 			<a href="/kosullar">{m.nav_terms()}</a>
 			<a href="/gizlilik">{m.nav_privacy()}</a>
+			<a
+				href="/geribildirim{page.url.pathname === '/geribildirim'
+					? ''
+					: `?sayfa=${encodeURIComponent(page.url.pathname)}`}">{m.nav_feedback()}</a
+			>
 		</div>
 	</footer>
 </div>

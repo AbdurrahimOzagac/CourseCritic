@@ -35,3 +35,36 @@ export async function sendLoginCode(env: Env, mail: LoginMail): Promise<boolean>
 	});
 	return res.ok;
 }
+
+export interface FeedbackMail {
+	to: string[];
+	subject: string;
+	text: string;
+	/** Gönderen cevap istediyse yazdığı adres (sadece bu e-postada kullanılır, saklanmaz) */
+	replyTo: string | null;
+}
+
+/**
+ * Geri bildirimi admin adres(ler)ine iletir. Gönderen site adresidir (FEEDBACK_FROM); admin'in adresi kimseye görünmez.
+ * Metin düz yazı olarak gider (HTML yok). RESEND_API_KEY yoksa (yerel geliştirme) konsola yazılır.
+ */
+export async function sendFeedback(env: Env, mail: FeedbackMail): Promise<boolean> {
+	if (!mail.to.length) return false;
+	if (!env.RESEND_API_KEY) {
+		if (!dev) return false;
+		console.log(`\n[dev] Geri bildirim: ${mail.subject}\n${mail.text}\n`);
+		return true;
+	}
+	const res = await fetch('https://api.resend.com/emails', {
+		method: 'POST',
+		headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+		body: JSON.stringify({
+			from: env.FEEDBACK_FROM,
+			to: mail.to,
+			subject: mail.subject,
+			text: mail.text,
+			...(mail.replyTo ? { reply_to: mail.replyTo } : {})
+		})
+	});
+	return res.ok;
+}

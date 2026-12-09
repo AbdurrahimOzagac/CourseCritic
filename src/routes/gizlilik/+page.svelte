@@ -41,6 +41,11 @@
 			processes your address to deliver the message. These providers may process data on servers
 			outside Türkiye, for example in the United States.
 		</p>
+		<p>
+			Messages sent through the <a href="/geribildirim">feedback</a> page are e-mailed to the administrator
+			through the same provider and are not stored on the site. If you add your e-mail address for a reply,
+			it is only included in that e-mail.
+		</p>
 		<h2>Your rights</h2>
 		<p>
 			You can edit or delete your reviews, and delete your account with all of its content, from the
@@ -81,6 +86,11 @@
 			gönderilir; sağlayıcı iletiyi teslim etmek için adresini işler. Bu sağlayıcılar verileri
 			Türkiye dışındaki (ör. ABD'deki) sunucularda işleyebilir.
 		</p>
+		<p>
+			<a href="/geribildirim">Geri bildirim</a> sayfasından gönderilen mesajlar aynı sağlayıcı üzerinden
+			yöneticiye e-postayla iletilir, sitede saklanmaz. Cevap için e-posta adresini yazarsan adres sadece
+			o e-postada yer alır.
+		</p>
 		<h2>Hakların</h2>
 		<p>
 			"Hesabım" sayfasından değerlendirmelerini düzenleyebilir, silebilir ya da hesabını tüm
@@ -92,5 +102,9 @@
 			açarak aynı yorum tekrar bildirilemez.
 		</p>
 	{/if}
-	{#if data.contact}<p>{m.contact()}: <a href="mailto:{data.contact}">{data.contact}</a></p>{/if}
+	<p>
+		{m.contact()}:
+		<a href="/geribildirim">{m.nav_feedback()}</a>{#if data.contact}
+			· <a href="mailto:{data.contact}">{data.contact}</a>{/if}
+	</p>
 </article>

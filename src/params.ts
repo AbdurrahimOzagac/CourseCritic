@@ -7,6 +7,7 @@ const RESERVED = new Set([
 	'bolum',
 	'cikis',
 	'ders',
+	'geribildirim',
 	'giris',
 	'gizlilik',
 	'hakkinda',

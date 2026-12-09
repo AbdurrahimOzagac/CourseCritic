@@ -362,8 +362,11 @@ export const reports = sqliteTable(
  */
 export const addLimits = sqliteTable('add_limits', {
 	key: text('key').primaryKey(),
-	kind: text('kind', { enum: ['instructor', 'course'] }).notNull(),
-	/** Hoca için ay numarası (yıl * 12 + ay), ders için 0 (hesap ömrü boyunca). Eski aylar silinir. */
+	kind: text('kind', { enum: ['instructor', 'course', 'feedback'] }).notNull(),
+	/**
+	 * Hoca için ay numarası (yıl * 12 + ay), ders için 0 (hesap ömrü boyunca), geri bildirim için gün numarası.
+	 * Eski dönemler silinir.
+	 */
 	period: integer('period').notNull(),
 	count: integer('count').notNull().default(0)
 });

@@ -123,8 +123,8 @@
 		<h2>7. Reporting content and removal requests</h2>
 		<p>
 			Signed-in students can report a review with the "Report" button. Anyone who believes that
-			content violates their rights, including instructors, can send a request to the contact
-			address below. Include:
+			content violates their rights, including instructors, can send a request without signing in
+			through the <a href="/geribildirim">feedback</a> page or the contact address below. Include:
 		</p>
 		<ul>
 			<li>the link to the content;</li>
@@ -285,8 +285,9 @@
 		<h2>7. İçerik bildirimi ve kaldırma talepleri</h2>
 		<p>
 			Giriş yapmış öğrenciler bir değerlendirmeyi "Bildir" düğmesiyle bildirebilir. Bir içeriğin
-			haklarını ihlal ettiğini düşünen herkes (hocalar dahil) aşağıdaki iletişim adresine
-			başvurabilir. Başvuruda şunlar bulunmalıdır:
+			haklarını ihlal ettiğini düşünen herkes (hocalar dahil), giriş yapmadan,
+			<a href="/geribildirim">geri bildirim</a> sayfasından ya da aşağıdaki iletişim adresinden başvurabilir.
+			Başvuruda şunlar bulunmalıdır:
 		</p>
 		<ul>
 			<li>içeriğin bağlantısı;</li>
@@ -352,11 +353,10 @@
 	{/if}
 
 	<h2>{m.contact()}</h2>
-	{#if data.contact}
-		<p><a href="mailto:{data.contact}">{data.contact}</a></p>
-	{:else}
-		<p>{m.terms_contact_missing()}</p>
-	{/if}
+	<p>
+		<a href="/geribildirim">{m.nav_feedback()}</a>{#if data.contact}
+			· <a href="mailto:{data.contact}">{data.contact}</a>{/if}
+	</p>
 
 	{#if data.mustAccept}
 		<form

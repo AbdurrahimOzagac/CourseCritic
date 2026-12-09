@@ -69,3 +69,34 @@ export async function useAddSlot(
 		.returning({ count: addLimits.count });
 	return updated.length > 0;
 }
+
+/** Geri bildirim: günde en fazla bu kadar (bütün site) ve giriş yapmış hesap başına bu kadar mesaj. */
+export const FEEDBACK_LIMITS = { site: 200, account: 5 };
+
+/**
+ * Günlük sayaçtan bir hak harcar (`scope`: 'site' ya da hesabın e-posta özeti). Anahtar HMAC'tir, kimseye bağlanmaz.
+ * Önceki günlerin sayaçları silinir. Hak kalmadıysa `false` döner.
+ */
+export async function useFeedbackSlot(
+	db: Db,
+	secret: string,
+	scope: string,
+	limit: number,
+	now = new Date()
+): Promise<boolean> {
+	const period = Math.floor(now.getTime() / 86_400_000);
+	await db
+		.delete(addLimits)
+		.where(and(eq(addLimits.kind, 'feedback'), lt(addLimits.period, period)));
+	const key = await hmac(secret, `limit:feedback:${scope}:${period}`);
+	const updated = await db
+		.insert(addLimits)
+		.values({ key, kind: 'feedback', period, count: 1 })
+		.onConflictDoUpdate({
+			target: addLimits.key,
+			set: { count: sql`${addLimits.count} + 1` },
+			setWhere: lt(addLimits.count, limit)
+		})
+		.returning({ count: addLimits.count });
+	return updated.length > 0;
+}

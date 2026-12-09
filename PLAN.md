@@ -123,6 +123,15 @@ genişletildi; liste `constants.ts` içinde (`CRITERION_GROUPS`, `CORE_CRITERIA`
 - Bilinen risk: bir kişi gerçek bir kişinin adını hoca diye ekleyebilir. Yorumlar yine bildirim ve küfür filtresiyle korunur.
 - Sıradaki iş: admin panelinde "birbirine çok benzeyen hocalar" listesi ve tek tıkla birleştirme.
 
+## Geri bildirim (Aralık 2026)
+
+- `/geribildirim` (alt bilgide her sayfada, bulunduğun sayfa otomatik eklenir): hata, içerik şikayeti / kaldırma talebi,
+  öneri, diğer. Giriş gerekmez (hocalar da kaldırma talebi gönderebilir).
+- Mesaj veritabanına yazılmaz; `geribildirim@derssec.abdurrahimozagac.com` adresinden admin adres(ler)ine (ADMIN_EMAILS)
+  e-postayla gider. Admin'in adresi kimseye görünmez. Cevap için yazılan e-posta sadece "Yanıtla" adresi olur.
+- Spam: gizli tuzak alanı, imzalı form zamanı (3 sn'den hızlı ya da 1 günden eski form reddedilir), günde site geneli 200,
+  hesap başına 5 mesaj. IP tutulmaz. Küfür denetimi var.
+
 ## Denetim ve admin
 
 - **Küfür filtresi:** Türkçe ve İngilizce. Filtreye takılan yorum gönderilemez.
