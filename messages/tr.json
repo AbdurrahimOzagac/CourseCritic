@@ -531,5 +531,6 @@
 	"review_instructor_label": "Öğretim üyesi:",
 	"review_left_blank": "Boş bırakıldı",
 	"review_no_comment": "Yorum yazılmamış.",
-	"verify_no_code": "Hâlâ gelmedi mi?"
+	"verify_no_code": "Hâlâ gelmedi mi?",
+	"error_review_limit": "Bugün çok fazla değerlendirme gönderdin. Yarın tekrar deneyebilirsin."
 }

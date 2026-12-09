@@ -488,6 +488,9 @@
 		</p>
 	</div>
 
+	{#if errors.limit}
+		<p class="text-sm text-red-700">{m.error_review_limit()}</p>
+	{/if}
 	{#if errors.ratings}
 		<p class="text-sm text-red-700">{errorText(errors.ratings)}</p>
 	{/if}

@@ -70,28 +70,31 @@ export async function useAddSlot(
 	return updated.length > 0;
 }
 
-/** Geri bildirim: günde en fazla bu kadar (bütün site) ve giriş yapmış hesap başına bu kadar mesaj. */
-export const FEEDBACK_LIMITS = { site: 200, account: 5 };
+/**
+ * Günlük sınırlar. Geri bildirim e-postayla gittiği için site geneli sınır, e-posta kotasını (giriş kodları da aynı
+ * kotadan) tüketmesin diye düşük tutulur. Değerlendirme sınırı tek hesabın toplu sahte yorum girmesini yavaşlatır.
+ */
+export const FEEDBACK_LIMITS = { site: 50, account: 5 };
+export const REVIEWS_PER_DAY = 20;
 
 /**
  * Günlük sayaçtan bir hak harcar (`scope`: 'site' ya da hesabın e-posta özeti). Anahtar HMAC'tir, kimseye bağlanmaz.
  * Önceki günlerin sayaçları silinir. Hak kalmadıysa `false` döner.
  */
-export async function useFeedbackSlot(
+export async function useDailySlot(
 	db: Db,
 	secret: string,
+	kind: 'feedback' | 'review',
 	scope: string,
 	limit: number,
 	now = new Date()
 ): Promise<boolean> {
 	const period = Math.floor(now.getTime() / 86_400_000);
-	await db
-		.delete(addLimits)
-		.where(and(eq(addLimits.kind, 'feedback'), lt(addLimits.period, period)));
-	const key = await hmac(secret, `limit:feedback:${scope}:${period}`);
+	await db.delete(addLimits).where(and(eq(addLimits.kind, kind), lt(addLimits.period, period)));
+	const key = await hmac(secret, `limit:${kind}:${scope}:${period}`);
 	const updated = await db
 		.insert(addLimits)
-		.values({ key, kind: 'feedback', period, count: 1 })
+		.values({ key, kind, period, count: 1 })
 		.onConflictDoUpdate({
 			target: addLimits.key,
 			set: { count: sql`${addLimits.count} + 1` },

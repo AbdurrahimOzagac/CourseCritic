@@ -567,5 +567,6 @@
 	"review_instructor_label": "Instructor:",
 	"review_left_blank": "Left blank",
 	"review_no_comment": "No comment written.",
-	"verify_no_code": "Still nothing?"
+	"verify_no_code": "Still nothing?",
+	"error_review_limit": "You have sent too many reviews today. You can try again tomorrow."
 }

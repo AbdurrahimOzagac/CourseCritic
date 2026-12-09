@@ -55,6 +55,12 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 	response.headers.set('X-Content-Type-Options', 'nosniff');
 	response.headers.set('Referrer-Policy', 'same-origin');
 	response.headers.set('X-Frame-Options', 'DENY');
+	// Site sadece HTTPS; kamera, mikrofon, konum gibi tarayıcı izinleri hiç kullanılmaz
+	response.headers.set('Strict-Transport-Security', 'max-age=31536000');
+	response.headers.set(
+		'Permissions-Policy',
+		'camera=(), microphone=(), geolocation=(), payment=()'
+	);
 	// Giriş yapmış kullanıcıya ya da giriş akışına ait sayfalar hiçbir önbellekte (ortak bilgisayar dahil) tutulmaz
 	if (event.locals.user || event.url.pathname.startsWith('/giris')) {
 		response.headers.set('Cache-Control', 'private, no-store');

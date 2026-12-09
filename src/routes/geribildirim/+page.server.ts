@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { parseDomainList } from '#lib/email.ts';
 import { parseFeedbackForm } from '#lib/feedback-form.ts';
 import { hmac } from '#lib/server/crypto.ts';
-import { FEEDBACK_LIMITS, useFeedbackSlot } from '#lib/server/limits.ts';
+import { FEEDBACK_LIMITS, useDailySlot } from '#lib/server/limits.ts';
 import { sendFeedback } from '#lib/server/mail.ts';
 import type { FeedbackKind } from '#lib/constants.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -47,12 +47,19 @@ export const actions: Actions = {
 		}
 
 		// Günlük sınır: bütün site ve giriş yapmış hesap başına (sayaçlar kimseye bağlanmaz)
-		const siteOk = await useFeedbackSlot(locals.db, env.AUTH_SECRET, 'site', FEEDBACK_LIMITS.site);
+		const siteOk = await useDailySlot(
+			locals.db,
+			env.AUTH_SECRET,
+			'feedback',
+			'site',
+			FEEDBACK_LIMITS.site
+		);
 		const accountOk =
 			!locals.user ||
-			(await useFeedbackSlot(
+			(await useDailySlot(
 				locals.db,
 				env.AUTH_SECRET,
+				'feedback',
 				locals.user.emailHash,
 				FEEDBACK_LIMITS.account
 			));

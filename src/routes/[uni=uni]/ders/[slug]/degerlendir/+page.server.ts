@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { reviews } from '#lib/server/db/schema.ts';
 import { dayStart } from '#lib/server/time.ts';
 import { addInstructorForStudent } from '#lib/server/instructors.ts';
-import { addAllowance } from '#lib/server/limits.ts';
+import { REVIEWS_PER_DAY, addAllowance, useDailySlot } from '#lib/server/limits.ts';
 import {
 	ANSWER_KEYS,
 	courseInstructorIds,
@@ -146,6 +146,18 @@ export const actions: Actions = {
 					.returning({ id: reviews.id });
 				if (!updated.length) error(404);
 			} else {
+				// Yeni değerlendirme: hesap başına günlük sınır (sayaç kimseye bağlanmaz)
+				if (
+					!(await useDailySlot(
+						locals.db,
+						locals.env.AUTH_SECRET,
+						'review',
+						locals.user.emailHash,
+						REVIEWS_PER_DAY
+					))
+				) {
+					return fail(429, { errors: { limit: 'limit' as const }, profanity: [] });
+				}
 				await locals.db.insert(reviews).values({ ...values, userId: locals.user.id });
 			}
 		} catch (e) {
