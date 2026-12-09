@@ -527,5 +527,6 @@
 	"feedback_error_mail": "Mesaj iletilemedi. Lütfen biraz sonra tekrar dene.",
 	"student_reviews": "Öğrenci değerlendirmeleri",
 	"review_ratings": "Puanlar",
-	"anonymous_student": "Anonim öğrenci"
+	"anonymous_student": "Anonim öğrenci",
+	"review_instructor_label": "Öğretim üyesi:"
 }

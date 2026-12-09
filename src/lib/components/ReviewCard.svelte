@@ -80,26 +80,33 @@
 <article class="overflow-hidden card">
 	<div class="p-5">
 		<header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-			<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-				<!-- Herkes için aynı simge: yazarın bir öğrenci olduğunu gösterir, kim olduğunu değil -->
+			<!-- Yazar: herkes için aynı simge ve "Anonim öğrenci"; kim olduğu gösterilmez -->
+			<div class="flex items-center gap-2.5">
 				<span
 					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-500"
-					title={m.anonymous_student()}
-					><svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true"
+					aria-hidden="true"
+					><svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor"
 						><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z" /></svg
-					><span class="sr-only">{m.anonymous_student()}</span></span
+					></span
 				>
+				<span class="text-sm font-medium text-slate-600">{m.anonymous_student()}</span>
+				{#if review.edited}<span class="text-xs text-slate-400">· {m.review_edited()}</span>{/if}
+			</div>
+			<!-- Dersin bilgisi: dönem ve öğretim üyesi -->
+			<div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm">
 				<span
 					class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-100 ring-inset"
 					>{termLabel(review.academicYear, review.term)}</span
 				>
 				{#if showInstructor}
-					<a href="{uniBase}/hoca/{review.instructor.slug}" class="font-medium text-slate-800"
-						>{instructorName(review.instructor)}</a
+					<span class="text-slate-500"
+						>{m.review_instructor_label()}
+						<a href="{uniBase}/hoca/{review.instructor.slug}" class="font-medium text-slate-800"
+							>{instructorName(review.instructor)}</a
+						></span
 					>
 				{/if}
 			</div>
-			{#if review.edited}<span class="text-xs text-slate-400">{m.review_edited()}</span>{/if}
 		</header>
 
 		{#if chips.length}

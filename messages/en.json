@@ -563,5 +563,6 @@
 	"feedback_error_mail": "The message could not be sent. Please try again a little later.",
 	"student_reviews": "Student reviews",
 	"review_ratings": "Ratings",
-	"anonymous_student": "Anonymous student"
+	"anonymous_student": "Anonymous student",
+	"review_instructor_label": "Instructor:"
 }
