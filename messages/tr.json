@@ -528,5 +528,7 @@
 	"student_reviews": "Öğrenci değerlendirmeleri",
 	"review_ratings": "Puanlar",
 	"anonymous_student": "Anonim öğrenci",
-	"review_instructor_label": "Öğretim üyesi:"
+	"review_instructor_label": "Öğretim üyesi:",
+	"review_left_blank": "Boş bırakıldı",
+	"review_no_comment": "Yorum yazılmamış."
 }

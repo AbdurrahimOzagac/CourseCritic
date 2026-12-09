@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { CHOICE_FIELDS, CRITERION_GROUPS, FACTS, NEUTRAL_CRITERIA } from '#lib/constants.ts';
+	import {
+		CHOICE_FIELDS,
+		CRITERIA,
+		CRITERION_GROUPS,
+		FACTS,
+		NEUTRAL_CRITERIA
+	} from '#lib/constants.ts';
 	import {
 		choiceFieldName,
 		choiceName,
@@ -47,34 +53,32 @@
 		].filter((c): c is string => !!c)
 	);
 
-	// Puanlar gruplar halinde; hiç puanı olmayan grup gösterilmez
+	// Her kartta aynı şablon: bütün sorular gösterilir, boş bırakılanlar "Boş bırakıldı" olarak
 	const groups = $derived(
-		CRITERION_GROUPS.map((g) => ({
-			title: groupName(g.id),
-			rated: g.criteria.filter((c) => review[c] !== null)
-		})).filter((g) => g.rated.length)
+		CRITERION_GROUPS.map((g) => ({ title: groupName(g.id), criteria: g.criteria }))
 	);
+	const ratedCount = $derived(CRITERIA.filter((c) => review[c] !== null).length);
 
-	// Cevaplanmış seçmeli ve evet/hayır soruları ("bilmiyorum" gösterilmez)
 	const details = $derived([
-		...CHOICE_FIELDS.flatMap((f) => {
+		...CHOICE_FIELDS.map((f) => {
 			const v = review[f];
-			if (!v) return [];
-			const text = choiceName(f, v);
+			let value: string | null = v ? choiceName(f, v) : null;
 			// "Diğer" seçildiyse öğrencinin kısa açıklaması
-			const value =
-				f === 'attendance' && v === 'other' && review.attendanceOther
-					? `${text}: ${review.attendanceOther}`
-					: text;
-			return [{ key: f, label: choiceFieldName(f), value }];
+			if (f === 'attendance' && v === 'other' && review.attendanceOther)
+				value = `${value}: ${review.attendanceOther}`;
+			return { key: f, label: choiceFieldName(f), value };
 		}),
-		...FACTS.flatMap((f) => {
+		...FACTS.map((f) => {
 			const v = review[f];
-			return v === 'yes' || v === 'no'
-				? [{ key: f, label: factName(f), value: factAnswerName(v) }]
-				: [];
+			return {
+				key: f,
+				label: factName(f),
+				// "Bilmiyorum" (eski kayıtlarda curve = 'unknown') da boş sayılır
+				value: v === 'yes' || v === 'no' ? factAnswerName(v) : null
+			};
 		})
 	]);
+	const answeredCount = $derived(details.filter((d) => d.value !== null).length);
 </script>
 
 <article class="overflow-hidden card">
@@ -123,63 +127,73 @@
 			>
 				{review.comment}
 			</blockquote>
+		{:else}
+			<p class="mt-4 border-l-4 border-slate-100 pl-4 text-sm text-slate-400 italic">
+				{m.review_no_comment()}
+			</p>
 		{/if}
 
-		{#if groups.length}
-			<!-- Yorum yoksa puanlar açık gelir; yorum varsa tıklayınca açılır -->
-			<details class="mt-4 text-sm" open={!review.comment}>
-				<summary class="cursor-pointer text-slate-500">
-					{m.review_ratings()} ({groups.reduce((a, g) => a + g.rated.length, 0)})
-				</summary>
-				<div class="mt-3 grid gap-x-10 gap-y-5 md:grid-cols-2">
-					{#each groups as g (g.title)}
-						<section>
-							<h3 class="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-								{g.title}
-							</h3>
-							<dl class="flex flex-col gap-3">
-								{#each g.rated as c (c)}
-									{@const level = review[c] as number}
-									<div>
-										<div class="flex items-baseline justify-between gap-3 text-sm">
-											<dt class="text-slate-500">{criterionName(c)}</dt>
+		<!-- Yorum yoksa puanlar açık gelir; yorum varsa tıklayınca açılır -->
+		<details class="mt-4 text-sm" open={!review.comment}>
+			<summary class="cursor-pointer text-slate-500">
+				{m.review_ratings()} ({ratedCount}/{CRITERIA.length})
+			</summary>
+			<div class="mt-3 grid gap-x-10 gap-y-5 md:grid-cols-2">
+				{#each groups as g (g.title)}
+					<section>
+						<h3 class="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+							{g.title}
+						</h3>
+						<dl class="flex flex-col gap-3">
+							{#each g.criteria as c (c)}
+								{@const level = review[c]}
+								<div>
+									<div class="flex items-baseline justify-between gap-3 text-sm">
+										<dt class="text-slate-500">{criterionName(c)}</dt>
+										{#if level === null}
+											<dd class="text-slate-400 italic">{m.review_left_blank()}</dd>
+										{:else}
 											<dd class="font-medium text-slate-800">{scaleLabel(c, level)}</dd>
-										</div>
-										<div class="mt-1 flex gap-0.5" aria-hidden="true">
-											{#each [1, 2, 3, 4, 5, 6, 7] as n (n)}
-												<span
-													class="h-1.5 flex-1 rounded-full {n > level
+										{/if}
+									</div>
+									<div class="mt-1 flex gap-0.5" aria-hidden="true">
+										{#each [1, 2, 3, 4, 5, 6, 7] as n (n)}
+											<span
+												class="h-1.5 flex-1 rounded-full {level === null
+													? 'bg-slate-100'
+													: n > level
 														? 'bg-slate-200'
 														: NEUTRAL_CRITERIA.includes(c)
 															? 'bg-slate-500'
 															: 'bg-brand-600'}"
-												></span>
-											{/each}
-										</div>
+											></span>
+										{/each}
 									</div>
-								{/each}
-							</dl>
-						</section>
-					{/each}
-				</div>
-			</details>
-		{/if}
+								</div>
+							{/each}
+						</dl>
+					</section>
+				{/each}
+			</div>
+		</details>
 
-		{#if details.length}
-			<details class="mt-4 text-sm">
-				<summary class="cursor-pointer text-slate-500">
-					{m.review_details()} ({details.length})
-				</summary>
-				<dl class="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-2">
-					{#each details as d (d.key)}
-						<div class="flex justify-between gap-3 border-b border-slate-100 py-1">
-							<dt class="text-slate-500">{d.label}</dt>
+		<details class="mt-4 text-sm">
+			<summary class="cursor-pointer text-slate-500">
+				{m.review_details()} ({answeredCount}/{details.length})
+			</summary>
+			<dl class="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+				{#each details as d (d.key)}
+					<div class="flex justify-between gap-3 border-b border-slate-100 py-1">
+						<dt class="text-slate-500">{d.label}</dt>
+						{#if d.value === null}
+							<dd class="text-right text-slate-400 italic">{m.review_left_blank()}</dd>
+						{:else}
 							<dd class="text-right font-medium text-slate-800">{d.value}</dd>
-						</div>
-					{/each}
-				</dl>
-			</details>
-		{/if}
+						{/if}
+					</div>
+				{/each}
+			</dl>
+		</details>
 	</div>
 
 	<footer

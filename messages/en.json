@@ -564,5 +564,7 @@
 	"student_reviews": "Student reviews",
 	"review_ratings": "Ratings",
 	"anonymous_student": "Anonymous student",
-	"review_instructor_label": "Instructor:"
+	"review_instructor_label": "Instructor:",
+	"review_left_blank": "Left blank",
+	"review_no_comment": "No comment written."
 }
