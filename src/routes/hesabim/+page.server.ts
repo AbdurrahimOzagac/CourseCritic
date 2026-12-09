@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
-import { sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
+import { reviews } from '#lib/server/db/schema.ts';
 import type { Term } from '#lib/constants.ts';
 import { deleteUser, destroySession } from '#lib/server/auth.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -32,6 +33,15 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
+	/** Kendi değerlendirmesini siler (başkasınınkine dokunamaz: user_id koşulu) */
+	deleteReview: async ({ locals, request }) => {
+		if (!locals.user) redirect(303, '/giris?r=/hesabim');
+		const reviewId = String((await request.formData()).get('reviewId') ?? '');
+		await locals.db
+			.delete(reviews)
+			.where(and(eq(reviews.id, reviewId), eq(reviews.userId, locals.user.id)));
+		return { deleted: reviewId };
+	},
 	deleteAccount: async ({ locals, cookies }) => {
 		if (!locals.user) redirect(303, '/giris');
 		await destroySession(locals.db, cookies);

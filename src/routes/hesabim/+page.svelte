@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { courseUrl } from '#lib/urls.ts';
 	import { courseName, instructorName, termLabel } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -51,11 +52,22 @@
 							<span class="text-green-700">{m.status_published()}</span>
 						{/if}
 					</td>
-					<td class="text-right"
-						><a href="{courseUrl(r.universityId, r.courseSlug, 'degerlendir')}?id={r.id}"
+					<td class="text-right whitespace-nowrap">
+						<a href="{courseUrl(r.universityId, r.courseSlug, 'degerlendir')}?id={r.id}"
 							>{m.edit()}</a
-						></td
-					>
+						>
+						<form
+							method="POST"
+							action="?/deleteReview"
+							class="ml-3 inline"
+							use:enhance={({ cancel }) => {
+								if (!confirm(m.review_delete_confirm())) cancel();
+							}}
+						>
+							<input type="hidden" name="reviewId" value={r.id} />
+							<button class="text-red-700 hover:underline">{m.delete()}</button>
+						</form>
+					</td>
 				</tr>
 			{:else}
 				<tr><td colspan="5" class="py-6 text-center text-slate-500">{m.my_reviews_empty()}</td></tr>
