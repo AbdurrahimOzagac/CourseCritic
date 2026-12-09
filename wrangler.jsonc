@@ -24,7 +24,7 @@
 		}
 	],
 	"vars": {
-		"EMAIL_FROM": "DersSeç <onboarding@resend.dev>",
+		"EMAIL_FROM": "DersSeç <giris@derssec.abdurrahimozagac.com>",
 		"CONTACT_EMAIL": ""
 	}
 }

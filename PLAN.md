@@ -310,4 +310,4 @@ Eski müfredattaki ayrı laboratuvar dersleri (BBM 409, 414, 415, 418 vb.) yeni 
 - **Altyapı:** Cloudflare Workers + SvelteKit 3 + D1 (SQLite) + Drizzle. Ayrıntılar README.md'de.
 - **Giriş:** Kendi e-posta kodu sistemimiz. E-posta yerine sadece HMAC özeti saklanır. Admin'ler `ADMIN_EMAILS` gizli değişkeniyle belirlenir.
   Admin adresleri `.edu` şartından muaftır (ör. Gmail ile yönetim).
-- **E-posta gönderimi:** Resend. Güvenilir gönderim için kendi alan adı gerekir, `.com.tr` düşünülüyor.
+- **E-posta gönderimi:** Resend, `giris@derssec.abdurrahimozagac.com` (alan adı Resend'de doğrulandı, Aralık 2026).
