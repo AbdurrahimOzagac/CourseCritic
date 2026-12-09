@@ -35,6 +35,10 @@ export const actions: Actions = {
 			return fail(400, { email, error: tagged ? ('tagged' as const) : ('domain' as const) });
 		}
 
+		// Kullanım koşulları ve gizlilik bildirimi açıkça kabul edilmeden kod gönderilmez (TBK 21: genel işlem
+		// koşulları ancak bildirilip kabul edilirse sözleşmeye girer). Kabul edilen sürüm girişte kaydedilir.
+		if (form.get('terms') !== 'on') return fail(400, { email, error: 'terms' as const });
+
 		// Ban burada kontrol edilmez: aksi halde posta kutusunun sahibi olmayan biri, bir adresin banlı olup olmadığını
 		// öğrenebilir (ör. silinen bir yorumun yazarını tespit etmek için). Banlı adrese de kod gönderilir; "banlısın"
 		// bilgisi sadece kod doğrulandıktan sonra, yani sadece posta kutusunun sahibine gösterilir (verifyLoginCode).

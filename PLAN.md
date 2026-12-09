@@ -118,6 +118,15 @@ Her kriterin kendi etiketleri vardır. Etiketler taslaktır.
 - **Kaldırma talepleri:** Hakaret ya da kişisel saldırı içeren yorumlar kaldırılır. Sadece olumsuz eleştiri içeren yorumlar kalır.
 - **Gerekli sayfalar:** Kullanıcı sözleşmesi, KVKK aydınlatma metni, iletişim ve kaldırma talebi adresi.
 
+## Kullanım koşulları (Aralık 2026)
+
+- Giriş formunda zorunlu onay kutusu (TBK 21: genel işlem koşulları bildirilip kabul edilmeden sözleşmeye girmez).
+  Kabul edilen sürüm hesapta tutulur; kabul tarihi tutulmaz.
+- Koşullar değişince eski "kullanmaya devam etmek kabul sayılır" yerine yeniden onay: katkıdan önce `/kosullar`.
+- Sorumluluk sınırlaması kast ve ağır ihmali dışarıda bırakır (TBK 115, 25: aksi hâlde tümüyle geçersiz sayılabilir).
+- Kullanıcı beyanları (dersi aldım, sorumluluk bende), yasaklar, kamu görevlisine hakaret uyarısı, bildirim/kaldırma
+  usulü, içerik kullanım izni, rücu, uygulanacak hukuk. Yetkili mahkeme maddesi yok (HMK 17).
+
 ## Kapsam dışı (şimdilik)
 
 - Ders sepeti / program planlayıcı
@@ -269,7 +278,12 @@ Eski müfredattaki ayrı laboratuvar dersleri (BBM 409, 414, 415, 418 vb.) yeni 
 
 - [ ] Ek sorular ve formatları: yoklama nasıl alındı, hoca dersi gerçekte hangi dilde işliyor, slaytlar yeterli mi, kaynak bulunuyor mu vb.
 - [ ] Ders tablosundaki sütunlar, filtreler ve sıralama seçenekleri (şimdilik: kod, hocalar, konu zorluğu, iş yükü, öğreticilik, değerlendirme sayısı; sınıf ve tür filtresi).
-- [ ] Kullanım koşulları ve KVKK metinlerinin hukuki kontrolü.
+- [ ] Kullanım koşulları ve KVKK metinlerinin hukuki kontrolü (avukat). Koşullar Aralık 2026'da yeniden yazıldı (aşağıda).
+- [ ] İletişim adresi (`CONTACT_EMAIL`): kaldırma talepleri için gerekli, canlıda boş. Yargıtay "uyar-kaldır" düzeni
+      işletilmeyen yorum sitesinin sahibini sorumlu tutuyor; yazarlar tanınamadığında site sahibine gidilmesini makul buluyor.
+- [ ] 5651 m.5: yer sağlayıcı trafik bilgisini 1–2 yıl saklamakla yükümlü; site IP kaydı tutmuyor. Avukata sorulmalı.
+- [ ] KVKK: aydınlatma metninde veri sorumlusunun kimliği yok; Cloudflare ve Resend (ABD) için yurt dışı aktarım
+      (KVKK m.9, standart sözleşme + 5 iş günü içinde Kuruma bildirim). Avukata sorulmalı.
 - [ ] Giriş kodu isteklerine IP'den bağımsız ek koruma (Cloudflare Turnstile ya da Rate Limiting). Şu an sadece e-posta başına saatte 5 kod sınırı var.
 
 ## Teknik yapı

@@ -11,7 +11,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		shortName: u.shortName
 	}));
 	return {
-		user: locals.user ? { role: locals.user.role } : null,
+		user: locals.user ? { role: locals.user.role, termsAccepted: locals.user.termsAccepted } : null,
 		onlyUniversity: open.length === 1 ? open[0] : null
 	};
 };

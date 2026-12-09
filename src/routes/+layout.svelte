@@ -91,6 +91,11 @@
 	</header>
 
 	<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+		{#if data.user && !data.user.termsAccepted && page.url.pathname !== '/kosullar'}
+			<p class="mb-6 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+				{m.terms_update_banner()} <a href="/kosullar#kabul">{m.terms_update_link()}</a>
+			</p>
+		{/if}
 		{@render children()}
 	</main>
 

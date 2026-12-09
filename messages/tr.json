@@ -293,7 +293,6 @@
 	"admin_import_departments": "Bölümler",
 	"admin_import_departments_result": "{count} bölüm eklendi ya da güncellendi.",
 	"admin_import_instructors_result": "{processed} hoca işlendi, {links} ders bağlantısı eklendi.",
-	"legal_draft_note": "Bu metin taslaktır ve yayına çıkmadan önce hukuki olarak gözden geçirilmelidir.",
 	"review_count": "{count} değerlendirme",
 	"confirm_title": "Emin misiniz?",
 	"confirm_unfilled_intro": "Şu alanları doldurmadınız:",
@@ -330,5 +329,16 @@
 	"no_courses_short": "Henüz ders yok",
 	"department_count": "{count} bölüm",
 	"other_courses": "Bölüm dışı dersler",
-	"other_courses_hint": "Her bölümün aldığı ortak dersler ve üniversite genelindeki seçmeli dersler."
+	"other_courses_hint": "Her bölümün aldığı ortak dersler ve üniversite genelindeki seçmeli dersler.",
+	"login_error_terms": "Devam etmek için kullanım koşullarını ve gizlilik bildirimini kabul etmelisin.",
+	"login_terms_before": "",
+	"login_terms_middle": " ve ",
+	"login_terms_after": " metinlerini okudum, kabul ediyorum.",
+	"terms_update_banner": "Kullanım koşulları güncellendi. Değerlendirme yazmaya devam etmeden önce okuyup kabul etmelisin.",
+	"terms_update_link": "Koşulları oku",
+	"terms_effective": "Yürürlük tarihi: {date} · Sürüm {version}",
+	"terms_contact_missing": "İletişim adresi kısa süre içinde burada yayımlanacak.",
+	"terms_accept_intro": "Değerlendirme yazmaya ve içerik eklemeye devam etmek için bu koşulları kabul etmelisin. Kabul etmezsen \"Hesabım\" sayfasından hesabını silebilirsin.",
+	"terms_accept_button": "Okudum, kabul ediyorum",
+	"rules_terms": "Göndererek kullanım koşullarına uyduğunu ve yazdıklarından kendinin sorumlu olduğunu kabul edersin."
 }

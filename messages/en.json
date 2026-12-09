@@ -302,7 +302,6 @@
 	"admin_import_departments": "Departments",
 	"admin_import_departments_result": "{count} departments added or updated.",
 	"admin_import_instructors_result": "{processed} instructors processed, {links} course links added.",
-	"legal_draft_note": "This text is a draft and should be legally reviewed before launch.",
 	"review_count": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -366,5 +365,16 @@
 		}
 	],
 	"other_courses": "Courses outside departments",
-	"other_courses_hint": "Common courses taken by every department, and university-wide electives."
+	"other_courses_hint": "Common courses taken by every department, and university-wide electives.",
+	"login_error_terms": "To continue, you must accept the terms of use and the privacy notice.",
+	"login_terms_before": "I have read and accept the ",
+	"login_terms_middle": " and the ",
+	"login_terms_after": ".",
+	"terms_update_banner": "The terms of use have been updated. Please read and accept them before writing more reviews.",
+	"terms_update_link": "Read the terms",
+	"terms_effective": "Effective {date} · Version {version}",
+	"terms_contact_missing": "A contact address will be published here shortly.",
+	"terms_accept_intro": "To keep writing reviews and adding content, you need to accept these terms. If you do not accept them, you can delete your account from \"My account\".",
+	"terms_accept_button": "I have read and accept",
+	"rules_terms": "By submitting, you agree to follow the terms of use and accept that you are responsible for what you write."
 }

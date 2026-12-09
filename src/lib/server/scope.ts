@@ -1,4 +1,4 @@
-import { error, type RequestEvent } from '@sveltejs/kit';
+import { error, redirect, type RequestEvent } from '@sveltejs/kit';
 import type { University } from './universities.ts';
 
 /** `/[uni]/...` rotasındaki üniversite (hooks.server.ts doldurur ve gizliyse 404 verir). */
@@ -19,10 +19,17 @@ export function canContribute(
 	return !!user && (user.role === 'admin' || user.universityId === universityId);
 }
 
-/** Değerlendirme, ders ekleme ve düzeltme: sadece kendi üniversitesinde (admin her yerde). Değilse 403. */
-export function requireOwnUniversity(event: Pick<RequestEvent, 'locals'>): University {
+/**
+ * Değerlendirme, ders ekleme, düzeltme ve bildirim: sadece kendi üniversitesinde (admin her yerde). Değilse 403.
+ * Güncel kullanım koşullarını kabul etmemiş kullanıcı önce koşullar sayfasına gider.
+ */
+export function requireOwnUniversity(event: Pick<RequestEvent, 'locals' | 'url'>): University {
 	const university = currentUniversity(event);
-	if (!canContribute(event.locals.user, university.id))
+	const user = event.locals.user;
+	if (!canContribute(user, university.id))
 		error(403, 'Sadece kendi üniversitenin derslerine katkıda bulunabilirsin');
+	if (user && !user.termsAccepted) {
+		redirect(303, `/kosullar?r=${encodeURIComponent(event.url.pathname)}#kabul`);
+	}
 	return university;
 }

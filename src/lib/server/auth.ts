@@ -5,6 +5,7 @@ import { bannedEmails, loginCodes, reports, sessions, users } from './db/schema'
 import { hmac, randomCode, randomToken, seal, sha256, timingSafeEqual, unseal } from './crypto';
 import { normalizeEmail } from '../email';
 import { dayStart } from './time';
+import { TERMS_VERSION } from '../constants';
 
 export const SESSION_COOKIE = 'sid';
 export const LOGIN_COOKIE = 'login_attempt';
@@ -23,6 +24,8 @@ export type SessionUser = {
 	emailHash: string;
 	/** E-posta alan adından çıkan üniversite; admin'in Gmail gibi adresinde `null`. */
 	universityId: string | null;
+	/** Güncel kullanım koşullarını kabul etti mi (etmediyse katkıda bulunmadan önce kabul eder). */
+	termsAccepted: boolean;
 };
 
 const adminHashCache = new Map<string, Promise<Set<string>>>();
@@ -166,11 +169,19 @@ export async function verifyLoginCode(
 	if (!accountHash || universityId === undefined) return { ok: false, reason: 'expired' };
 	if (await isBanned(db, accountHash)) return { ok: false, reason: 'banned' };
 
-	// Üniversite her girişte alan adına göre yeniden yazılır
+	// Üniversite her girişte alan adına göre yeniden yazılır. Kod sadece koşullar kabul edilerek istenebildiği için
+	// (giriş formu) kabul edilen sürüm de burada yazılır.
 	await db
 		.insert(users)
-		.values({ emailHash: accountHash, universityId: universityId || null })
-		.onConflictDoUpdate({ target: users.emailHash, set: { universityId: universityId || null } });
+		.values({
+			emailHash: accountHash,
+			universityId: universityId || null,
+			termsVersion: TERMS_VERSION
+		})
+		.onConflictDoUpdate({
+			target: users.emailHash,
+			set: { universityId: universityId || null, termsVersion: TERMS_VERSION }
+		});
 	const user = await db.query.users.findFirst({
 		where: eq(users.emailHash, accountHash),
 		columns: { id: true }
@@ -213,6 +224,7 @@ export async function validateSession(
 			userId: users.id,
 			emailHash: users.emailHash,
 			universityId: users.universityId,
+			termsVersion: users.termsVersion,
 			expiresAt: sessions.expiresAt,
 			persistent: sessions.persistent
 		})
@@ -236,7 +248,8 @@ export async function validateSession(
 		id: row.userId,
 		role: admins.has(row.emailHash) ? 'admin' : 'user',
 		emailHash: row.emailHash,
-		universityId: row.universityId
+		universityId: row.universityId,
+		termsAccepted: row.termsVersion >= TERMS_VERSION
 	};
 }
 

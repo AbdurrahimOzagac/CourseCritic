@@ -11,6 +11,13 @@ export const COURSE_KINDS = ['compulsory', 'elective'] as const;
 export type CourseKind = (typeof COURSE_KINDS)[number];
 
 /** Değerlendirme kriterleri. Hepsi 1-7 arası, 7 basamaklı adlandırılmış ölçek. */
+/**
+ * Kullanım koşullarının sürümü ve yürürlük tarihi. Koşullar kullanıcı aleyhine değişirse sürüm artırılır; giriş
+ * yapmış kullanıcılar katkıda bulunmadan önce yeni sürümü kabul eder (TBK 24: tek taraflı değişiklik geçersizdir).
+ */
+export const TERMS_VERSION = 1;
+export const TERMS_DATE = '2026-12-09';
+
 export const COURSE_CRITERIA = ['difficulty', 'workload', 'teachingValue'] as const;
 export const INSTRUCTOR_CRITERIA = [
 	'instructorClarity',

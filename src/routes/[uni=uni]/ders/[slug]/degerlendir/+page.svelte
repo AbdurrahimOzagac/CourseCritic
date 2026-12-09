@@ -375,6 +375,9 @@
 		<p class="font-semibold">{m.rules_title()}</p>
 		<p class="mt-1">{m.rules_ban_warning()}</p>
 		<p class="mt-1 text-red-800">{m.rules_anonymity_note()}</p>
+		<p class="mt-1">
+			{m.rules_terms()} <a href="/kosullar" target="_blank">{m.nav_terms()}</a>
+		</p>
 	</div>
 
 	{#if errors.ratings}

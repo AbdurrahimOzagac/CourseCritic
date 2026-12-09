@@ -10,7 +10,6 @@
 
 <article class="prose-page">
 	<h1>{m.nav_privacy()}</h1>
-	<p class="draft-note">{m.legal_draft_note()}</p>
 	{#if getLocale() === 'en'}
 		<h2>What we store</h2>
 		<ul>
@@ -38,8 +37,9 @@
 		</p>
 		<h2>Third parties</h2>
 		<p>
-			The site runs on Cloudflare. Sign-in codes are sent through an e-mail provider, which
-			processes your address to deliver the message.
+			The site runs on Cloudflare. Sign-in codes are sent through an e-mail provider (Resend), which
+			processes your address to deliver the message. These providers may process data on servers
+			outside Türkiye, for example in the United States.
 		</p>
 		<h2>Your rights</h2>
 		<p>
@@ -77,8 +77,9 @@
 		</p>
 		<h2>Üçüncü taraflar</h2>
 		<p>
-			Site Cloudflare üzerinde çalışır. Giriş kodları bir e-posta sağlayıcısı üzerinden gönderilir;
-			sağlayıcı iletiyi teslim etmek için adresini işler.
+			Site Cloudflare üzerinde çalışır. Giriş kodları bir e-posta sağlayıcısı (Resend) üzerinden
+			gönderilir; sağlayıcı iletiyi teslim etmek için adresini işler. Bu sağlayıcılar verileri
+			Türkiye dışındaki (ör. ABD'deki) sunucularda işleyebilir.
 		</p>
 		<h2>Hakların</h2>
 		<p>

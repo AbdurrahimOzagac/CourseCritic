@@ -44,7 +44,9 @@ export const users = sqliteTable('users', {
 	 * E-posta alan adından çıkan üniversite (her girişte yeniden yazılır). Öğrenci sadece kendi üniversitesinin
 	 * derslerini değerlendirir. Alan adı bir üniversiteye ait değilse (ör. admin Gmail ile girdiyse) boş kalır.
 	 */
-	universityId: text('university_id').references(() => universities.id, { onDelete: 'set null' })
+	universityId: text('university_id').references(() => universities.id, { onDelete: 'set null' }),
+	/** Kabul edilen kullanım koşulları sürümü (`TERMS_VERSION`); 0 = henüz kabul edilmedi. */
+	termsVersion: integer('terms_version').notNull().default(0)
 });
 
 /** Banlanan e-posta özetleri. Kullanıcı ve içerikleri silinir, özet burada kalır. */

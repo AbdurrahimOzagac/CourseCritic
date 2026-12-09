@@ -46,4 +46,8 @@ tüm bölümleri; diğer üniversiteler gizli eklenmiş (admin panelinden açıl
 - Admin yetkisi `hooks.server.ts`'te `adminAccess(event.route.id, ...)` ile kontrol edilir. Layout `load`'una güvenme:
   SvelteKit veri isteklerinde (`__data.json?x-sveltekit-invalidated=...`) layout `load`'larını atlayabilir.
   Admin form işlemleri ayrıca `requireAdmin(event)` çağırır.
+- Kullanım koşulları (`/kosullar`): giriş formunda zorunlu onay; kabul edilen sürüm `users.terms_version`'da.
+  Metin kullanıcı aleyhine değişirse `TERMS_VERSION`/`TERMS_DATE` (`constants.ts`) artırılır; `requireOwnUniversity`
+  eski sürümdeki kullanıcıyı önce `/kosullar`'a gönderir. "Kullanmaya devam etmek kabul sayılır" (TBK 24) ya da yetkili
+  mahkeme (HMK 17) maddesi yazma.
 - Gizli değerler `.dev.vars` (yerel) ve `wrangler secret` (canlı) içinde; repoya girmez.

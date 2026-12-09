@@ -72,8 +72,9 @@ describe('migrations', () => {
 		}
 		expect(columns(db, 'login_codes')).not.toContain('email_hash');
 		expect(columns(db, 'reports')).not.toContain('user_id');
-		// Hesapta e-posta özeti dışında sadece e-posta alan adından çıkan üniversite durur
-		expect(columns(db, 'users')).toEqual(['id', 'email_hash', 'university_id']);
+		// Hesapta e-posta özeti dışında sadece e-posta alan adından çıkan üniversite ve kabul edilen koşul sürümü durur
+		// (kabul tarihi saklanmaz: giriş saatiyle eşleştirilebilirdi)
+		expect(columns(db, 'users')).toEqual(['id', 'email_hash', 'university_id', 'terms_version']);
 	});
 
 	it("0011 mevcut verileri Hacettepe'ye bağlar", () => {

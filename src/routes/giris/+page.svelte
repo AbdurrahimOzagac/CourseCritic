@@ -7,15 +7,17 @@
 	let submitting = $state(false);
 
 	const errorText = $derived(
-		form?.error === 'domain'
-			? m.login_error_domain({ domains: data.domains.map((d) => '@' + d).join(', ') })
-			: form?.error === 'tagged'
-				? m.login_error_tagged()
-				: form?.error === 'rate_limited'
-					? m.login_error_rate_limited()
-					: form?.error === 'mail_failed'
-						? m.login_error_mail()
-						: null
+		form?.error === 'terms'
+			? m.login_error_terms()
+			: form?.error === 'domain'
+				? m.login_error_domain({ domains: data.domains.map((d) => '@' + d).join(', ') })
+				: form?.error === 'tagged'
+					? m.login_error_tagged()
+					: form?.error === 'rate_limited'
+						? m.login_error_rate_limited()
+						: form?.error === 'mail_failed'
+							? m.login_error_mail()
+							: null
 	);
 </script>
 
@@ -59,6 +61,16 @@
 			<span>
 				{m.login_remember()}
 				<span class="block text-xs text-slate-500">{m.login_remember_hint()}</span>
+			</span>
+		</label>
+		<label class="flex items-start gap-2 text-sm text-slate-700">
+			<input type="checkbox" name="terms" required class="mt-0.5" />
+			<span>
+				{m.login_terms_before()}<a href="/kosullar" target="_blank" class="underline"
+					>{m.nav_terms()}</a
+				>{m.login_terms_middle()}<a href="/gizlilik" target="_blank" class="underline"
+					>{m.nav_privacy()}</a
+				>{m.login_terms_after()}
 			</span>
 		</label>
 		{#if errorText}<p class="text-sm text-red-700">{errorText}</p>{/if}
