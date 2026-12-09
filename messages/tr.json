@@ -524,5 +524,8 @@
 	"feedback_error_too_short": "Biraz daha ayrıntı yaz (en az 10 karakter).",
 	"feedback_error_limit": "Bugün çok fazla mesaj gönderildi. Lütfen yarın tekrar dene.",
 	"feedback_error_expired": "Formun süresi doldu ya da çok hızlı gönderildi. Birkaç saniye bekleyip tekrar dene; olmazsa sayfayı yenile.",
-	"feedback_error_mail": "Mesaj iletilemedi. Lütfen biraz sonra tekrar dene."
+	"feedback_error_mail": "Mesaj iletilemedi. Lütfen biraz sonra tekrar dene.",
+	"student_reviews": "Öğrenci değerlendirmeleri",
+	"review_ratings": "Puanlar",
+	"anonymous_student": "Anonim öğrenci"
 }

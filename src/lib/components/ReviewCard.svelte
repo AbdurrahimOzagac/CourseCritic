@@ -81,6 +81,14 @@
 	<div class="p-5">
 		<header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+				<!-- Herkes için aynı simge: yazarın bir öğrenci olduğunu gösterir, kim olduğunu değil -->
+				<span
+					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-500"
+					title={m.anonymous_student()}
+					><svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true"
+						><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z" /></svg
+					><span class="sr-only">{m.anonymous_student()}</span></span
+				>
 				<span
 					class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-100 ring-inset"
 					>{termLabel(review.academicYear, review.term)}</span
@@ -102,38 +110,52 @@
 			</ul>
 		{/if}
 
+		{#if review.comment}
+			<blockquote
+				class="mt-4 border-l-4 border-brand-200 pl-4 leading-relaxed whitespace-pre-line text-slate-800"
+			>
+				{review.comment}
+			</blockquote>
+		{/if}
+
 		{#if groups.length}
-			<div class="mt-5 grid gap-x-10 gap-y-5 md:grid-cols-2">
-				{#each groups as g (g.title)}
-					<section>
-						<h3 class="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-							{g.title}
-						</h3>
-						<dl class="flex flex-col gap-3">
-							{#each g.rated as c (c)}
-								{@const level = review[c] as number}
-								<div>
-									<div class="flex items-baseline justify-between gap-3 text-sm">
-										<dt class="text-slate-500">{criterionName(c)}</dt>
-										<dd class="font-medium text-slate-800">{scaleLabel(c, level)}</dd>
+			<!-- Yorum yoksa puanlar açık gelir; yorum varsa tıklayınca açılır -->
+			<details class="mt-4 text-sm" open={!review.comment}>
+				<summary class="cursor-pointer text-slate-500">
+					{m.review_ratings()} ({groups.reduce((a, g) => a + g.rated.length, 0)})
+				</summary>
+				<div class="mt-3 grid gap-x-10 gap-y-5 md:grid-cols-2">
+					{#each groups as g (g.title)}
+						<section>
+							<h3 class="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+								{g.title}
+							</h3>
+							<dl class="flex flex-col gap-3">
+								{#each g.rated as c (c)}
+									{@const level = review[c] as number}
+									<div>
+										<div class="flex items-baseline justify-between gap-3 text-sm">
+											<dt class="text-slate-500">{criterionName(c)}</dt>
+											<dd class="font-medium text-slate-800">{scaleLabel(c, level)}</dd>
+										</div>
+										<div class="mt-1 flex gap-0.5" aria-hidden="true">
+											{#each [1, 2, 3, 4, 5, 6, 7] as n (n)}
+												<span
+													class="h-1.5 flex-1 rounded-full {n > level
+														? 'bg-slate-200'
+														: NEUTRAL_CRITERIA.includes(c)
+															? 'bg-slate-500'
+															: 'bg-brand-600'}"
+												></span>
+											{/each}
+										</div>
 									</div>
-									<div class="mt-1 flex gap-0.5" aria-hidden="true">
-										{#each [1, 2, 3, 4, 5, 6, 7] as n (n)}
-											<span
-												class="h-1.5 flex-1 rounded-full {n > level
-													? 'bg-slate-200'
-													: NEUTRAL_CRITERIA.includes(c)
-														? 'bg-slate-500'
-														: 'bg-brand-600'}"
-											></span>
-										{/each}
-									</div>
-								</div>
-							{/each}
-						</dl>
-					</section>
-				{/each}
-			</div>
+								{/each}
+							</dl>
+						</section>
+					{/each}
+				</div>
+			</details>
 		{/if}
 
 		{#if details.length}
@@ -150,14 +172,6 @@
 					{/each}
 				</dl>
 			</details>
-		{/if}
-
-		{#if review.comment}
-			<blockquote
-				class="mt-5 border-l-4 border-brand-200 pl-4 leading-relaxed whitespace-pre-line text-slate-800"
-			>
-				{review.comment}
-			</blockquote>
 		{/if}
 	</div>
 

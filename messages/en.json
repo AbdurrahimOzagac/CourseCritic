@@ -560,5 +560,8 @@
 	"feedback_error_too_short": "Please add a little more detail (at least 10 characters).",
 	"feedback_error_limit": "Too many messages were sent today. Please try again tomorrow.",
 	"feedback_error_expired": "The form expired or was sent too quickly. Wait a few seconds and try again; if that fails, reload the page.",
-	"feedback_error_mail": "The message could not be sent. Please try again a little later."
+	"feedback_error_mail": "The message could not be sent. Please try again a little later.",
+	"student_reviews": "Student reviews",
+	"review_ratings": "Ratings",
+	"anonymous_student": "Anonymous student"
 }

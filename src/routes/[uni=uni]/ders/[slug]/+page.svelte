@@ -328,7 +328,8 @@
 	<section>
 		<div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 			<h2 class="text-lg font-semibold text-brand-900">
-				{m.reviews()} <span class="font-normal text-slate-400">({data.reviews.length})</span>
+				{m.student_reviews()}
+				<span class="font-normal text-slate-400">({data.reviews.length})</span>
 			</h2>
 			<p class="text-sm text-slate-500">{m.reviews_anonymous_note()}</p>
 		</div>
