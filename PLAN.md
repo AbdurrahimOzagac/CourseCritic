@@ -314,8 +314,8 @@ Eski müfredattaki ayrı laboratuvar dersleri (BBM 409, 414, 415, 418 vb.) yeni 
 - [ ] KVKK: aydınlatma metninde veri sorumlusunun kimliği yok; Cloudflare ve Resend (ABD) için yurt dışı aktarım
       (KVKK m.9, standart sözleşme + 5 iş günü içinde Kuruma bildirim). Avukata sorulmalı.
 - [x] Giriş kodu ve geri bildirim formlarında Cloudflare Turnstile (robot doğrulaması). Sunucu `siteverify`'a IP göndermez;
-  Cloudflare'e ulaşılamazsa istek reddedilir. Site anahtarı `wrangler.jsonc`'ta, gizli anahtar `TURNSTILE_SECRET` secret'ında.
-  Yerelde gizli anahtar boşsa doğrulama atlanır. E-posta başına saatte 5 kod sınırı da sürüyor.
+      Cloudflare'e ulaşılamazsa istek reddedilir. Site anahtarı `wrangler.jsonc`'ta, gizli anahtar `TURNSTILE_SECRET` secret'ında.
+      Yerelde gizli anahtar boşsa doğrulama atlanır. E-posta başına saatte 5 kod sınırı da sürüyor.
 
 ## Teknik yapı
 
