@@ -1,0 +1,17 @@
+{
+	"hosting": {
+		"public": "public",
+		"redirects": [
+			{
+				"source": "/",
+				"destination": "https://derssec.abdurrahimozagac.com/",
+				"type": 301
+			},
+			{
+				"source": "/:path*",
+				"destination": "https://derssec.abdurrahimozagac.com/:path",
+				"type": 301
+			}
+		]
+	}
+}
