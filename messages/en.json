@@ -568,5 +568,7 @@
 	"review_left_blank": "Left blank",
 	"review_no_comment": "No comment written.",
 	"verify_no_code": "Still nothing?",
-	"error_review_limit": "You have sent too many reviews today. You can try again tomorrow."
+	"error_review_limit": "You have sent too many reviews today. You can try again tomorrow.",
+	"captcha_failed": "The bot check was not completed. Wait for the check in the box to finish and try again.",
+	"captcha_load_failed": "The bot check could not load. Turn off your ad blocker for this site and reload the page."
 }

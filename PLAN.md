@@ -313,7 +313,9 @@ Eski müfredattaki ayrı laboratuvar dersleri (BBM 409, 414, 415, 418 vb.) yeni 
 - [ ] 5651 m.5: yer sağlayıcı trafik bilgisini 1–2 yıl saklamakla yükümlü; site IP kaydı tutmuyor. Avukata sorulmalı.
 - [ ] KVKK: aydınlatma metninde veri sorumlusunun kimliği yok; Cloudflare ve Resend (ABD) için yurt dışı aktarım
       (KVKK m.9, standart sözleşme + 5 iş günü içinde Kuruma bildirim). Avukata sorulmalı.
-- [ ] Giriş kodu isteklerine IP'den bağımsız ek koruma (Cloudflare Turnstile ya da Rate Limiting). Şu an sadece e-posta başına saatte 5 kod sınırı var.
+- [x] Giriş kodu ve geri bildirim formlarında Cloudflare Turnstile (robot doğrulaması). Sunucu `siteverify`'a IP göndermez;
+  Cloudflare'e ulaşılamazsa istek reddedilir. Site anahtarı `wrangler.jsonc`'ta, gizli anahtar `TURNSTILE_SECRET` secret'ında.
+  Yerelde gizli anahtar boşsa doğrulama atlanır. E-posta başına saatte 5 kod sınırı da sürüyor.
 
 ## Teknik yapı
 

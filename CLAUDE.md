@@ -49,5 +49,6 @@ tüm bölümleri; diğer üniversiteler gizli eklenmiş (admin panelinden açıl
   Metin kullanıcı aleyhine değişirse `TERMS_VERSION`/`TERMS_DATE` (`constants.ts`) artırılır; `requireOwnUniversity`
   eski sürümdeki kullanıcıyı önce `/kosullar`'a gönderir. "Kullanmaya devam etmek kabul sayılır" (TBK 24) ya da yetkili
   mahkeme (HMK 17) maddesi yazma.
+- E-posta gönderen formlar (giriş, geri bildirim) `verifyTurnstile` ile robot doğrulaması ister (`#lib/server/turnstile.ts`).
 - Geri bildirim (`/geribildirim`) saklanmaz, `sendFeedback` ile ADMIN_EMAILS'e e-postayla gider.
 - Gizli değerler `.dev.vars` (yerel) ve `wrangler secret` (canlı) içinde; repoya girmez.

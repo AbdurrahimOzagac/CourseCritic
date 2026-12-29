@@ -532,5 +532,7 @@
 	"review_left_blank": "Boş bırakıldı",
 	"review_no_comment": "Yorum yazılmamış.",
 	"verify_no_code": "Hâlâ gelmedi mi?",
-	"error_review_limit": "Bugün çok fazla değerlendirme gönderdin. Yarın tekrar deneyebilirsin."
+	"error_review_limit": "Bugün çok fazla değerlendirme gönderdin. Yarın tekrar deneyebilirsin.",
+	"captcha_failed": "Robot doğrulaması tamamlanmadı. Kutudaki doğrulamanın bitmesini bekleyip tekrar dene.",
+	"captcha_load_failed": "Robot doğrulaması yüklenemedi. Reklam engelleyiciyi bu site için kapatıp sayfayı yenile."
 }

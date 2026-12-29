@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { FEEDBACK_KINDS, FEEDBACK_MAX_LENGTH } from '#lib/constants.ts';
+	import Turnstile from '#lib/components/Turnstile.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { findProfanity } from '#lib/profanity.ts';
 	import type { PageProps } from './$types';
@@ -43,6 +44,8 @@
 				return m.feedback_error_expired();
 			case 'mail':
 				return m.feedback_error_mail();
+			case 'captcha':
+				return m.captcha_failed();
 			default:
 				return m.error_invalid();
 		}
@@ -148,6 +151,10 @@
 			</div>
 
 			<p class="text-xs text-slate-500">{m.feedback_anon_note()}</p>
+
+			{#if data.turnstileSiteKey}
+				{#key form}<Turnstile siteKey={data.turnstileSiteKey} />{/key}
+			{/if}
 
 			{#if errorText(errors.form)}
 				<p class="text-sm text-red-700">{errorText(errors.form)}</p>

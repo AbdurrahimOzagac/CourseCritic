@@ -6,6 +6,7 @@ import { emailDomain, normalizeEmail, parseDomainList } from '#lib/email.ts';
 import { activeDomains, listUniversities, universityForDomain } from '#lib/server/universities.ts';
 import { sendLoginCode } from '#lib/server/mail.ts';
 import { safeRedirectPath } from '#lib/server/redirect.ts';
+import { TURNSTILE_FIELD, turnstileSiteKey, verifyTurnstile } from '#lib/server/turnstile.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -13,7 +14,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		// Sadece açık üniversitelerin alan adları (gizli üniversitenin öğrencisi giriş yapamaz)
 		domains: activeDomains(await listUniversities(locals.db)),
-		r: safeRedirectPath(url.searchParams.get('r'))
+		r: safeRedirectPath(url.searchParams.get('r')),
+		turnstileSiteKey: turnstileSiteKey(locals.env)
 	};
 };
 
@@ -42,6 +44,11 @@ export const actions: Actions = {
 		// Ban burada kontrol edilmez: aksi halde posta kutusunun sahibi olmayan biri, bir adresin banlı olup olmadığını
 		// öğrenebilir (ör. silinen bir yorumun yazarını tespit etmek için). Banlı adrese de kod gönderilir; "banlısın"
 		// bilgisi sadece kod doğrulandıktan sonra, yani sadece posta kutusunun sahibine gösterilir (verifyLoginCode).
+		// Robot doğrulaması: botların sahte adreslerle günlük e-posta kotasını bitirmesini önler
+		if (!(await verifyTurnstile(locals.env, form.get(TURNSTILE_FIELD)))) {
+			return fail(400, { email, error: 'captcha' as const });
+		}
+
 		const remember = form.get('remember') === 'on';
 		const result = await createLoginCode(
 			locals.db,

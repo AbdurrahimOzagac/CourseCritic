@@ -48,8 +48,9 @@ npm run db:generate    # schema.ts değişince yeni migration üretir (migration
    npx wrangler secret put AUTH_SECRET      # openssl rand -base64 48
    npx wrangler secret put RESEND_API_KEY
    npx wrangler secret put ADMIN_EMAILS     # virgülle ayrılmış; bu adresler .edu şartından muaftır
+   npx wrangler secret put TURNSTILE_SECRET # Cloudflare Turnstile widget'ının gizli anahtarı
    ```
-3. `wrangler.jsonc` içindeki `EMAIL_FROM` ve `CONTACT_EMAIL` değerlerini güncelleyin.
+3. `wrangler.jsonc` içindeki `EMAIL_FROM`, `CONTACT_EMAIL` ve `TURNSTILE_SITE_KEY` değerlerini güncelleyin.
    E-posta gönderimi için Resend'de doğrulanmış bir alan adı gerekir (ör. `.com.tr`).
 4. `npm run deploy`. Site `coursecritic.<hesap>.workers.dev` adresinde yayına girer; alan adı Cloudflare panelinden bağlanır.
 

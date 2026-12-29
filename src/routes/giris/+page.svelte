@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import Turnstile from '#lib/components/Turnstile.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
@@ -17,7 +18,9 @@
 						? m.login_error_rate_limited()
 						: form?.error === 'mail_failed'
 							? m.login_error_mail()
-							: null
+							: form?.error === 'captcha'
+								? m.captcha_failed()
+								: null
 	);
 </script>
 
@@ -73,6 +76,10 @@
 				>{m.login_terms_after()}
 			</span>
 		</label>
+		{#if data.turnstileSiteKey}
+			<!-- Her gönderimden sonra yeniden kurulur: doğrulama jetonu tek kullanımlık -->
+			{#key form}<Turnstile siteKey={data.turnstileSiteKey} />{/key}
+		{/if}
 		{#if errorText}<p class="text-sm text-red-700">{errorText}</p>{/if}
 		<button class="btn btn-primary" disabled={submitting}>{m.login_send_code()}</button>
 	</form>

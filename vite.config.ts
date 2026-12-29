@@ -20,7 +20,9 @@ export default defineConfig({
 				mode: 'auto',
 				directives: {
 					'default-src': ['self'],
-					'script-src': ['self'],
+					'script-src': ['self', 'https://challenges.cloudflare.com'],
+					// Turnstile (robot doğrulaması) kendi çerçevesinde çalışır
+					'frame-src': ['https://challenges.cloudflare.com'],
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': ['self', 'data:'],
 					'font-src': ['self'],

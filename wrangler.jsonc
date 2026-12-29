@@ -26,6 +26,8 @@
 	"vars": {
 		"EMAIL_FROM": "DersSeç <giris@derssec.abdurrahimozagac.com>",
 		"FEEDBACK_FROM": "DersSeç Geri Bildirim <geribildirim@derssec.abdurrahimozagac.com>",
-		"CONTACT_EMAIL": "iletisim@abdurrahimozagac.com"
+		"CONTACT_EMAIL": "iletisim@abdurrahimozagac.com",
+		// Turnstile site anahtarı herkese açıktır; gizli anahtar `wrangler secret put TURNSTILE_SECRET` ile girilir.
+		"TURNSTILE_SITE_KEY": "0x4AAAAAAHHKsS1hWztCcDlh"
 	}
 }

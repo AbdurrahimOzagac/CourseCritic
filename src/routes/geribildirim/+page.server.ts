@@ -4,6 +4,7 @@ import { parseFeedbackForm } from '#lib/feedback-form.ts';
 import { hmac } from '#lib/server/crypto.ts';
 import { FEEDBACK_LIMITS, useDailySlot } from '#lib/server/limits.ts';
 import { sendFeedback } from '#lib/server/mail.ts';
+import { TURNSTILE_FIELD, turnstileSiteKey, verifyTurnstile } from '#lib/server/turnstile.ts';
 import type { FeedbackKind } from '#lib/constants.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -30,7 +31,8 @@ const KIND_LABELS: Record<FeedbackKind, string> = {
 
 export const load: PageServerLoad = async ({ locals, url }) => ({
 	token: await formToken(locals.env.AUTH_SECRET, Date.now()),
-	page: (url.searchParams.get('sayfa') ?? '').slice(0, 300)
+	page: (url.searchParams.get('sayfa') ?? '').slice(0, 300),
+	turnstileSiteKey: turnstileSiteKey(locals.env)
 });
 
 export const actions: Actions = {
@@ -44,6 +46,10 @@ export const actions: Actions = {
 		const env = locals.env;
 		if (!(await tokenOk(env.AUTH_SECRET, String(form.get('t') ?? ''), Date.now()))) {
 			return fail(400, { errors: { form: 'expired' as const } });
+		}
+
+		if (!(await verifyTurnstile(env, form.get(TURNSTILE_FIELD)))) {
+			return fail(400, { errors: { form: 'captcha' as const } });
 		}
 
 		// Günlük sınır: bütün site ve giriş yapmış hesap başına (sayaçlar kimseye bağlanmaz)

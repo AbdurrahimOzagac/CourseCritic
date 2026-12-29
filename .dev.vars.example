@@ -10,3 +10,7 @@ RESEND_API_KEY=""
 
 # Virgülle ayrılmış admin e-postaları. Giriş sırasında karşılaştırılır, veritabanına yazılmaz.
 ADMIN_EMAILS="admin@hacettepe.edu.tr"
+
+# Cloudflare Turnstile gizli anahtarı (robot doğrulaması). Boş bırakılırsa yerelde doğrulama atlanır.
+# Canlıda `wrangler secret put TURNSTILE_SECRET`.
+TURNSTILE_SECRET=""
