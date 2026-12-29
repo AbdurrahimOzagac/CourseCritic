@@ -75,14 +75,6 @@
 		id: g.id,
 		criteria: g.criteria.filter((c) => !CORE_CRITERIA.includes(c))
 	})).filter((g) => g.criteria.length);
-	// Düzenlenen değerlendirmede ayrıntılardan biri doluysa bölüm açık başlar
-	const moreFilled =
-		!!e &&
-		(CRITERIA.some((c) => !CORE_CRITERIA.includes(c) && e[c] !== null) ||
-			CHOICE_FIELDS.some((f) => f !== 'deliveryLanguage' && e[f]) ||
-			FACTS.some((f) => e[f] === 'yes' || e[f] === 'no') ||
-			!!(e.attempts || e.outcome || e.classAverage !== null));
-	let moreOpen = $state(moreFilled);
 
 	// Yeni hoca eklerken listedeki benzer isimler (Türkçe karakterden bağımsız, en fazla 5)
 	let newName = $state('');
@@ -117,19 +109,6 @@
 		choices.attendance === 'other' && attendanceOther ? findProfanity(attendanceOther) : []
 	);
 	const errors = $derived((form?.errors ?? {}) as Record<string, string | undefined>);
-	// Ayrıntılardaki bir alanda hata varsa bölüm açılsın
-	$effect(() => {
-		const inMore = [
-			...moreGroups.flatMap((g) => g.criteria),
-			'attendance',
-			'attendanceOther',
-			'weeklyHours',
-			'participation',
-			'classAverage',
-			...FACTS
-		];
-		if (inMore.some((k) => errors[k])) moreOpen = true;
-	});
 
 	function errorText(code: string | undefined): string | undefined {
 		switch (code) {
@@ -360,13 +339,19 @@
 		</section>
 	{/each}
 
-	<!-- Daha fazla ayrıntı: kapalı başlar, içindeki alanlar yine de gönderilir -->
-	<details class="card" bind:open={moreOpen}>
-		<summary class="cursor-pointer p-5 font-semibold text-brand-900">
-			{m.form_more_details()}
-			<span class="ml-2 text-sm font-normal text-slate-500">{m.form_more_details_hint()}</span>
-		</summary>
-		<div class="flex flex-col gap-8 border-t border-slate-200 p-5">
+	<!-- Daha fazla ayrıntı: her zaman açık, isteğe bağlı olduğu başlıkta yazar -->
+	<section class="card">
+		<div class="border-b border-slate-200 p-4 sm:p-5">
+			<div class="flex flex-wrap items-center gap-2">
+				<h2 class="font-semibold text-brand-900">{m.form_more_details()}</h2>
+				<span
+					class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 ring-inset"
+					>{m.optional_badge()}</span
+				>
+			</div>
+			<p class="mt-1 text-sm text-slate-500">{m.form_more_details_hint()}</p>
+		</div>
+		<div class="flex flex-col gap-8 p-4 sm:p-5">
 			{#each moreGroups as g (g.id)}
 				<div class="flex flex-col gap-6">
 					<h3 class="font-semibold text-brand-900">{groupName(g.id)}</h3>
@@ -410,52 +395,65 @@
 					{/each}
 				</div>
 			{/each}
+		</div>
+	</section>
 
-			<div class="flex flex-col gap-6">
-				<h3 class="font-semibold text-brand-900">{m.form_context()}</h3>
-				<ChoiceInput field="weeklyHours" bind:value={choices.weeklyHours} />
-				<ChoiceInput field="participation" bind:value={choices.participation} />
-				<div class="grid gap-4 sm:grid-cols-3">
-					<div>
-						<label class="label" for="attempts">{m.field_attempts()}</label>
-						<select id="attempts" name="attempts" class="w-full" bind:value={attempts}>
-							<option value="">–</option>
-							{#each Array.from({ length: MAX_ATTEMPTS }, (_, i) => i + 1) as n (n)}
-								<option value={String(n)}>{n === MAX_ATTEMPTS ? `${n}+` : n}</option>
-							{/each}
-						</select>
-					</div>
-					<div>
-						<label class="label" for="outcome">{m.field_outcome()}</label>
-						<select id="outcome" name="outcome" class="w-full" bind:value={outcome}>
-							<option value="">–</option>
-							{#each OUTCOMES as o (o)}
-								<option value={o}>{outcomeName(o)}</option>
-							{/each}
-						</select>
-					</div>
-					<div>
-						<label class="label" for="classAverage">{m.field_class_average()}</label>
-						<input
-							id="classAverage"
-							name="classAverage"
-							type="number"
-							min="0"
-							max="100"
-							inputmode="numeric"
-							placeholder="0–100"
-							class="w-full"
-							bind:value={classAverage}
-						/>
-						<p class="mt-1 text-xs text-slate-500">{m.field_class_average_hint()}</p>
-						{#if errorText(errors.classAverage)}<p class="mt-1 text-sm text-red-700">
-								{errorText(errors.classAverage)}
-							</p>{/if}
-					</div>
-				</div>
+	<!-- Bağlam: değerlendireni anlatır, en isteğe bağlı kısım -->
+	<section
+		class="flex flex-col gap-6 rounded-lg border border-dashed border-slate-300 bg-slate-50/60 p-4 sm:p-5"
+	>
+		<div>
+			<div class="flex flex-wrap items-center gap-2">
+				<h2 class="font-semibold text-brand-900">{m.form_context()}</h2>
+				<span
+					class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 ring-inset"
+					>{m.optional_badge()}</span
+				>
+			</div>
+			<p class="mt-1 text-sm text-slate-600">{m.form_context_hint()}</p>
+			<p class="mt-1 text-xs text-slate-500">{m.form_context_privacy()}</p>
+		</div>
+		<ChoiceInput field="weeklyHours" bind:value={choices.weeklyHours} />
+		<ChoiceInput field="participation" bind:value={choices.participation} />
+		<div class="grid gap-4 sm:grid-cols-3">
+			<div>
+				<label class="label" for="attempts">{m.field_attempts()}</label>
+				<select id="attempts" name="attempts" class="w-full" bind:value={attempts}>
+					<option value="">–</option>
+					{#each Array.from({ length: MAX_ATTEMPTS }, (_, i) => i + 1) as n (n)}
+						<option value={String(n)}>{n === MAX_ATTEMPTS ? `${n}+` : n}</option>
+					{/each}
+				</select>
+			</div>
+			<div>
+				<label class="label" for="outcome">{m.field_outcome()}</label>
+				<select id="outcome" name="outcome" class="w-full" bind:value={outcome}>
+					<option value="">–</option>
+					{#each OUTCOMES as o (o)}
+						<option value={o}>{outcomeName(o)}</option>
+					{/each}
+				</select>
+			</div>
+			<div>
+				<label class="label" for="classAverage">{m.field_class_average()}</label>
+				<input
+					id="classAverage"
+					name="classAverage"
+					type="number"
+					min="0"
+					max="100"
+					inputmode="numeric"
+					placeholder="0–100"
+					class="w-full"
+					bind:value={classAverage}
+				/>
+				<p class="mt-1 text-xs text-slate-500">{m.field_class_average_hint()}</p>
+				{#if errorText(errors.classAverage)}<p class="mt-1 text-sm text-red-700">
+						{errorText(errors.classAverage)}
+					</p>{/if}
 			</div>
 		</div>
-	</details>
+	</section>
 
 	<!-- Yorum -->
 	<section class="flex flex-col gap-2 card p-5">

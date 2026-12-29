@@ -488,10 +488,10 @@
 	"lang_tr": "Türkçe",
 	"lang_en": "İngilizce",
 	"lang_other": "Diğer",
-	"form_more_details": "Daha fazla ayrıntı ver",
-	"form_more_details_hint": "Hepsi isteğe bağlı; emin olmadıklarını boş bırak.",
+	"form_more_details": "Daha fazla ayrıntı",
+	"form_more_details_hint": "Dersi seçecek öğrencilere çok yardımcı olur. Emin olmadıklarını boş bırakabilirsin.",
 	"form_more_ratings": "Diğer puanlar",
-	"form_context": "Bağlam",
+	"form_context": "Bağlam: dersi nasıl aldın?",
 	"facts_summary_title": "Öğrencilere göre",
 	"delivery_summary": "Fiilen işlendiği dil",
 	"delivery_differs": "Resmi dili {official}, ama değerlendirmelere göre çoğunlukla farklı bir dilde işlenmiş.",
@@ -574,5 +574,8 @@
 	"home_stats_reviews": "{count} değerlendirme",
 	"search_placeholder_hero": "Ders kodu, adı ya da hoca",
 	"department_filter_placeholder": "Bölüm ara",
-	"no_departments_found": "Bu aramayla eşleşen bölüm yok."
+	"no_departments_found": "Bu aramayla eşleşen bölüm yok.",
+	"optional_badge": "İsteğe bağlı",
+	"form_context_hint": "Bu sorular dersi değil, senin durumunu anlatır. Okuyanlar yorumunu bu bağlamla değerlendirir: ör. dersi ikinci kez alan ya da haftada bir saat çalışan birinin \"zor\" demesi farklı anlam taşır.",
+	"form_context_privacy": "Cevapların değerlendirmende görünür. Kimliğini belli edebileceğini düşündüğün soruyu boş bırak."
 }

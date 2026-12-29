@@ -63,7 +63,10 @@ genişletildi; liste `constants.ts` içinde (`CRITERION_GROUPS`, `CORE_CRITERIA`
   - Genel: tavsiye.
 - **Ana sorular** (formda hep açık): zorluk, iş yükü, öğreticilik, sınav–ders uyumu, not verme, anlatım, tutum,
   dil hakimiyeti, tavsiye ve dersin fiilen işlendiği dil (Türkçe / İngilizce / karışık / iki dilde art arda / diğer).
-  Geri kalanı "Daha fazla ayrıntı ver" altında.
+  Geri kalanı "Daha fazla ayrıntı" bölümünde: kapalı menü değil, hep açık; başlıkta "İsteğe bağlı" etiketi var.
+  En sonda ayrı, daha soluk bir kutuda **Bağlam** (haftalık saat, derslere katılım, kaçıncı kez, sonuç, sınıf
+  ortalaması): dersi değil değerlendireni anlatır; okuyanın yorumu buna göre okuması için. Kutuda "isteğe bağlı" ve
+  "cevapların görünür, kimliğini belli edecekse boş bırak" notu var.
 - **Yoklama (alt alta, hiç yoktan katıya):** alınmıyor / alınıyor ama uygulanmıyor / hoca çok esnek / esnek (az devamla
   kalınmaz) / orta düzeyde esnek / sıkı ama biraz toleranslı / katı (sınırı aşan kalıyor) / diğer. Yanında evet/hayır:
   "Devam durumu notu etkiliyor". "Diğer" seçilince kısa açıklama (en fazla 200 karakter).

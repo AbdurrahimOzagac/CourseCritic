@@ -524,10 +524,10 @@
 	"lang_tr": "Turkish",
 	"lang_en": "English",
 	"lang_other": "Other",
-	"form_more_details": "Add more details",
-	"form_more_details_hint": "All optional; skip anything you are not sure about.",
+	"form_more_details": "More details",
+	"form_more_details_hint": "Very helpful for students choosing the course. Leave anything you are unsure about blank.",
 	"form_more_ratings": "More ratings",
-	"form_context": "Context",
+	"form_context": "Context: how did you take the course?",
 	"facts_summary_title": "According to students",
 	"delivery_summary": "Language actually used",
 	"delivery_differs": "The official language is {official}, but according to reviews it was mostly taught differently.",
@@ -610,5 +610,8 @@
 	"home_stats_reviews": "{count} reviews",
 	"search_placeholder_hero": "Course code, name or instructor",
 	"department_filter_placeholder": "Find a department",
-	"no_departments_found": "No department matches this search."
+	"no_departments_found": "No department matches this search.",
+	"optional_badge": "Optional",
+	"form_context_hint": "These questions describe your situation, not the course. Readers use them to interpret your review: \"hard\" means something different from someone taking it for the second time or studying an hour a week.",
+	"form_context_privacy": "Your answers are shown with your review. Skip any question you think could identify you."
 }
