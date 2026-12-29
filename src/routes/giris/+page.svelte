@@ -63,7 +63,7 @@
 			/>
 		</div>
 		<label class="flex items-start gap-2 text-sm text-slate-700">
-			<input type="checkbox" name="remember" class="mt-0.5" />
+			<input type="checkbox" name="remember" class="mt-0.5" checked />
 			<span>
 				{m.login_remember()}
 				<span class="block text-xs text-slate-500">{m.login_remember_hint()}</span>
