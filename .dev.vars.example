@@ -8,6 +8,10 @@ AUTH_SECRET="degistir-beni-en-az-32-karakter-rastgele-bir-deger"
 # Resend API anahtarı. Boş bırakılırsa giriş kodu e-posta yerine konsola yazılır (sadece yerelde).
 RESEND_API_KEY=""
 
+# Brevo API anahtarı (yedek). Resend günlük sınıra ulaşınca ya da hata verince e-posta buradan gider.
+# Canlıda `wrangler secret put BREVO_API_KEY` ya da Cloudflare panelinde Worker > Settings > Variables and Secrets.
+BREVO_API_KEY=""
+
 # Virgülle ayrılmış admin e-postaları. Giriş sırasında karşılaştırılır, veritabanına yazılmaz.
 ADMIN_EMAILS="admin@hacettepe.edu.tr"
 

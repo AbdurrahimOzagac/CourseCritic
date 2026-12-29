@@ -47,11 +47,12 @@ npm run db:generate    # schema.ts değişince yeni migration üretir (migration
    ```sh
    npx wrangler secret put AUTH_SECRET      # openssl rand -base64 48
    npx wrangler secret put RESEND_API_KEY
+   npx wrangler secret put BREVO_API_KEY    # isteğe bağlı yedek: Resend sınıra ulaşınca e-posta Brevo'dan gider
    npx wrangler secret put ADMIN_EMAILS     # virgülle ayrılmış; bu adresler .edu şartından muaftır
    npx wrangler secret put TURNSTILE_SECRET # Cloudflare Turnstile widget'ının gizli anahtarı
    ```
 3. `wrangler.jsonc` içindeki `EMAIL_FROM`, `CONTACT_EMAIL` ve `TURNSTILE_SITE_KEY` değerlerini güncelleyin.
-   E-posta gönderimi için Resend'de doğrulanmış bir alan adı gerekir (ör. `.com.tr`).
+   E-posta gönderimi için Resend'de (yedek kullanılacaksa Brevo'da da) doğrulanmış bir alan adı gerekir.
 4. `npm run deploy`. Site `coursecritic.<hesap>.workers.dev` adresinde yayına girer; alan adı Cloudflare panelinden bağlanır.
 
 > **AUTH_SECRET'ı kaybetmeyin ve değiştirmeyin.** Kullanıcı hesapları ve banlar bu anahtarla alınan e-posta özetlerine

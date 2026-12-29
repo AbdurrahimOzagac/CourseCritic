@@ -37,9 +37,10 @@
 		</p>
 		<h2>Third parties</h2>
 		<p>
-			The site runs on Cloudflare. Sign-in codes are sent through an e-mail provider (Resend), which
-			processes your address to deliver the message. These providers may process data on servers
-			outside Türkiye, for example in the United States.
+			The site runs on Cloudflare. Sign-in codes are sent through an e-mail provider (Resend, or
+			Brevo when Resend is unavailable), which processes your address to deliver the message. These
+			providers may process data on servers outside Türkiye, for example in the United States or the
+			European Union.
 		</p>
 		<p>
 			Messages sent through the <a href="/geribildirim">feedback</a> page are e-mailed to the administrator
@@ -82,9 +83,10 @@
 		</p>
 		<h2>Üçüncü taraflar</h2>
 		<p>
-			Site Cloudflare üzerinde çalışır. Giriş kodları bir e-posta sağlayıcısı (Resend) üzerinden
-			gönderilir; sağlayıcı iletiyi teslim etmek için adresini işler. Bu sağlayıcılar verileri
-			Türkiye dışındaki (ör. ABD'deki) sunucularda işleyebilir.
+			Site Cloudflare üzerinde çalışır. Giriş kodları bir e-posta sağlayıcısı (Resend; o
+			kullanılamadığında Brevo) üzerinden gönderilir; sağlayıcı iletiyi teslim etmek için adresini
+			işler. Bu sağlayıcılar verileri Türkiye dışındaki (ör. ABD'deki ya da AB'deki) sunucularda
+			işleyebilir.
 		</p>
 		<p>
 			<a href="/geribildirim">Geri bildirim</a> sayfasından gönderilen mesajlar aynı sağlayıcı üzerinden

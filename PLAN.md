@@ -342,3 +342,5 @@ Eski müfredattaki ayrı laboratuvar dersleri (BBM 409, 414, 415, 418 vb.) yeni 
 - **Giriş:** Kendi e-posta kodu sistemimiz. E-posta yerine sadece HMAC özeti saklanır. Admin'ler `ADMIN_EMAILS` gizli değişkeniyle belirlenir.
   Admin adresleri `.edu` şartından muaftır (ör. Gmail ile yönetim).
 - **E-posta gönderimi:** Resend, `giris@derssec.abdurrahimozagac.com` (alan adı Resend'de doğrulandı, Aralık 2026).
+  Yedek: Brevo (ücretsiz planda günde 300). Resend 429 verirse ya da ulaşılamazsa e-posta Brevo'dan gider; 429'dan
+  sonra Resend bir saat atlanır (`mail.ts`). Giriş formunda "oturumum açık kalsın" varsayılan işaretli, kod ihtiyacı azalsın diye.
