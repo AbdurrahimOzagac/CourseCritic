@@ -37,6 +37,7 @@ export function listDepartments(db: Db, universityId: string): Promise<Departmen
 export function courseListChanged(universityId: string) {
 	forget(`departments:${universityId}`);
 	forget(`search:${universityId}`);
+	forget(`home:${universityId}`);
 }
 
 async function readDepartments(db: Db, universityId: string): Promise<DepartmentItem[]> {

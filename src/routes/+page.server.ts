@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { listDepartments } from '#lib/server/courses.ts';
+import { homeSummary } from '#lib/server/queries.ts';
 import { LEGACY_UNIVERSITY, visibleUniversities } from '#lib/server/universities.ts';
 import type { PageServerLoad } from './$types';
 
@@ -21,11 +22,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		hidden: u.status !== 'active'
 	}));
 	const single = list.length === 1 ? universities[0] : null;
+	const [departments, summary] = single
+		? await Promise.all([listDepartments(locals.db, single.id), homeSummary(locals.db, single.id)])
+		: [[], null];
 	return {
 		universities,
 		single,
-		departments: single
-			? (await listDepartments(locals.db, single.id)).map(({ id: _id, ...d }) => d)
-			: []
+		departments: departments.map(({ id: _id, ...d }) => d),
+		summary
 	};
 };

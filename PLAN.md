@@ -33,7 +33,11 @@ Yapı her ders için aynıdır. Tek hocalı dersler için ayrı bir davranış y
 
 ## Sayfalar
 
-- **Ana sayfa:** Fakülte → bölüm seçimi. **Bölüm sayfası:** ders listesi, sınıfa göre gruplu (1. sınıf, 2. sınıf, …,
+- **Ana sayfa:** Siteyi ilk kez açan anlasın diye tanıtıcı giriş: ne olduğu ("Dersi seçmeden önce, alan öğrencilere
+  sor"), büyük arama kutusu (üst bardaki arama bu sayfada gizli), güven maddeleri (anonim, sadece öğrenciler, hocalar
+  puanlanmaz) ve geniş ekranda "Örnek" etiketli bir ders özeti kartı. Altında "Nasıl çalışır?" (giriş yapmışlara
+  gösterilmez), en çok değerlendirilen dersler (değerlendirme varsa) ve fakülte → bölüm seçimi. Toplam değerlendirme
+  sayısı 50'yi geçince gösterilir. **Bölüm sayfası:** ders listesi, sınıfa göre gruplu (1. sınıf, 2. sınıf, …,
   seçmeli). Listede arama, sınıf ve tür süzgeci, "sadece değerlendirilenler", sıralama (kod / en çok tavsiye edilen /
   en çok değerlendirilen). Her satırda hocalar ve (yeterli değerlendirme varsa) renkli tavsiye etiketi. Telefonda da tek sütun.
 - **Ders sayfası:** Başlıkta tek satır ders bilgisi ve genel tavsiye etiketi; hocalar (tıklayınca süzer); özet (sadece

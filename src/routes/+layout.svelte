@@ -21,6 +21,8 @@
 	type Uni = { id: string; nameTr: string; nameEn: string; shortName: string };
 	const current = $derived((page.data.university as Uni | undefined) ?? null);
 	const scope = $derived(current ?? data.onlyUniversity);
+	// Ana sayfada büyük arama kutusu var; üst bardaki gizlenir
+	const isHome = $derived(page.route.id === '/' || page.route.id === '/[uni=uni]');
 </script>
 
 <svelte:head>
@@ -33,17 +35,22 @@
 		<div
 			class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5 sm:flex-nowrap"
 		>
-			<a href="/" class="flex shrink-0 flex-col leading-tight text-brand-800 hover:no-underline">
-				<span class="text-xl font-bold tracking-tight">{m.site_name()}</span>
-				<span class="text-xs text-slate-500"
-					>{scope ? universityName(scope) : m.site_tagline()}</span
-				>
+			<a href="/" class="flex shrink-0 items-center gap-2.5 text-brand-800 hover:no-underline">
+				<img src={favicon} alt="" class="h-9 w-9" width="36" height="36" />
+				<span class="flex flex-col leading-tight">
+					<span class="text-xl font-bold tracking-tight">{m.site_name()}</span>
+					<span class="text-xs text-slate-500"
+						>{scope ? universityName(scope) : m.site_tagline()}</span
+					>
+				</span>
 			</a>
 
 			<!-- Üniversite sayfasındayken arama o üniversitede yapılır -->
-			<div class="order-last w-full sm:order-none sm:max-w-lg sm:flex-1">
-				<SearchBox uni={current?.id ?? null} initial={q} />
-			</div>
+			{#if !isHome}
+				<div class="order-last w-full sm:order-none sm:max-w-lg sm:flex-1">
+					<SearchBox uni={current?.id ?? null} initial={q} />
+				</div>
+			{/if}
 
 			<nav class="ml-auto flex items-center gap-4 text-sm">
 				<a href={current ? `/${current.id}` : '/'} class="hidden text-slate-700 sm:inline"

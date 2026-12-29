@@ -11,6 +11,7 @@ import {
 	type Term
 } from '#lib/constants.ts';
 import type { ChoiceAnswers, FactAnswers } from '#lib/review-form.ts';
+import { memo } from './memo.ts';
 
 /** Görünür değerlendirme: yayında + hocası onaylı. Tüm sorgular bu koşulu kullanır. */
 const VISIBLE = sql`r.status = 'published' AND r.instructor_id IN (SELECT id FROM instructors WHERE status = 'approved')`;
@@ -257,4 +258,38 @@ export async function listApprovedInstructors(db: Db, universityId: string) {
 
 export async function courseInstructorIds(db: Db, courseId: string): Promise<Set<string>> {
 	return new Set((await courseInstructorPairs(db, { courseId })).map((p) => p.id));
+}
+
+export interface PopularCourse {
+	slug: string;
+	code: string;
+	nameTr: string;
+	nameEn: string | null;
+	reviewCount: number;
+	recommend: number | null;
+}
+
+/**
+ * Ana sayfa için: üniversitedeki görünür değerlendirme sayısı ve en çok değerlendirilen dersler. Her ziyarette
+ * değerlendirme tablosunu taramamak için kısa süre önbellekte tutulur (yeni değerlendirme en geç 5 dk sonra sayılır).
+ */
+export function homeSummary(
+	db: Db,
+	universityId: string
+): Promise<{ reviewCount: number; popular: PopularCourse[] }> {
+	return memo(`home:${universityId}`, 5 * 60 * 1000, async () => {
+		const popular = await db.all<PopularCourse>(sql`
+			SELECT c.slug, c.code, c.name_tr AS nameTr, c.name_en AS nameEn,
+				COUNT(r.id) AS reviewCount, AVG(r.recommend) AS recommend
+			FROM reviews r
+			JOIN courses c ON c.id = r.course_id
+			WHERE c.university_id = ${universityId} AND ${VISIBLE}
+			GROUP BY c.id
+			ORDER BY reviewCount DESC, c.code
+		`);
+		return {
+			reviewCount: popular.reduce((sum, c) => sum + c.reviewCount, 0),
+			popular: popular.slice(0, 6)
+		};
+	});
 }
