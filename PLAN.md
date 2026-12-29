@@ -36,7 +36,7 @@ Yapı her ders için aynıdır. Tek hocalı dersler için ayrı bir davranış y
 - **Ana sayfa:** Siteyi ilk kez açan anlasın diye tanıtıcı giriş: ne olduğu ("Dersi seçmeden önce, alan öğrencilere
   sor"), büyük arama kutusu (üst bardaki arama bu sayfada gizli), güven maddeleri (anonim, sadece öğrenciler, hocalar
   puanlanmaz) ve geniş ekranda "Örnek" etiketli bir ders özeti kartı. Altında "Nasıl çalışır?" (giriş yapmışlara
-  gösterilmez), en çok değerlendirilen dersler (değerlendirme varsa) ve fakülte → bölüm seçimi. Toplam değerlendirme
+  gösterilmez) ve bölüm dizini. Toplam değerlendirme
   sayısı 50'yi geçince gösterilir. **Bölüm sayfası:** ders listesi, sınıfa göre gruplu (1. sınıf, 2. sınıf, …,
   seçmeli). Listede arama, sınıf ve tür süzgeci, "sadece değerlendirilenler", sıralama (kod / en çok tavsiye edilen /
   en çok değerlendirilen). Her satırda hocalar ve (yeterli değerlendirme varsa) renkli tavsiye etiketi. Telefonda da tek sütun.
@@ -186,9 +186,11 @@ genişletildi; liste `constants.ts` içinde (`CRITERION_GROUPS`, `CORE_CRITERIA`
   → "Yapay Zeka ve Veri Mühendisliği").
 - Bölüm dışı iki birim: **Üniversite Seçmeli Dersleri (SEC)** ve **Ortak Zorunlu Dersler** (TKD, AİT, İNG, BEB, MÜH, TRK).
   Servis dersleri dersi veren bölümün altındadır (MAT → Matematik, FİZ → Fizik Müh., İST → İstatistik).
-- Ana sayfa bir seçim ekranıdır: önce **fakülte**, sonra aynı sayfada **bölüm** seçilir (`/?fakulte=…`). Dersler hemen
-  görünmez; her bölümün kendi sayfası vardır (`/hacettepe/bolum/matematik`), "Listede ara" ve sınıf/tür süzgeçleri oradadır.
-- Ortak zorunlu dersler ve SEC dersleri fakülte listesinin altında "Bölüm dışı dersler" başlığındadır.
+- Ana sayfanın altında fakültelere göre **bölüm dizini** vardır: geniş ekranda fakülte başlıkları altında tüm bölümler
+  sütunlar halinde, telefonda açılır fakülteler; üstte anında süzen "Bölüm ara". `?fakulte=…` ile gelinirse (bölüm
+  sayfasındaki fakülte bağlantısı) o fakülte açılır ve vurgulanır. Dersler her bölümün kendi sayfasındadır
+  (`/hacettepe/bolum/matematik`), "Listede ara" ve sınıf/tür süzgeçleri oradadır.
+- Ortak zorunlu dersler ve SEC dersleri dizinin sonunda "Bölüm dışı dersler" başlığındadır.
 - Tüm derslerde ve hocalarda genel arama üstteki arama çubuğuyla yapılır (eski BBM kodlarıyla aramak da buradan).
 - Son bakılan bölüm tarayıcıda hatırlanır ve ana sayfada kısayol olarak çıkar, **hesaba yazılmaz** (anonimlik).
   Öğrenci her bölümün dersini değerlendirebilir.

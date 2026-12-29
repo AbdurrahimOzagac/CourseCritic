@@ -4,8 +4,8 @@ import { currentUniversity } from '#lib/server/scope.ts';
 import type { PageServerLoad } from './$types';
 
 /**
- * Üniversite ana sayfası: önce fakülte, sonra bölüm seçilir; dersler bölüm sayfasında listelenir.
- * Seçili fakülte adreste durur (`?fakulte=…`), hesaba yazılmaz.
+ * Üniversite ana sayfası: tanıtım, arama ve fakültelere göre bölüm dizini; dersler bölüm sayfasında listelenir.
+ * `?fakulte=…` ile gelinirse o fakülte vurgulanır.
  */
 export const load: PageServerLoad = async (event) => {
 	const university = currentUniversity(event);

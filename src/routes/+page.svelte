@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import FacultyPicker from '#lib/components/FacultyPicker.svelte';
+	import DepartmentDirectory from '#lib/components/DepartmentDirectory.svelte';
 	import Home from '#lib/components/Home.svelte';
 	import { universityName } from '#lib/i18n.ts';
 	import { readLastDepartment } from '#lib/departments.ts';
@@ -31,7 +31,7 @@
 	summary={data.summary}
 >
 	{#if data.single}
-		<FacultyPicker departments={data.departments} uni={data.single.id} base="/" />
+		<DepartmentDirectory departments={data.departments} uni={data.single.id} />
 	{:else}
 		<div class="mb-5">
 			<h2 class="text-xl font-semibold text-brand-900">{m.pick_university_title()}</h2>

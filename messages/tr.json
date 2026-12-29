@@ -320,13 +320,10 @@
 	"delete_course_hint": "Yanlış ya da uydurma eklenen dersler için. Sadece değerlendirmesi olmayan dersler silinebilir.",
 	"nav_departments": "Bölümler",
 	"last_department": "Son baktığın bölüm",
-	"pick_faculty": "Fakülte",
-	"pick_department": "Bölüm",
 	"course_count": "{count} ders",
 	"no_courses_short": "Henüz ders yok",
 	"department_count": "{count} bölüm",
 	"other_courses": "Bölüm dışı dersler",
-	"other_courses_hint": "Her bölümün aldığı ortak dersler ve üniversite genelindeki seçmeli dersler.",
 	"login_error_terms": "Devam etmek için kullanım koşullarını ve gizlilik bildirimini kabul etmelisin.",
 	"login_terms_before": "",
 	"login_terms_middle": " ve ",
@@ -572,9 +569,10 @@
 	"how_write_title": "Aldığın dersi değerlendir",
 	"how_write_text": "Üniversite e-postanla giriş yapıp birkaç dakikada değerlendir. E-posta adresin saklanmaz, değerlendirmende kimliğin görünmez.",
 	"how_more": "Kurallar ve gizlilik",
-	"popular_title": "En çok değerlendirilen dersler",
-	"departments_intro": "Önce fakülteni, sonra bölümünü seç.",
+	"departments_intro": "Fakültelere göre tüm bölümler. Bir bölüme tıklayınca dersleri listelenir.",
 	"home_stats": "{departments} bölüm · {courses} ders",
 	"home_stats_reviews": "{count} değerlendirme",
-	"search_placeholder_hero": "Ders kodu, adı ya da hoca"
+	"search_placeholder_hero": "Ders kodu, adı ya da hoca",
+	"department_filter_placeholder": "Bölüm ara",
+	"no_departments_found": "Bu aramayla eşleşen bölüm yok."
 }

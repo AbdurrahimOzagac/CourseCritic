@@ -338,8 +338,6 @@
 	"delete_course_hint": "For courses added by mistake or made up. Only courses without reviews can be deleted.",
 	"nav_departments": "Departments",
 	"last_department": "Last department you viewed",
-	"pick_faculty": "Faculty",
-	"pick_department": "Department",
 	"course_count": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -362,7 +360,6 @@
 		}
 	],
 	"other_courses": "Courses outside departments",
-	"other_courses_hint": "Common courses taken by every department, and university-wide electives.",
 	"login_error_terms": "To continue, you must accept the terms of use and the privacy notice.",
 	"login_terms_before": "I have read and accept the ",
 	"login_terms_middle": " and the ",
@@ -608,9 +605,10 @@
 	"how_write_title": "Review a course you took",
 	"how_write_text": "Sign in with your university e-mail and review it in a few minutes. Your e-mail address is not stored and your identity is never shown.",
 	"how_more": "Rules and privacy",
-	"popular_title": "Most reviewed courses",
-	"departments_intro": "Pick your faculty, then your department.",
+	"departments_intro": "All departments by faculty. Click a department to see its courses.",
 	"home_stats": "{departments} departments · {courses} courses",
 	"home_stats_reviews": "{count} reviews",
-	"search_placeholder_hero": "Course code, name or instructor"
+	"search_placeholder_hero": "Course code, name or instructor",
+	"department_filter_placeholder": "Find a department",
+	"no_departments_found": "No department matches this search."
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import FacultyPicker from '#lib/components/FacultyPicker.svelte';
+	import DepartmentDirectory from '#lib/components/DepartmentDirectory.svelte';
 	import Home from '#lib/components/Home.svelte';
 	import { universityName } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -19,9 +19,5 @@
 	departments={data.departments}
 	summary={data.summary}
 >
-	<FacultyPicker
-		departments={data.departments}
-		uni={data.university.id}
-		base="/{data.university.id}"
-	/>
+	<DepartmentDirectory departments={data.departments} uni={data.university.id} />
 </Home>

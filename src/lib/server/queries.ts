@@ -260,36 +260,18 @@ export async function courseInstructorIds(db: Db, courseId: string): Promise<Set
 	return new Set((await courseInstructorPairs(db, { courseId })).map((p) => p.id));
 }
 
-export interface PopularCourse {
-	slug: string;
-	code: string;
-	nameTr: string;
-	nameEn: string | null;
-	reviewCount: number;
-	recommend: number | null;
-}
-
 /**
- * Ana sayfa için: üniversitedeki görünür değerlendirme sayısı ve en çok değerlendirilen dersler. Her ziyarette
- * değerlendirme tablosunu taramamak için kısa süre önbellekte tutulur (yeni değerlendirme en geç 5 dk sonra sayılır).
+ * Ana sayfa için üniversitedeki görünür değerlendirme sayısı. Her ziyarette değerlendirme tablosunu taramamak için
+ * kısa süre önbellekte tutulur (yeni değerlendirme en geç 5 dk sonra sayılır).
  */
-export function homeSummary(
-	db: Db,
-	universityId: string
-): Promise<{ reviewCount: number; popular: PopularCourse[] }> {
+export function homeSummary(db: Db, universityId: string): Promise<{ reviewCount: number }> {
 	return memo(`home:${universityId}`, 5 * 60 * 1000, async () => {
-		const popular = await db.all<PopularCourse>(sql`
-			SELECT c.slug, c.code, c.name_tr AS nameTr, c.name_en AS nameEn,
-				COUNT(r.id) AS reviewCount, AVG(r.recommend) AS recommend
+		const [row] = await db.all<{ n: number }>(sql`
+			SELECT COUNT(*) AS n
 			FROM reviews r
 			JOIN courses c ON c.id = r.course_id
 			WHERE c.university_id = ${universityId} AND ${VISIBLE}
-			GROUP BY c.id
-			ORDER BY reviewCount DESC, c.code
 		`);
-		return {
-			reviewCount: popular.reduce((sum, c) => sum + c.reviewCount, 0),
-			popular: popular.slice(0, 6)
-		};
+		return { reviewCount: row?.n ?? 0 };
 	});
 }

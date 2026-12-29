@@ -5,15 +5,14 @@
 	import RecommendBadge from '#lib/components/RecommendBadge.svelte';
 	import ScaleSummary from '#lib/components/ScaleSummary.svelte';
 	import SearchBox from '#lib/components/SearchBox.svelte';
-	import { MIN_REVIEWS_FOR_SUMMARY } from '#lib/constants.ts';
 	import { readLastDepartment, type DepartmentLike } from '#lib/departments.ts';
-	import { courseName, departmentName } from '#lib/i18n.ts';
-	import { courseUrl, departmentUrl } from '#lib/urls.ts';
+	import { departmentName } from '#lib/i18n.ts';
+	import { departmentUrl } from '#lib/urls.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 
 	/**
-	 * Ana sayfa: siteyi tanıtan giriş (büyük arama), nasıl çalıştığı, en çok değerlendirilen dersler ve en altta
+	 * Ana sayfa: siteyi tanıtan giriş (büyük arama), nasıl çalıştığı, en altta
 	 * gezinme (`children`: fakülte → bölüm ya da üniversite seçimi). Üst bardaki arama bu sayfada gizlenir.
 	 */
 	let {
@@ -27,17 +26,7 @@
 		uni: string | null;
 		universityLabel: string | null;
 		departments?: DepartmentLike[];
-		summary: {
-			reviewCount: number;
-			popular: {
-				slug: string;
-				code: string;
-				nameTr: string;
-				nameEn: string | null;
-				reviewCount: number;
-				recommend: number | null;
-			}[];
-		} | null;
+		summary: { reviewCount: number } | null;
 		children: Snippet;
 	} = $props();
 
@@ -176,34 +165,6 @@
 				</li>
 			{/each}
 		</ol>
-	</section>
-{/if}
-
-<!-- En çok değerlendirilen dersler -->
-{#if uni && summary?.popular.length}
-	<section class="mt-10 sm:mt-14">
-		<h2 class="text-xl font-semibold text-brand-900">{m.popular_title()}</h2>
-		<ul class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-			{#each summary.popular as c (c.slug)}
-				<li>
-					<a
-						href={courseUrl(uni, c.slug)}
-						class="flex h-full flex-col justify-between gap-2 card px-4 py-3 no-underline hover:border-brand-700 hover:no-underline"
-					>
-						<span class="font-medium text-slate-900">
-							<span class="text-slate-500">{c.code}</span>
-							{courseName(c)}
-						</span>
-						<span class="flex items-center gap-2 text-xs text-slate-500">
-							{#if c.recommend !== null && c.reviewCount >= MIN_REVIEWS_FOR_SUMMARY}
-								<RecommendBadge value={c.recommend} />
-							{/if}
-							{m.review_count({ count: c.reviewCount })}
-						</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
 	</section>
 {/if}
 

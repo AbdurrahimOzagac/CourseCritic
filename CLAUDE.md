@@ -31,7 +31,7 @@ tüm bölümleri; diğer üniversiteler gizli eklenmiş (admin panelinden açıl
   Bildirim de "kendi üniversitesi" kuralına tabidir (başka okulun öğrencileri yorum gizletemez).
 - Büyük taramalar (arama, bölüm ders sayıları) her istekte yapılmaz: `memo.ts` ile kısa süre önbellekte tutulur, ders/bölüm
   değişince `courseListChanged(uni)`. D1 okunan her satırı kotadan düşer. Üniversite açık/gizli durumu önbelleğe alınmaz.
-- Ana sayfa fakülte → bölüm seçimi (`/<uni>?fakulte=`, tek üniversite açıkken `/`), dersler bölüm sayfasında (`/<uni>/bolum/[kod]`). Son bakılan bölüm sadece
+- Ana sayfa: tanıtım, arama ve fakültelere göre bölüm dizini (`DepartmentDirectory`; `/<uni>?fakulte=` o fakülteyi vurgular, tek üniversite açıkken `/`), dersler bölüm sayfasında (`/<uni>/bolum/[kod]`). Son bakılan bölüm sadece
   tarayıcıda (localStorage) tutulur; hesaba ya da sunucuya kullanıcıyla bağlı yazılmaz.
 - Öğrencinin eklediği ders (`createCourse`) ekleyene bağlanmaz.
 - Admin'e iş çıkarma: öğrencinin eklediği hoca (`addInstructorForStudent`) ve ders hemen görünür, onay beklemez. Ekleme sınırları (`limits.ts`: ayda 30 hoca, hesap başına 120 ders) `add_limits` sayacında; kullanıcıya bağlanmaz.
