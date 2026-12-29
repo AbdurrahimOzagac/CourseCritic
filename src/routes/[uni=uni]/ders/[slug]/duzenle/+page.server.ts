@@ -2,12 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { eq, sql } from 'drizzle-orm';
 import { parseCourseFields } from '#lib/course-form.ts';
 import { requireAdmin } from '#lib/server/admin.ts';
-import {
-	courseListChanged,
-	courseToFields,
-	listDepartments,
-	updateCourse
-} from '#lib/server/courses.ts';
+import { courseToFields, listDepartments, updateCourse } from '#lib/server/courses.ts';
 import { courseSuggestions, courses } from '#lib/server/db/schema.ts';
 import { findProfanity } from '#lib/profanity.ts';
 import { isUniqueViolation } from '#lib/server/db/errors.ts';
@@ -34,7 +29,7 @@ export const load: PageServerLoad = async (event) => {
 	const university = requireOwnUniversity(event);
 	const course = await getCourseBySlug(locals.db, university.id, params.slug);
 	if (!course) error(404, 'Ders bulunamadı');
-	const departments = await listDepartments(locals.db, university.id);
+	const departments = await listDepartments(locals.db, university);
 	const isAdmin = locals.user.role === 'admin';
 	return {
 		slug: course.slug,
@@ -103,7 +98,6 @@ export const actions: Actions = {
 		if ((await reviewCount(db, course.id)) > 0)
 			return fail(409, { errors: { delete: 'has_reviews' } as Errors });
 		await db.delete(courses).where(eq(courses.id, course.id));
-		courseListChanged(university.id);
 		redirect(303, uniUrl(university.id));
 	}
 };

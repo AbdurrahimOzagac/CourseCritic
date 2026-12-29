@@ -3,6 +3,9 @@
 	"name": "coursecritic",
 	"compatibility_date": "2026-10-26",
 	"compatibility_flags": ["nodejs_als"],
+	// Veritabanı (D1) ENAM bölgesinde; Worker her sayfada birkaç sorgu yaptığı için Cloudflare onu veritabanına yakın
+	// çalıştırır (her sorgunun okyanus ötesine gidip gelmesi yerine sayfa başına tek gidiş-dönüş).
+	"placement": { "mode": "smart" },
 	"main": ".svelte-kit/cloudflare/_worker.js",
 	"assets": {
 		"binding": "ASSETS",

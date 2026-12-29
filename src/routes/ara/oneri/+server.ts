@@ -5,14 +5,14 @@ import type { RequestHandler } from './$types';
 
 /**
  * Arama kutusu için anlık öneriler (yazarken). Arama sayfasıyla aynı kapsam kuralı: `uni` verilirse o üniversite,
- * yoksa görünen tüm üniversiteler. Liste Worker belleğindeki arama dizininden gelir (search.ts), D1'e gitmez.
+ * yoksa görünen tüm üniversiteler. Liste önbellekteki arama dizininden gelir (search.ts), her istekte D1'e gitmez.
  */
 export const GET: RequestHandler = async ({ locals, url }) => {
 	const q = (url.searchParams.get('q') ?? '').trim().slice(0, 100);
 	if (q.length < 2) return json({ courses: [], instructors: [] });
 	const visible = await visibleUniversities(locals.db, locals.user);
 	const scoped = visible.find((u) => u.id === url.searchParams.get('uni'));
-	const scope = scoped ? [scoped.id] : visible.map((u) => u.id);
+	const scope = scoped ? [scoped] : visible;
 	if (!scope.length) return json({ courses: [], instructors: [] });
 
 	const multiple = !scoped && visible.length > 1;

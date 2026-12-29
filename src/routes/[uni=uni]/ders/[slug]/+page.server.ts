@@ -20,18 +20,36 @@ export const load: PageServerLoad = async (event) => {
 	const course = await getCourseBySlug(locals.db, currentUniversity(event).id, params.slug);
 	if (!course) error(404, 'Ders bulunamadı');
 
-	const [instructors, equivalents, department] = await Promise.all([
+	const hocaSlug = url.searchParams.get('hoca') || undefined;
+	const selectedTerm = parseTermKey(url.searchParams.get('donem'));
+	const termFilter = { academicYear: selectedTerm?.academicYear, term: selectedTerm?.term };
+	const userId = locals.user?.id ?? null;
+
+	// Sorgular aynı anda gönderilir: veritabanına her gidiş-dönüş zaman alır. Değerlendirmeler adresteki hocaya göre
+	// süzülür; hoca bu dersin hocası değilse aşağıda süzgeçsiz yeniden okunur (hatalı bağlantı, nadir).
+	const [instructors, equivalents, department, filteredReviews, courseReports] = await Promise.all([
 		getCourseInstructors(locals.db, course.id),
 		getEquivalents(locals.db, course.id),
 		locals.db.query.departments.findFirst({
 			where: (t, { eq }) => eq(t.id, course.departmentId),
 			columns: { code: true, nameTr: true, nameEn: true }
-		})
+		}),
+		getCourseReviews(locals.db, course.id, { ...termFilter, instructorSlug: hocaSlug }, userId),
+		// "Bildirdin" bilgisi için (sadece giriş yapmış kullanıcıya)
+		locals.user
+			? locals.db.all<{ reviewId: string; reporterKey: string }>(sql`
+					SELECT p.review_id AS reviewId, p.reporter_key AS reporterKey
+					FROM reports p JOIN reviews r ON r.id = p.review_id
+					WHERE r.course_id = ${course.id}
+				`)
+			: Promise.resolve([])
 	]);
 
-	const selectedInstructor =
-		instructors.find((i) => i.slug === url.searchParams.get('hoca')) ?? null;
-	const selectedTerm = parseTermKey(url.searchParams.get('donem'));
+	const selectedInstructor = instructors.find((i) => i.slug === hocaSlug) ?? null;
+	const reviewRows =
+		hocaSlug && !selectedInstructor
+			? await getCourseReviews(locals.db, course.id, termFilter, userId)
+			: filteredReviews;
 
 	// Dönem seçenekleri: seçili hocanın (ya da tüm hocaların) değerlendirildiği dönemler
 	const termKeys = new Set<string>();
@@ -44,35 +62,15 @@ export const load: PageServerLoad = async (event) => {
 		)
 		.sort((a, b) => compareTerms(b, a));
 
-	const reviewRows = await getCourseReviews(
-		locals.db,
-		course.id,
-		{
-			instructorId: selectedInstructor?.id,
-			academicYear: selectedTerm?.academicYear,
-			term: selectedTerm?.term
-		},
-		locals.user?.id ?? null
-	);
-
-	// "Bildirdin" bilgisi bildirim anahtarından hesaplanır; bildirimler tabloda kimseye bağlı değildir
+	// "Bildirdin": bildirim anahtarından hesaplanır; bildirimler tabloda kimseye bağlı değildir
 	if (locals.user && reviewRows.length) {
 		const user = locals.user;
 		const keys = await Promise.all(
 			reviewRows.map((r) => reporterKey(locals.env.AUTH_SECRET, r.id, user.emailHash))
 		);
-		// Tek parametreli sorgu: D1 sorgu başına en fazla 100 parametre kabul eder, anahtarlar JS'te karşılaştırılır
 		const mine = new Set(keys);
 		const reported = new Set(
-			(
-				await locals.db.all<{ reviewId: string; reporterKey: string }>(sql`
-					SELECT p.review_id AS reviewId, p.reporter_key AS reporterKey
-					FROM reports p JOIN reviews r ON r.id = p.review_id
-					WHERE r.course_id = ${course.id}
-				`)
-			)
-				.filter((p) => mine.has(p.reporterKey))
-				.map((p) => p.reviewId)
+			courseReports.filter((p) => mine.has(p.reporterKey)).map((p) => p.reviewId)
 		);
 		for (const r of reviewRows) r.reportedByMe = reported.has(r.id);
 	}

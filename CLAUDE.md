@@ -29,8 +29,11 @@ tüm bölümleri; diğer üniversiteler gizli eklenmiş (admin panelinden açıl
   `universityId` ile sınırlanır. Yazma işlemleri `requireOwnUniversity(event)` (öğrenci sadece kendi üniversitesi).
   Öğrenci alan adları `universities.domains` içinde (admin panelinden), `wrangler.jsonc`'ta değil.
   Bildirim de "kendi üniversitesi" kuralına tabidir (başka okulun öğrencileri yorum gizletemez).
-- Büyük taramalar (arama, bölüm ders sayıları) her istekte yapılmaz: `memo.ts` ile kısa süre önbellekte tutulur, ders/bölüm
-  değişince `courseListChanged(uni)`. D1 okunan her satırı kotadan düşer. Üniversite açık/gizli durumu önbelleğe alınmaz.
+- Büyük taramalar (arama, bölüm ders sayıları) her istekte yapılmaz: `shared()` (memo.ts: Worker belleği + Cloudflare
+  önbelleği) ile tutulur, anahtar `universities.catalog_version` içerir. Sürüm, ders/bölüm/hoca değişince veritabanı
+  tetikleyicisiyle artar (migration 0017); elle önbellek silmek gerekmez. Bu tablolara yeni sütun aranıyorsa
+  tetikleyicinin `UPDATE OF` listesine ekle. D1 okunan her satırı kotadan düşer: `IN (SELECT ...)` yerine birincil
+  anahtarla `EXISTS` kullan. Üniversite açık/gizli durumu önbelleğe alınmaz.
 - Ana sayfa: tanıtım, arama ve fakültelere göre bölüm dizini (`DepartmentDirectory`; `/<uni>?fakulte=` o fakülteyi vurgular, tek üniversite açıkken `/`), dersler bölüm sayfasında (`/<uni>/bolum/[kod]`). Son bakılan bölüm sadece
   tarayıcıda (localStorage) tutulur; hesaba ya da sunucuya kullanıcıyla bağlı yazılmaz.
 - Öğrencinin eklediği ders (`createCourse`) ekleyene bağlanmaz.

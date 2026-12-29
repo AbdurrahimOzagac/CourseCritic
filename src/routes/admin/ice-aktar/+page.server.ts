@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { parseCourseFields } from '#lib/course-form.ts';
 import { parseCsv } from '#lib/csv.ts';
 import { requireAdmin } from '#lib/server/admin.ts';
-import { courseListChanged, UnknownDepartmentError, upsertCourse } from '#lib/server/courses.ts';
+import { UnknownDepartmentError, upsertCourse } from '#lib/server/courses.ts';
 import { courseInstructors, courses, departments } from '#lib/server/db/schema.ts';
 import { findOrCreateInstructor } from '#lib/server/instructors.ts';
 import { courseSlug } from '#lib/text.ts';
@@ -72,7 +72,6 @@ export const actions: Actions = {
 				});
 			count++;
 		}
-		courseListChanged(university.id);
 		return { kind: 'departments', count, errors };
 	},
 

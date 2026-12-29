@@ -8,7 +8,7 @@ import { getEnv } from '#lib/server/env.ts';
 import { validateSession } from '#lib/server/auth.ts';
 import { adminAccess } from '#lib/server/admin.ts';
 import { describeError } from '#lib/server/redact.ts';
-import { universityForRequest } from '#lib/server/universities.ts';
+import { findUniversity, visibleTo } from '#lib/server/universities.ts';
 
 const handleParaglide: Handle = ({ event, resolve }) =>
 	paraglideMiddleware(event.request, ({ request, locale }) => {
@@ -27,10 +27,15 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 	const env = getEnv();
 	event.locals.env = env;
 	event.locals.db = getDb(env.DB);
-	event.locals.user = await validateSession(event.locals.db, event.cookies, {
-		secret: env.AUTH_SECRET,
-		emails: env.ADMIN_EMAILS
-	});
+	// Oturum ve adresteki üniversite aynı anda okunur: veritabanına her gidiş-dönüş zaman alır
+	const [user, university] = await Promise.all([
+		validateSession(event.locals.db, event.cookies, {
+			secret: env.AUTH_SECRET,
+			emails: env.ADMIN_EMAILS
+		}),
+		event.params.uni ? findUniversity(event.locals.db, event.params.uni) : null
+	]);
+	event.locals.user = user;
 
 	// Admin bölümü burada korunur: sayfalar, veri istekleri ve form işlemleri için tek kontrol noktası
 	const access = adminAccess(event.route.id, event.locals.user);
@@ -43,11 +48,7 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 	// (admin kontrolüyle aynı nedenle: layout `load`'u veri isteklerinde atlanabilir).
 	event.locals.university = null;
 	if (event.params.uni) {
-		event.locals.university = await universityForRequest(
-			event.locals.db,
-			event.params.uni,
-			event.locals.user
-		);
+		event.locals.university = visibleTo(university, event.locals.user);
 		if (!event.locals.university) error(404, 'Sayfa bulunamadı');
 	}
 

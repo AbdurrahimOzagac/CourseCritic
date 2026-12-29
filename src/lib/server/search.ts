@@ -2,43 +2,59 @@ import { and, asc, eq } from 'drizzle-orm';
 import { courses, instructors } from './db/schema.ts';
 import { foldText } from '#lib/text.ts';
 import type { Db } from './db/index.ts';
-import { memo } from './memo.ts';
+import { memo, shared } from './memo.ts';
 
 /**
- * Arama için bir üniversitenin ders ve hoca listesi. Her aramada tüm dersleri okumak (Hacettepe'de ~8.500 satır)
- * D1 okuma kotasını hızla tüketir ve tekrar eden isteklerle kötüye kullanılabilir; liste Worker belleğinde kısa süre
- * tutulur. Yeni eklenen ders aramada en geç TTL sonra çıkar (dersin kendi sayfası hemen çalışır).
+ * Arama ve bölüm ders sayıları için bir üniversitenin ders ve hoca listesi (Hacettepe'de ~8.500 ders). Her istekte
+ * okumak D1 kotasını hızla tüketir; liste katalog sürümüyle (`universities.catalog_version`, ders/bölüm/hoca değişince
+ * tetikleyiciyle artar) Cloudflare önbelleğinde tutulur. Değişiklik bir sonraki istekte görünür.
  */
-const TTL_MS = 5 * 60 * 1000;
+const TTL_SECONDS = 24 * 60 * 60;
 
-export interface SearchCourse {
+/** Katalog sürümünü taşıyan üniversite (önbellek anahtarı) */
+export interface CatalogRef {
+	id: string;
+	catalogVersion: number;
+}
+
+export interface CatalogCourse {
 	id: string;
 	universityId: string;
+	departmentId: string;
 	code: string;
 	slug: string;
 	nameTr: string;
 	nameEn: string | null;
-	/** foldText(kod + adlar) */
-	hay: string;
 }
-export interface SearchInstructor {
+export interface CatalogInstructor {
 	id: string;
 	universityId: string;
 	slug: string;
 	name: string;
-	hay: string;
 }
+interface Catalog {
+	courses: CatalogCourse[];
+	instructors: CatalogInstructor[];
+}
+
+export type SearchCourse = Omit<CatalogCourse, 'departmentId'> & {
+	/** foldText(kod + adlar) */
+	hay: string;
+};
+export type SearchInstructor = CatalogInstructor & { hay: string };
 interface Corpus {
 	courses: SearchCourse[];
 	instructors: SearchInstructor[];
 }
 
-async function load(db: Db, universityId: string): Promise<Corpus> {
+async function loadCatalog(db: Db, universityId: string): Promise<Catalog> {
 	const [cs, is] = await Promise.all([
+		// courses_catalog_idx: tabloya gitmeden, kod sırasıyla okunur
 		db
 			.select({
 				id: courses.id,
 				universityId: courses.universityId,
+				departmentId: courses.departmentId,
 				code: courses.code,
 				slug: courses.slug,
 				nameTr: courses.nameTr,
@@ -58,14 +74,31 @@ async function load(db: Db, universityId: string): Promise<Corpus> {
 			.where(and(eq(instructors.universityId, universityId), eq(instructors.status, 'approved')))
 			.orderBy(asc(instructors.name))
 	]);
-	return {
-		courses: cs.map((c) => ({ ...c, hay: foldText(`${c.code} ${c.nameTr} ${c.nameEn ?? ''}`) })),
-		instructors: is.map((i) => ({ ...i, hay: foldText(i.name) }))
-	};
+	return { courses: cs, instructors: is };
 }
 
-export function searchCorpus(db: Db, universityId: string): Promise<Corpus> {
-	return memo(`search:${universityId}`, TTL_MS, () => load(db, universityId));
+/** Üniversitenin ders ve hoca listesi (önbellekli) */
+export function catalog(db: Db, university: CatalogRef): Promise<Catalog> {
+	return shared(`catalog:${university.id}:${university.catalogVersion}`, TTL_SECONDS, () =>
+		loadCatalog(db, university.id)
+	);
+}
+
+export function searchCorpus(db: Db, university: CatalogRef): Promise<Corpus> {
+	return memo(
+		`search:${university.id}:${university.catalogVersion}`,
+		TTL_SECONDS * 1000,
+		async () => {
+			const { courses: cs, instructors: is } = await catalog(db, university);
+			return {
+				courses: cs.map(({ departmentId: _d, ...c }) => ({
+					...c,
+					hay: foldText(`${c.code} ${c.nameTr} ${c.nameEn ?? ''}`)
+				})),
+				instructors: is.map((i) => ({ ...i, hay: foldText(i.name) }))
+			};
+		}
+	);
 }
 
 /** matchesQuery (text.ts) ile aynı kural, önceden katlanmış metin üzerinde: bitişik yazım ya da tüm kelimeler */
@@ -88,10 +121,10 @@ function rank(query: string) {
 }
 
 /** Üniversitelerde arar; en fazla `limit` ders ve hoca (önce baştan eşleşenler, sonra kod/ad sırası). */
-export async function search(db: Db, universityIds: string[], query: string, limit = 50) {
+export async function search(db: Db, universities: CatalogRef[], query: string, limit = 50) {
 	const match = folded(query);
 	const score = rank(query);
-	const corpora = await Promise.all(universityIds.map((u) => searchCorpus(db, u)));
+	const corpora = await Promise.all(universities.map((u) => searchCorpus(db, u)));
 	const strip = <T extends { hay: string }>({ hay: _hay, ...rest }: T) => rest;
 	const top = <T extends { hay: string }>(items: T[], head: (x: T) => string) =>
 		items

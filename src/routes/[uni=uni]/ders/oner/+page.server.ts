@@ -20,7 +20,7 @@ export const load: PageServerLoad = async (event) => {
 	if (!locals.user) redirect(303, `/giris?r=${encodeURIComponent(url.pathname + url.search)}`);
 	const university = requireOwnUniversity(event);
 	const isAdmin = locals.user.role === 'admin';
-	const departments = await listDepartments(locals.db, university.id);
+	const departments = await listDepartments(locals.db, university);
 	const preselected = url.searchParams.get('bolum') ?? '';
 	return {
 		isAdmin,

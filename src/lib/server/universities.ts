@@ -11,6 +11,8 @@ export interface University {
 	shortName: string;
 	domains: string[];
 	status: UniversityStatus;
+	/** Katalog (bölüm, ders, hoca) değişince artar; önbellek anahtarlarında kullanılır */
+	catalogVersion: number;
 }
 
 /** İlk kurulumdaki (ve eski adreslerin yönlendirildiği) üniversite. */
@@ -23,7 +25,8 @@ function toUniversity(row: typeof universities.$inferSelect): University {
 		nameEn: row.nameEn,
 		shortName: row.shortName,
 		domains: parseDomainList(row.domains),
-		status: row.status
+		status: row.status,
+		catalogVersion: row.catalogVersion
 	};
 }
 
@@ -42,16 +45,19 @@ export async function visibleUniversities(
 	return user?.role === 'admin' ? all : all.filter((u) => u.status === 'active');
 }
 
-/** Adresteki üniversite. Yoksa ya da gizliyse ve kullanıcı admin değilse `null` (sayfa 404 verir). */
-export async function universityForRequest(
-	db: Db,
-	id: string,
-	user: { role: 'user' | 'admin' } | null
-): Promise<University | null> {
+/** Adresteki üniversite (görünürlük kontrolü `visibleTo` ile ayrıca yapılır). */
+export async function findUniversity(db: Db, id: string): Promise<University | null> {
 	const row = await db.query.universities.findFirst({ where: eq(universities.id, id) });
-	if (!row) return null;
-	if (row.status !== 'active' && user?.role !== 'admin') return null;
-	return toUniversity(row);
+	return row ? toUniversity(row) : null;
+}
+
+/** Gizli üniversiteyi sadece admin görür. */
+export function visibleTo(
+	university: University | null,
+	user: { role: 'user' | 'admin' } | null
+): University | null {
+	if (!university) return null;
+	return university.status === 'active' || user?.role === 'admin' ? university : null;
 }
 
 /**

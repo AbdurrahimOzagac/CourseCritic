@@ -11,10 +11,13 @@ import {
 	type Term
 } from '#lib/constants.ts';
 import type { ChoiceAnswers, FactAnswers } from '#lib/review-form.ts';
-import { memo } from './memo.ts';
+import { shared } from './memo.ts';
 
-/** Görünür değerlendirme: yayında + hocası onaylı. Tüm sorgular bu koşulu kullanır. */
-const VISIBLE = sql`r.status = 'published' AND r.instructor_id IN (SELECT id FROM instructors WHERE status = 'approved')`;
+/**
+ * Görünür değerlendirme: yayında + hocası onaylı. Tüm sorgular bu koşulu kullanır. Hoca, değerlendirme başına birincil
+ * anahtarla bakılır (`IN (SELECT ...)` her sorguda tüm hocaları okuyordu: ~1.000 satır).
+ */
+const VISIBLE = sql`r.status = 'published' AND EXISTS (SELECT 1 FROM instructors vi WHERE vi.id = r.instructor_id AND vi.status = 'approved')`;
 const TERM_ORDER_SQL = sql`CASE r.term WHEN 'fall' THEN 1 WHEN 'spring' THEN 2 ELSE 3 END`;
 
 export interface InstructorRef {
@@ -37,31 +40,37 @@ export interface CourseListItem {
 	instructors: InstructorRef[];
 }
 
-/** Ders–hoca eşleşmeleri: admin'in girdikleri + görünür değerlendirmelerden gelenler. */
+/**
+ * Ders–hoca eşleşmeleri: admin'in girdikleri + görünür değerlendirmelerden gelenler. Kapsam (ders, hoca ya da bölüm)
+ * iki kaynağa ayrı ayrı uygulanır: dışarıda süzülünce SQLite iki tabloyu da baştan sona okuyordu.
+ */
 async function courseInstructorPairs(
 	db: Db,
 	where: { courseId?: string; instructorId?: string; departmentId?: string } = {}
 ) {
-	const filter = sql.join(
-		[
-			sql`i.status = 'approved'`,
-			where.courseId ? sql`p.course_id = ${where.courseId}` : undefined,
-			where.instructorId ? sql`p.instructor_id = ${where.instructorId}` : undefined,
-			where.departmentId
-				? sql`p.course_id IN (SELECT id FROM courses WHERE department_id = ${where.departmentId})`
-				: undefined
-		].filter(Boolean) as ReturnType<typeof sql>[],
-		sql` AND `
-	);
+	const scope = (alias: 'ci' | 'r') => {
+		const t = sql.raw(alias);
+		return sql.join(
+			[
+				where.courseId ? sql`${t}.course_id = ${where.courseId}` : undefined,
+				where.instructorId ? sql`${t}.instructor_id = ${where.instructorId}` : undefined,
+				where.departmentId
+					? sql`${t}.course_id IN (SELECT id FROM courses WHERE department_id = ${where.departmentId})`
+					: undefined,
+				sql`1 = 1`
+			].filter(Boolean) as ReturnType<typeof sql>[],
+			sql` AND `
+		);
+	};
 	return db.all<{ courseId: string } & InstructorRef>(sql`
 		SELECT p.course_id AS courseId, i.id, i.slug, i.name
 		FROM (
-			SELECT course_id, instructor_id FROM course_instructors
+			SELECT ci.course_id, ci.instructor_id FROM course_instructors ci WHERE ${scope('ci')}
 			UNION
-			SELECT r.course_id, r.instructor_id FROM reviews r WHERE ${VISIBLE}
+			SELECT r.course_id, r.instructor_id FROM reviews r WHERE ${scope('r')} AND ${VISIBLE}
 		) p
 		JOIN instructors i ON i.id = p.instructor_id
-		WHERE ${filter}
+		WHERE i.status = 'approved'
 		ORDER BY i.name
 	`);
 }
@@ -174,11 +183,12 @@ type RawReview = Omit<ReviewRow, 'instructor' | 'isMine' | 'reportedByMe' | 'edi
 export async function getCourseReviews(
 	db: Db,
 	courseId: string,
-	filter: { instructorId?: string; academicYear?: number; term?: Term },
+	filter: { instructorId?: string; instructorSlug?: string; academicYear?: number; term?: Term },
 	userId: string | null
 ): Promise<ReviewRow[]> {
 	const conditions = [sql`r.course_id = ${courseId}`, VISIBLE];
 	if (filter.instructorId) conditions.push(sql`r.instructor_id = ${filter.instructorId}`);
+	if (filter.instructorSlug) conditions.push(sql`i.slug = ${filter.instructorSlug}`);
 	if (filter.academicYear && filter.term) {
 		conditions.push(sql`r.academic_year = ${filter.academicYear} AND r.term = ${filter.term}`);
 	}
@@ -261,15 +271,15 @@ export async function courseInstructorIds(db: Db, courseId: string): Promise<Set
 }
 
 /**
- * Ana sayfa için üniversitedeki görünür değerlendirme sayısı. Her ziyarette değerlendirme tablosunu taramamak için
- * kısa süre önbellekte tutulur (yeni değerlendirme en geç 5 dk sonra sayılır).
+ * Ana sayfa için üniversitedeki görünür değerlendirme sayısı (50'yi geçince gösterilir). Değerlendirmeler taranır;
+ * sayı birkaç saat eskiyebilir, Cloudflare önbelleğinde tutulur.
  */
 export function homeSummary(db: Db, universityId: string): Promise<{ reviewCount: number }> {
-	return memo(`home:${universityId}`, 5 * 60 * 1000, async () => {
+	return shared(`home:${universityId}`, 3 * 60 * 60, async () => {
+		// CROSS JOIN: SQLite önce değerlendirmeleri tarar (üniversitenin ~8.500 dersini değil)
 		const [row] = await db.all<{ n: number }>(sql`
 			SELECT COUNT(*) AS n
-			FROM reviews r
-			JOIN courses c ON c.id = r.course_id
+			FROM reviews r CROSS JOIN courses c ON c.id = r.course_id
 			WHERE c.university_id = ${universityId} AND ${VISIBLE}
 		`);
 		return { reviewCount: row?.n ?? 0 };

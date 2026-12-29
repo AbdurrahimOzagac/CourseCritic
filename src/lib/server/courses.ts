@@ -1,5 +1,6 @@
-import { and, asc, eq, sql } from 'drizzle-orm';
-import { forget, memo } from './memo.ts';
+import { and, asc, eq } from 'drizzle-orm';
+import { shared } from './memo.ts';
+import { catalog, type CatalogRef } from './search.ts';
 import type { CourseFields } from '#lib/course-form.ts';
 import { courseSlug } from '#lib/text.ts';
 import type { Db } from './db';
@@ -22,39 +23,35 @@ export interface DepartmentItem {
 	courseCount: number;
 }
 
-/** Üniversitenin bölümleri, fakülte ve ada göre sıralı (ders sayısıyla birlikte). */
 /**
- * Bölümler ve ders sayıları. Sayım üniversitenin tüm derslerini okur (Hacettepe'de ~8.700 satır); ana sayfa her
- * görüntülendiğinde çalıştığı için kısa süre önbellekte tutulur (memo.ts).
+ * Üniversitenin bölümleri, fakülte ve ada göre sıralı (ders sayısıyla birlikte). Ders sayıları önbellekteki katalogdan
+ * sayılır (search.ts); liste katalog sürümüyle önbelleğe alınır, bölüm/ders değişince kendiliğinden yenilenir.
  */
-export function listDepartments(db: Db, universityId: string): Promise<DepartmentItem[]> {
-	return memo(`departments:${universityId}`, 5 * 60 * 1000, () =>
-		readDepartments(db, universityId)
+export function listDepartments(db: Db, university: CatalogRef): Promise<DepartmentItem[]> {
+	return shared(
+		`departments:${university.id}:${university.catalogVersion}`,
+		24 * 60 * 60,
+		async () => {
+			const [rows, { courses: all }] = await Promise.all([
+				db
+					.select({
+						id: departments.id,
+						code: departments.code,
+						nameTr: departments.nameTr,
+						nameEn: departments.nameEn,
+						facultyTr: departments.facultyTr,
+						facultyEn: departments.facultyEn
+					})
+					.from(departments)
+					.where(eq(departments.universityId, university.id))
+					.orderBy(asc(departments.facultyTr), asc(departments.nameTr)),
+				catalog(db, university)
+			]);
+			const counts = new Map<string, number>();
+			for (const c of all) counts.set(c.departmentId, (counts.get(c.departmentId) ?? 0) + 1);
+			return rows.map((d) => ({ ...d, courseCount: counts.get(d.id) ?? 0 }));
+		}
 	);
-}
-
-/** Bölüm ya da ders eklenince/değişince/silinince aynı Worker örneğinde bölüm listesi ve arama hemen yenilensin */
-export function courseListChanged(universityId: string) {
-	forget(`departments:${universityId}`);
-	forget(`search:${universityId}`);
-	forget(`home:${universityId}`);
-}
-
-async function readDepartments(db: Db, universityId: string): Promise<DepartmentItem[]> {
-	return db
-		.select({
-			id: departments.id,
-			code: departments.code,
-			nameTr: departments.nameTr,
-			nameEn: departments.nameEn,
-			facultyTr: departments.facultyTr,
-			facultyEn: departments.facultyEn,
-			// Tablo adı açık yazılır: Drizzle alt sorguda sütunu tablosuz ("id") yazar, o da courses.id'ye bağlanır
-			courseCount: sql<number>`(SELECT COUNT(*) FROM courses c WHERE c.department_id = "departments"."id")`
-		})
-		.from(departments)
-		.where(eq(departments.universityId, universityId))
-		.orderBy(asc(departments.facultyTr), asc(departments.nameTr));
 }
 
 export async function departmentIdByCode(
@@ -110,7 +107,6 @@ export async function upsertCourse(
 			.update(courses)
 			.set({ ...values, ...(departmentId ? { departmentId } : {}) })
 			.where(eq(courses.id, existing.id));
-		courseListChanged(universityId);
 		return { id: existing.id, slug: values.slug, created: false };
 	}
 	if (!departmentId) throw new UnknownDepartmentError('');
@@ -118,7 +114,6 @@ export async function upsertCourse(
 		.insert(courses)
 		.values({ ...values, universityId, departmentId })
 		.returning({ id: courses.id });
-	courseListChanged(universityId);
 	return { id: row.id, slug: values.slug, created: true };
 }
 
@@ -135,7 +130,6 @@ export async function createCourse(
 		.values({ ...values, universityId, departmentId })
 		.onConflictDoNothing()
 		.returning({ id: courses.id });
-	if (row) courseListChanged(universityId);
 	return row ? { id: row.id, slug: values.slug } : null;
 }
 
@@ -154,7 +148,6 @@ export async function updateCourse(
 		.update(courses)
 		.set({ ...values, ...(departmentId ? { departmentId } : {}) })
 		.where(eq(courses.id, id));
-	courseListChanged(course.universityId);
 	return values.slug;
 }
 

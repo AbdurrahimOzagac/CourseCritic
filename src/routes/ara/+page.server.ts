@@ -10,7 +10,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const q = (url.searchParams.get('q') ?? '').trim().slice(0, 100);
 	const visible = await visibleUniversities(locals.db, locals.user);
 	const scoped = visible.find((u) => u.id === url.searchParams.get('uni')) ?? null;
-	const scope = scoped ? [scoped.id] : visible.map((u) => u.id);
+	const scope = scoped ? [scoped] : visible;
 	const shortNames = Object.fromEntries(visible.map((u) => [u.id, u.shortName]));
 
 	const university = scoped

@@ -22,9 +22,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		hidden: u.status !== 'active'
 	}));
 	const single = list.length === 1 ? universities[0] : null;
-	const [departments, summary] = single
-		? await Promise.all([listDepartments(locals.db, single.id), homeSummary(locals.db, single.id)])
-		: [[], null];
+	const [departments, summary] =
+		list.length === 1
+			? await Promise.all([listDepartments(locals.db, list[0]), homeSummary(locals.db, list[0].id)])
+			: [[], null];
 	return {
 		universities,
 		single,

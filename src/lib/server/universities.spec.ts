@@ -14,6 +14,7 @@ const uni = (id: string, status: 'active' | 'hidden', domains: string[]): Univer
 	nameTr: id,
 	nameEn: id,
 	shortName: id,
+	catalogVersion: 0,
 	domains,
 	status
 });

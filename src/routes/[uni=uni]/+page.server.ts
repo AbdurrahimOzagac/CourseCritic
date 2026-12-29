@@ -10,7 +10,7 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async (event) => {
 	const university = currentUniversity(event);
 	const [departments, summary] = await Promise.all([
-		listDepartments(event.locals.db, university.id),
+		listDepartments(event.locals.db, university),
 		homeSummary(event.locals.db, university.id)
 	]);
 	return { departments: departments.map(({ id: _id, ...d }) => d), summary };

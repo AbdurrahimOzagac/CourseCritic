@@ -29,21 +29,23 @@ describe('arama sıralaması', () => {
 			code,
 			slug: code,
 			nameTr,
-			nameEn: null,
-			hay: foldText(`${code} ${nameTr}`)
+			departmentId: 'd',
+			nameEn: null
 		}));
-		memo.memo('search:u', 60_000, async () => ({ courses: rows, instructors: [] }));
+		// Katalog sürüm 0 önbellekte (veritabanına gidilmez)
+		memo.memo('catalog:u:0', 60_000, async () => ({ courses: rows, instructors: [] }));
+		const u = [{ id: 'u', catalogVersion: 0 }];
 		const { search } = await import('./search.ts');
 		const db = {} as Parameters<typeof search>[0];
-		expect((await search(db, ['u'], 'cmp4')).courses.map((c) => c.code)).toEqual(['CMP 461']);
+		expect((await search(db, u, 'cmp4')).courses.map((c) => c.code)).toEqual(['CMP 461']);
 		// "veri": adı "Veri" ile başlayanlar, adında geçenden önce
-		expect((await search(db, ['u'], 'veri')).courses.map((c) => c.code)).toEqual([
+		expect((await search(db, u, 'veri')).courses.map((c) => c.code)).toEqual([
 			'AID 201',
 			'CMP 201',
 			'CMP 461',
 			'ABC 100',
 			'STA 200'
 		]);
-		expect((await search(db, ['u'], 'cmp 2')).courses.map((c) => c.code)).toEqual(['CMP 201']);
+		expect((await search(db, u, 'cmp 2')).courses.map((c) => c.code)).toEqual(['CMP 201']);
 	});
 });

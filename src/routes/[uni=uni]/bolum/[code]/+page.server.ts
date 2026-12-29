@@ -7,7 +7,7 @@ import type { PageServerLoad } from './$types';
 /** Bir bölümün ders listesi. Bölüme üniversite sayfasındaki fakülte → bölüm seçiminden gelinir. */
 export const load: PageServerLoad = async (event) => {
 	const university = currentUniversity(event);
-	const department = (await listDepartments(event.locals.db, university.id)).find(
+	const department = (await listDepartments(event.locals.db, university)).find(
 		(d) => d.code === event.params.code
 	);
 	if (!department) error(404, 'Bölüm bulunamadı');

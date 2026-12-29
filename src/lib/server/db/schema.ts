@@ -122,7 +122,12 @@ export const universities = sqliteTable('universities', {
 	domains: text('domains').notNull().default(''),
 	status: text('status', { enum: UNIVERSITY_STATUSES }).notNull().default('hidden'),
 	/** Listelerdeki sıra (küçük önce). */
-	sortOrder: integer('sort_order').notNull().default(100)
+	sortOrder: integer('sort_order').notNull().default(100),
+	/**
+	 * Katalog sürümü: üniversitenin bölüm, ders ya da hocası değişince veritabanı tetikleyicisiyle artar (migration
+	 * 0017). Bölüm listesi ve arama dizini bu sürümle önbelleğe alınır; değişiklik bir sonraki istekte görünür.
+	 */
+	catalogVersion: integer('catalog_version').notNull().default(0)
 });
 
 /**
@@ -177,7 +182,17 @@ export const courses = sqliteTable(
 	},
 	(t) => [
 		index('courses_department_idx').on(t.departmentId),
-		uniqueIndex('courses_university_slug').on(t.universityId, t.slug)
+		uniqueIndex('courses_university_slug').on(t.universityId, t.slug),
+		// Arama dizini ve bölüm ders sayıları bu indeksten okunur (tabloya gitmeden, sıralı)
+		index('courses_catalog_idx').on(
+			t.universityId,
+			t.code,
+			t.slug,
+			t.nameTr,
+			t.nameEn,
+			t.departmentId,
+			t.id
+		)
 	]
 );
 
