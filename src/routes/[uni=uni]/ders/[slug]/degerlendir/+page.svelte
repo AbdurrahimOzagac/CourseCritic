@@ -104,6 +104,32 @@
 			.map(([, label]) => label());
 	}
 
+	// Yorum için yönlendirmeler: tıklanınca metne başlık olarak eklenir
+	const commentPrompts = [
+		m.comment_prompt_flow(),
+		m.comment_prompt_exams(),
+		m.comment_prompt_sources(),
+		m.comment_prompt_tips(),
+		m.comment_prompt_who()
+	];
+	let commentEl = $state<HTMLTextAreaElement>();
+	function cleanComment(text: string): string {
+		const empty = new Set(commentPrompts.map((p) => `${p}:`));
+		return text
+			.split('\n')
+			.filter((line) => !empty.has(line.trim()))
+			.join('\n')
+			.replace(/\n{3,}/g, '\n\n')
+			.trim();
+	}
+	function addPrompt(prompt: string) {
+		const sep = comment && !comment.endsWith('\n') ? '\n\n' : comment ? '\n' : '';
+		comment = `${comment}${sep}${prompt}: `.slice(0, COMMENT_MAX_LENGTH);
+		commentEl?.focus();
+		// İmleç sona
+		requestAnimationFrame(() => commentEl?.setSelectionRange(comment.length, comment.length));
+	}
+
 	const flagged = $derived(comment ? findProfanity(comment) : []);
 	const flaggedOther = $derived(
 		choices.attendance === 'other' && attendanceOther ? findProfanity(attendanceOther) : []
@@ -151,6 +177,9 @@
 	class="flex max-w-3xl flex-col gap-5"
 	bind:this={formEl}
 	use:enhance={({ formData, cancel }) => {
+		// Eklenip boş bırakılan yönlendirme başlıkları gönderilmez
+		comment = cleanComment(comment);
+		formData.set('comment', comment);
 		if (!confirmed) {
 			cancel();
 			unfilled = unfilledFields(formData);
@@ -455,29 +484,63 @@
 		</div>
 	</section>
 
-	<!-- Yorum -->
-	<section class="flex flex-col gap-2 card p-5">
-		<label class="font-semibold text-brand-900" for="comment">{m.field_comment()}</label>
-		<textarea
-			id="comment"
-			name="comment"
-			rows="6"
-			maxlength={COMMENT_MAX_LENGTH}
-			bind:value={comment}
-			placeholder={m.field_comment_placeholder()}
-			class="w-full"></textarea>
-		<div class="flex justify-between text-xs text-slate-500">
-			<span>
-				{#if flagged.length}
-					<span class="text-red-700">{m.profanity_live_warning({ words: flagged.join(', ') })}</span
-					>
-				{/if}
-			</span>
-			<span class="tabular-nums">{comment.length}/{COMMENT_MAX_LENGTH}</span>
+	<!-- Yorum: puanlar kadar önemli; formun sonunda ama ayrı ve belirgin -->
+	<section class="mt-4 overflow-hidden rounded-xl border-2 border-brand-700 bg-white shadow-sm">
+		<div class="flex items-start gap-3 bg-brand-900 px-4 py-4 text-white sm:px-5">
+			<svg
+				class="mt-0.5 h-6 w-6 shrink-0 text-brand-300"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.8"
+				aria-hidden="true"
+				><path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					d="M7.5 8.25h9m-9 3h6M21 12c0 4.14-4.03 7.5-9 7.5-1.1 0-2.15-.16-3.13-.46L3 21l1.6-4.17A6.9 6.9 0 0 1 3 12c0-4.14 4.03-7.5 9-7.5s9 3.36 9 7.5Z"
+				/></svg
+			>
+			<div>
+				<h2 class="text-lg font-semibold"><label for="comment">{m.comment_title()}</label></h2>
+				<p class="mt-0.5 text-sm text-brand-100">{m.comment_lead()}</p>
+			</div>
 		</div>
-		{#if errorText(errors.comment)}<p class="text-sm text-red-700">
-				{errorText(errors.comment)}
-			</p>{/if}
+		<div class="flex flex-col gap-3 p-4 sm:p-5">
+			<div class="flex flex-wrap items-center gap-1.5 text-sm">
+				<span class="mr-1 text-slate-500">{m.comment_prompts_label()}</span>
+				{#each commentPrompts as prompt (prompt)}
+					<button
+						type="button"
+						class="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 hover:border-brand-500 hover:bg-brand-50"
+						onclick={() => addPrompt(prompt)}>+ {prompt}</button
+					>
+				{/each}
+			</div>
+			<textarea
+				id="comment"
+				name="comment"
+				rows="8"
+				maxlength={COMMENT_MAX_LENGTH}
+				bind:value={comment}
+				bind:this={commentEl}
+				placeholder={m.field_comment_placeholder()}
+				class="w-full rounded-lg text-base leading-relaxed"></textarea>
+			<div class="flex flex-wrap justify-between gap-2 text-xs text-slate-500">
+				<span>
+					{#if flagged.length}
+						<span class="text-red-700"
+							>{m.profanity_live_warning({ words: flagged.join(', ') })}</span
+						>
+					{:else}
+						{m.comment_fair()}
+					{/if}
+				</span>
+				<span class="tabular-nums">{comment.length}/{COMMENT_MAX_LENGTH}</span>
+			</div>
+			{#if errorText(errors.comment)}<p class="text-sm text-red-700">
+					{errorText(errors.comment)}
+				</p>{/if}
+		</div>
 	</section>
 
 	<div class="rounded border border-slate-200 bg-white p-4 text-sm text-slate-600">

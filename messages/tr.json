@@ -577,5 +577,14 @@
 	"no_departments_found": "Bu aramayla eşleşen bölüm yok.",
 	"optional_badge": "İsteğe bağlı",
 	"form_context_hint": "Bu sorular dersi değil, senin durumunu anlatır. Okuyanlar yorumunu bu bağlamla değerlendirir: ör. dersi ikinci kez alan ya da haftada bir saat çalışan birinin \"zor\" demesi farklı anlam taşır.",
-	"form_context_privacy": "Cevapların değerlendirmende görünür. Kimliğini belli edebileceğini düşündüğün soruyu boş bırak."
+	"form_context_privacy": "Cevapların değerlendirmende görünür. Kimliğini belli edebileceğini düşündüğün soruyu boş bırak.",
+	"comment_title": "Yorumun",
+	"comment_lead": "Puanlar dersin özetini çıkarır; yorumun ise neden öyle olduğunu anlatır. Ders seçecek biri için çoğu zaman en yararlı kısım burasıdır.",
+	"comment_prompts_label": "Ne yazacağını bilmiyorsan:",
+	"comment_prompt_flow": "Ders nasıl işleniyor",
+	"comment_prompt_exams": "Sınavlara nasıl hazırlanmalı",
+	"comment_prompt_sources": "İşe yarayan kaynaklar",
+	"comment_prompt_tips": "Nelere dikkat etmeli",
+	"comment_prompt_who": "Kime önerirsin",
+	"comment_fair": "Kişiyi değil, dersi ve anlatımı eleştir."
 }

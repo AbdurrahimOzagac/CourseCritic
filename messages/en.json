@@ -613,5 +613,14 @@
 	"no_departments_found": "No department matches this search.",
 	"optional_badge": "Optional",
 	"form_context_hint": "These questions describe your situation, not the course. Readers use them to interpret your review: \"hard\" means something different from someone taking it for the second time or studying an hour a week.",
-	"form_context_privacy": "Your answers are shown with your review. Skip any question you think could identify you."
+	"form_context_privacy": "Your answers are shown with your review. Skip any question you think could identify you.",
+	"comment_title": "Your review",
+	"comment_lead": "Ratings summarise the course; your words explain why. For someone choosing the course, this is often the most useful part.",
+	"comment_prompts_label": "Not sure what to write?",
+	"comment_prompt_flow": "How the course runs",
+	"comment_prompt_exams": "How to prepare for exams",
+	"comment_prompt_sources": "Useful resources",
+	"comment_prompt_tips": "What to watch out for",
+	"comment_prompt_who": "Who should take it",
+	"comment_fair": "Criticise the course and the teaching, not the person."
 }

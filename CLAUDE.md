@@ -25,7 +25,7 @@ tüm bölümleri; diğer üniversiteler gizli eklenmiş (admin panelinden açıl
   `user_id` boşalır, bildirim sayılmaya devam eder). Gizleme kararı `dismissed = 0` bildirimler sayılarak verilir.
 - Kullanıcı silmek için `deleteUser` / `banUser` kullan.
 - Çok üniversite: sayfalar `src/routes/[uni=uni]/` altında (eşleyici `src/params.ts`; yeni kök yol eklersen `RESERVED`'a yaz).
-  Bağlantıları `#lib/urls.ts` ile kur. Gizli üniversite kontrolü `hooks.server.ts`'te (`universityForRequest`), sorgular
+  Bağlantıları `#lib/urls.ts` ile kur. Gizli üniversite kontrolü `hooks.server.ts`'te (`findUniversity` + `visibleTo`), sorgular
   `universityId` ile sınırlanır. Yazma işlemleri `requireOwnUniversity(event)` (öğrenci sadece kendi üniversitesi).
   Öğrenci alan adları `universities.domains` içinde (admin panelinden), `wrangler.jsonc`'ta değil.
   Bildirim de "kendi üniversitesi" kuralına tabidir (başka okulun öğrencileri yorum gizletemez).

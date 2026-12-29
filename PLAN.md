@@ -67,6 +67,9 @@ genişletildi; liste `constants.ts` içinde (`CRITERION_GROUPS`, `CORE_CRITERIA`
   En sonda ayrı, daha soluk bir kutuda **Bağlam** (haftalık saat, derslere katılım, kaçıncı kez, sonuç, sınıf
   ortalaması): dersi değil değerlendireni anlatır; okuyanın yorumu buna göre okuması için. Kutuda "isteğe bağlı" ve
   "cevapların görünür, kimliğini belli edecekse boş bırak" notu var.
+- **Yorum** formun sonunda ama puanlar kadar önemli: ayrı, belirgin bir kutuda (koyu başlık şeridi, neden önemli
+  olduğu). "Ne yazacağını bilmiyorsan" yönlendirmeleri (ders nasıl işleniyor, sınavlara hazırlık, kaynaklar, dikkat
+  edilecekler, kime önerirsin) tıklanınca metne başlık olarak eklenir; boş bırakılan başlıklar gönderilmez.
 - **Yoklama (alt alta, hiç yoktan katıya):** alınmıyor / alınıyor ama uygulanmıyor / hoca çok esnek / esnek (az devamla
   kalınmaz) / orta düzeyde esnek / sıkı ama biraz toleranslı / katı (sınırı aşan kalıyor) / diğer. Yanında evet/hayır:
   "Devam durumu notu etkiliyor". "Diğer" seçilince kısa açıklama (en fazla 200 karakter).
