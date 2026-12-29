@@ -1,14 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { MIN_REVIEWS_FOR_SUMMARY } from '#lib/constants.ts';
-	import {
-		courseName,
-		departmentName,
-		facultyName,
-		instructorName,
-		kindName,
-		scaleLabel
-	} from '#lib/i18n.ts';
+	import RecommendBadge from '#lib/components/RecommendBadge.svelte';
+	import { courseName, departmentName, facultyName, instructorName, kindName } from '#lib/i18n.ts';
 	import { facultyKey, writeLastDepartment } from '#lib/departments.ts';
 	import { page } from '$app/state';
 	import { addCourseUrl, courseUrl, facultyUrl, uniUrl } from '#lib/urls.ts';
@@ -25,6 +19,7 @@
 	let kind = $state('');
 	let sortKey = $state<SortKey>('code');
 	let sortDesc = $state(false);
+	let onlyReviewed = $state(false);
 
 	// Ana sayfada "son baktığın bölüm" kısayolu için bu tarayıcıda hatırlanır. Hesaba yazılmaz.
 	onMount(() => writeLastDepartment(uni, data.department.code));
@@ -42,6 +37,7 @@
 			(c) =>
 				(!yearLevel || String(c.yearLevel) === yearLevel) &&
 				(!kind || c.kind === kind) &&
+				(!onlyReviewed || c.reviewCount > 0) &&
 				matchesQuery(query, c.code, c.nameTr, c.nameEn, ...c.instructors.map((i) => i.name))
 		);
 		const dir = sortDesc ? -1 : 1;
@@ -57,156 +53,179 @@
 		});
 	});
 
-	function sortBy(key: SortKey) {
-		if (sortKey === key) sortDesc = !sortDesc;
-		else {
-			sortKey = key;
-			sortDesc = key === 'reviewCount';
-		}
-	}
+	// Sıralama seçimi: kod artan; tavsiye ve değerlendirme sayısı azalan
+	let sortChoice = $state<SortKey>('code');
+	$effect(() => {
+		sortKey = sortChoice;
+		sortDesc = sortChoice !== 'code';
+	});
 
-	const columns: { key: SortKey; label: () => string; className?: string }[] = [
-		{ key: 'recommend', label: m.criterion_recommend },
-		{ key: 'reviewCount', label: m.col_reviews, className: 'text-right' }
-	];
+	const reviewedCount = $derived(data.courses.filter((c) => c.reviewCount > 0).length);
+
+	/** Koda göre sıralıyken dersler sınıfa göre gruplanır (1. sınıf, 2. sınıf, ..., seçmeli, diğer). */
+	type Group = { key: string; label: string; courses: typeof rows };
+	const groups = $derived.by((): Group[] => {
+		if (sortKey !== 'code') return [{ key: 'all', label: '', courses: rows }];
+		const keyOf = (c: (typeof rows)[number]) =>
+			c.yearLevel ? `y${c.yearLevel}` : c.kind === 'elective' ? 'elective' : 'other';
+		const order = (k: string) =>
+			k.startsWith('y') ? Number(k.slice(1)) : k === 'elective' ? 100 : 101;
+		const map = new Map<string, typeof rows>();
+		for (const c of rows) map.set(keyOf(c), [...(map.get(keyOf(c)) ?? []), c]);
+		const keys = [...map.keys()].sort((a, b) => order(a) - order(b));
+		// Tek grup varsa başlık gösterilmez (ör. ortak dersler)
+		if (keys.length === 1) return [{ key: keys[0], label: '', courses: map.get(keys[0])! }];
+		return keys.map((k) => ({
+			key: k,
+			label: k.startsWith('y')
+				? m.year_level({ level: Number(k.slice(1)) })
+				: k === 'elective'
+					? m.group_electives()
+					: m.group_other(),
+			courses: map.get(k)!
+		}));
+	});
 </script>
 
 <svelte:head>
 	<title>{departmentName(data.department)} · {m.site_name()}</title>
 </svelte:head>
 
-<nav class="mb-4 text-sm text-slate-500">
+<nav class="mb-3 text-sm text-slate-500">
 	<a href={uniUrl(uni)}>{m.nav_departments()}</a> /
 	<a href={facultyUrl(uni, facultyKey(data.department))}>{facultyName(data.department)}</a>
 </nav>
 
-<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+<div class="mb-5 flex flex-wrap items-start justify-between gap-3">
 	<div>
-		<h1 class="text-2xl font-semibold text-brand-900">{departmentName(data.department)}</h1>
-		<p class="mt-1 max-w-2xl text-slate-600">{m.home_intro()}</p>
+		<h1 class="text-xl font-semibold text-brand-900 sm:text-2xl">
+			{departmentName(data.department)}
+		</h1>
+		<p class="mt-1 text-sm text-slate-500">
+			{[
+				m.course_count({ count: data.courses.length }),
+				reviewedCount ? m.dept_reviewed_count({ count: reviewedCount }) : null
+			]
+				.filter(Boolean)
+				.join(' · ')}
+		</p>
 	</div>
 	{#if canAdd}
-		<div class="flex flex-col items-start gap-1 sm:items-end">
-			<span class="text-sm text-slate-600">{m.suggest_course_question()}</span>
-			<a href={addCourseUrl(uni, data.department.code)} class="btn btn-primary no-underline"
-				>+ {m.add_course()}</a
-			>
-		</div>
+		<a href={addCourseUrl(uni, data.department.code)} class="btn btn-secondary py-1.5"
+			>+ {m.add_course()}</a
+		>
 	{/if}
 </div>
 
-<div class="mb-4 flex flex-wrap items-end gap-3 card p-3">
-	<div class="min-w-48 flex-1">
-		<label class="label" for="filter-q">{m.filter_search()}</label>
+{#if data.courses.length}
+	<div class="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+		<label class="sr-only" for="filter-q">{m.filter_search()}</label>
 		<input
 			id="filter-q"
 			type="search"
 			bind:value={query}
 			placeholder={m.filter_search_placeholder()}
-			class="w-full"
+			class="w-full sm:w-auto sm:min-w-64 sm:flex-1"
 		/>
+		<div class="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+			{#if levels.length > 1}
+				<select
+					bind:value={yearLevel}
+					aria-label={m.filter_year_level()}
+					class="w-full min-w-0 sm:w-auto"
+				>
+					<option value="">{m.all_years()}</option>
+					{#each levels as l (l)}
+						<option value={String(l)}>{m.year_level({ level: l })}</option>
+					{/each}
+				</select>
+			{/if}
+			<select bind:value={kind} aria-label={m.filter_kind()} class="w-full min-w-0 sm:w-auto">
+				<option value="">{m.all_kinds()}</option>
+				<option value="compulsory">{kindName('compulsory')}</option>
+				<option value="elective">{kindName('elective')}</option>
+			</select>
+			<select bind:value={sortChoice} aria-label={m.sort_label()} class="w-full min-w-0 sm:w-auto">
+				<option value="code">{m.sort_code()}</option>
+				<option value="recommend">{m.sort_recommend()}</option>
+				<option value="reviewCount">{m.sort_reviews()}</option>
+			</select>
+			{#if reviewedCount}
+				<label class="flex items-center gap-2 text-sm text-slate-700 sm:ml-2">
+					<input type="checkbox" bind:checked={onlyReviewed} />
+					{m.filter_only_reviewed()}
+				</label>
+			{/if}
+		</div>
 	</div>
-	<div>
-		<label class="label" for="filter-level">{m.filter_year_level()}</label>
-		<select id="filter-level" bind:value={yearLevel}>
-			<option value="">{m.all()}</option>
-			{#each levels as l (l)}
-				<option value={String(l)}>{m.year_level({ level: l })}</option>
-			{/each}
-		</select>
-	</div>
-	<div>
-		<label class="label" for="filter-kind">{m.filter_kind()}</label>
-		<select id="filter-kind" bind:value={kind}>
-			<option value="">{m.all()}</option>
-			<option value="compulsory">{kindName('compulsory')}</option>
-			<option value="elective">{kindName('elective')}</option>
-		</select>
-	</div>
+{/if}
+
+<div class="flex flex-col gap-5">
+	{#each groups as g (g.key)}
+		<section>
+			{#if g.label}
+				<h2 class="mb-2 text-sm font-semibold text-slate-500">{g.label}</h2>
+			{/if}
+			<ul class="divide-y divide-slate-100 card">
+				{#each g.courses as c (c.id)}
+					{@const meta = [
+						g.label ? null : c.yearLevel ? m.year_level({ level: c.yearLevel }) : null,
+						c.kind === 'elective' && g.key !== 'elective' ? kindName(c.kind) : null,
+						c.instructors.map((i) => instructorName(i)).join(', ') || null
+					].filter(Boolean)}
+					<li>
+						<a
+							href={courseUrl(uni, c.slug)}
+							class="flex items-center gap-3 px-4 py-2.5 text-slate-800 no-underline hover:bg-brand-50/60 hover:no-underline"
+						>
+							<span class="min-w-0 flex-1">
+								<span class="block">
+									<span class="text-slate-500 tabular-nums">{c.code}</span>
+									<span class="font-medium text-brand-900">{courseName(c)}</span>
+								</span>
+								{#if meta.length}
+									<span class="mt-0.5 block truncate text-xs text-slate-500"
+										>{meta.join(' · ')}</span
+									>
+								{/if}
+							</span>
+							<span class="flex shrink-0 flex-col items-end gap-0.5 text-right">
+								{#if c.reviewCount >= MIN_REVIEWS_FOR_SUMMARY && c.recommend !== null}
+									<RecommendBadge value={c.recommend} />
+									<span class="text-xs text-slate-500"
+										>{m.review_count({ count: c.reviewCount })}</span
+									>
+								{:else if c.reviewCount}
+									<span class="text-xs text-slate-500"
+										>{m.review_count({ count: c.reviewCount })}</span
+									>
+								{/if}
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{:else}
+		<div class="card px-4 py-10 text-center text-slate-500">
+			{#if !data.courses.length}
+				<p>{m.department_courses_empty()}</p>
+				{#if canAdd}
+					<a
+						href={addCourseUrl(uni, data.department.code)}
+						class="mt-3 btn inline-block btn-primary no-underline">+ {m.add_course()}</a
+					>
+				{/if}
+			{:else}
+				{m.no_courses_found()}
+			{/if}
+		</div>
+	{/each}
 </div>
 
-<div class="overflow-x-auto card">
-	<table class="data-table">
-		<thead>
-			<tr>
-				<th>
-					<button type="button" onclick={() => sortBy('code')} class="font-semibold">
-						{m.col_course()}{sortKey === 'code' ? (sortDesc ? ' ↓' : ' ↑') : ''}
-					</button>
-				</th>
-				<th>{m.col_instructors()}</th>
-				{#each columns as col (col.key)}
-					<th class={col.className}>
-						<button
-							type="button"
-							onclick={() => sortBy(col.key)}
-							class="font-semibold whitespace-nowrap"
-						>
-							{col.label()}{sortKey === col.key ? (sortDesc ? ' ↓' : ' ↑') : ''}
-						</button>
-					</th>
-				{/each}
-			</tr>
-		</thead>
-		<tbody>
-			{#each rows as c (c.id)}
-				<tr>
-					<td class="min-w-56">
-						<a href={courseUrl(uni, c.slug)} class="font-medium">
-							<span class="text-slate-500 tabular-nums">{c.code}</span>
-							{courseName(c)}
-						</a>
-						{#if c.kind || c.yearLevel}
-							<div class="mt-0.5 text-xs text-slate-500">
-								{[
-									c.yearLevel ? m.year_level({ level: c.yearLevel }) : null,
-									c.kind ? kindName(c.kind) : null
-								]
-									.filter(Boolean)
-									.join(' · ')}
-							</div>
-						{/if}
-					</td>
-					<td class="min-w-40">
-						{#each c.instructors as i (i.id)}
-							<div>
-								<a href="{courseUrl(uni, c.slug)}?hoca={i.slug}" class="text-slate-700"
-									>{instructorName(i)}</a
-								>
-							</div>
-						{:else}
-							<span class="text-slate-400">–</span>
-						{/each}
-					</td>
-					{#if c.reviewCount >= MIN_REVIEWS_FOR_SUMMARY}
-						<!-- Listede tek özet: tavsiye (ayrıntılar ders sayfasında). Puan yoksa "–" -->
-						<td>
-							{c.recommend === null ? '–' : scaleLabel('recommend', Math.round(c.recommend))}
-						</td>
-					{:else}
-						<td class="text-slate-400 italic">
-							{c.reviewCount ? m.not_enough_reviews({ count: c.reviewCount }) : m.no_reviews_yet()}
-						</td>
-					{/if}
-					<td class="text-right tabular-nums">{c.reviewCount}</td>
-				</tr>
-			{:else}
-				<tr>
-					<td colspan="4" class="py-8 text-center text-slate-500">
-						{#if !data.courses.length}
-							<p>{m.department_courses_empty()}</p>
-							{#if canAdd}
-								<a
-									href={addCourseUrl(uni, data.department.code)}
-									class="mt-3 btn inline-block btn-primary no-underline">+ {m.add_course()}</a
-								>
-							{/if}
-						{:else}
-							{m.no_courses_found()}
-						{/if}
-					</td>
-				</tr>
-			{/each}
-		</tbody>
-	</table>
-</div>
+{#if canAdd && data.courses.length}
+	<p class="mt-6 text-sm text-slate-600">
+		{m.suggest_course_question()}
+		<a href={addCourseUrl(uni, data.department.code)} class="font-medium">+ {m.add_course()}</a>
+	</p>
+{/if}

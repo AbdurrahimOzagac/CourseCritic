@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { courseUrl } from '#lib/urls.ts';
-	import { courseName, instructorName, termLabel } from '#lib/i18n.ts';
+	import { courseName, termLabel } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
@@ -13,68 +13,56 @@
 </svelte:head>
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-	<h1 class="text-2xl font-semibold text-brand-900">{m.nav_account()}</h1>
+	<h1 class="text-xl font-semibold text-brand-900 sm:text-2xl">{m.nav_account()}</h1>
 	<form method="POST" action="/cikis">
-		<button class="btn btn-secondary">{m.logout()}</button>
+		<button class="btn btn-secondary py-1.5">{m.logout()}</button>
 	</form>
 </div>
 
 <p class="mb-6 max-w-2xl text-sm text-slate-600">{m.account_privacy_note()}</p>
 
 <h2 class="mb-3 text-lg font-semibold text-brand-900">{m.my_reviews()}</h2>
-<div class="mb-10 overflow-x-auto card">
-	<table class="data-table">
-		<thead>
-			<tr>
-				<th>{m.col_course()}</th>
-				<th>{m.col_instructor()}</th>
-				<th>{m.col_term()}</th>
-				<th>{m.col_status()}</th>
-				<th></th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each data.reviews as r (r.id)}
-				<tr>
-					<td
-						><a href={courseUrl(r.universityId, r.courseSlug)}
-							>{r.courseCode} {courseName({ nameTr: r.courseNameTr, nameEn: r.courseNameEn })}</a
-						></td
-					>
-					<td>{r.instructorName}</td>
-					<td>{termLabel(r.academicYear, r.term)}</td>
-					<td>
+{#if data.reviews.length}
+	<ul class="mb-10 divide-y divide-slate-100 card">
+		{#each data.reviews as r (r.id)}
+			<li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+				<div class="min-w-0 flex-1">
+					<a href={courseUrl(r.universityId, r.courseSlug)} class="font-medium">
+						<span class="text-slate-500">{r.courseCode}</span>
+						{courseName({ nameTr: r.courseNameTr, nameEn: r.courseNameEn })}
+					</a>
+					<p class="mt-0.5 text-xs text-slate-500">
+						{r.instructorName} · {termLabel(r.academicYear, r.term)} ·
 						{#if r.status === 'hidden'}
 							<span class="text-red-700">{m.status_hidden()}</span>
-						{:else if r.instructorStatus === 'pending'}
-							<span class="text-amber-700">{m.status_pending_instructor()}</span>
 						{:else}
 							<span class="text-green-700">{m.status_published()}</span>
 						{/if}
-					</td>
-					<td class="text-right whitespace-nowrap">
-						<a href="{courseUrl(r.universityId, r.courseSlug, 'degerlendir')}?id={r.id}"
-							>{m.edit()}</a
-						>
-						<form
-							method="POST"
-							action="?/deleteReview"
-							class="ml-3 inline"
-							use:enhance={({ cancel }) => {
-								if (!confirm(m.review_delete_confirm())) cancel();
-							}}
-						>
-							<input type="hidden" name="reviewId" value={r.id} />
-							<button class="text-red-700 hover:underline">{m.delete()}</button>
-						</form>
-					</td>
-				</tr>
-			{:else}
-				<tr><td colspan="5" class="py-6 text-center text-slate-500">{m.my_reviews_empty()}</td></tr>
-			{/each}
-		</tbody>
-	</table>
-</div>
+					</p>
+				</div>
+				<div class="flex items-center gap-3 text-sm">
+					<a href="{courseUrl(r.universityId, r.courseSlug, 'degerlendir')}?id={r.id}">{m.edit()}</a
+					>
+					<form
+						method="POST"
+						action="?/deleteReview"
+						use:enhance={({ cancel }) => {
+							if (!confirm(m.review_delete_confirm())) cancel();
+						}}
+					>
+						<input type="hidden" name="reviewId" value={r.id} />
+						<button class="text-red-700 hover:underline">{m.delete()}</button>
+					</form>
+				</div>
+			</li>
+		{/each}
+	</ul>
+{:else}
+	<div class="mb-10 card px-4 py-8 text-center text-slate-500">
+		<p>{m.my_reviews_empty()}</p>
+		<a href="/" class="mt-3 btn inline-flex btn-primary">{m.find_course_to_review()}</a>
+	</div>
+{/if}
 
 <details class="card p-4">
 	<summary class="cursor-pointer text-sm font-medium text-red-700">{m.delete_account()}</summary>

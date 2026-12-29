@@ -77,19 +77,37 @@ export function folded(query: string): (hay: string) => boolean {
 		!q || hay.replace(/ /g, '').includes(compact) || tokens.every((t) => hay.includes(t));
 }
 
-/** Üniversitelerde arar; en fazla `limit` ders ve hoca (üniversite sırasıyla, kod/ad sıralı). */
+/**
+ * Sıralama: kodu sorguyla başlayanlar ("cmp2" → CMP 2xx), sonra adı sorguyla başlayanlar, sonra diğerleri.
+ * Her grupta liste sırası (kod/ad) korunur.
+ */
+function rank(query: string) {
+	const compact = foldText(query).replace(/ /g, '');
+	return (hay: string, head: string) =>
+		hay.replace(/ /g, '').startsWith(compact) ? 0 : head.startsWith(compact) ? 1 : 2;
+}
+
+/** Üniversitelerde arar; en fazla `limit` ders ve hoca (önce baştan eşleşenler, sonra kod/ad sırası). */
 export async function search(db: Db, universityIds: string[], query: string, limit = 50) {
 	const match = folded(query);
+	const score = rank(query);
 	const corpora = await Promise.all(universityIds.map((u) => searchCorpus(db, u)));
 	const strip = <T extends { hay: string }>({ hay: _hay, ...rest }: T) => rest;
+	const top = <T extends { hay: string }>(items: T[], head: (x: T) => string) =>
+		items
+			.filter((x) => match(x.hay))
+			.map((x, i) => ({ x, i, r: score(x.hay, head(x)) }))
+			.sort((a, b) => a.r - b.r || a.i - b.i)
+			.slice(0, limit)
+			.map(({ x }) => strip(x));
 	return {
-		courses: corpora
-			.flatMap((c) => c.courses.filter((x) => match(x.hay)).slice(0, limit))
-			.slice(0, limit)
-			.map(strip),
-		instructors: corpora
-			.flatMap((c) => c.instructors.filter((x) => match(x.hay)).slice(0, limit))
-			.slice(0, limit)
-			.map(strip)
+		courses: top(
+			corpora.flatMap((c) => c.courses),
+			(c) => foldText(c.nameTr).replace(/ /g, '')
+		),
+		instructors: top(
+			corpora.flatMap((c) => c.instructors),
+			(i) => i.hay.replace(/ /g, '')
+		)
 	};
 }

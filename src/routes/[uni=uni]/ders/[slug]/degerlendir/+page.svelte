@@ -169,7 +169,7 @@
 
 <form
 	method="POST"
-	class="flex max-w-3xl flex-col gap-8"
+	class="flex max-w-3xl flex-col gap-5"
 	bind:this={formEl}
 	use:enhance={({ formData, cancel }) => {
 		if (!confirmed) {
@@ -331,19 +331,22 @@
 	</section>
 
 	<!-- Adil puanlama için tavsiyeler -->
-	<aside class="rounded border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
-		<p class="font-semibold">{m.advice_title()}</p>
+	<details class="rounded border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
+		<summary class="cursor-pointer">
+			<span class="font-semibold">{m.advice_title()}:</span>
+			{m.advice_short()}
+		</summary>
 		<ul class="mt-2 list-disc space-y-1 pl-5">
 			<li>{m.advice_fair()}</li>
 			<li>{m.advice_moderate()}</li>
 			<li>{m.advice_course_not_person()}</li>
 			<li>{m.advice_skip()}</li>
 		</ul>
-	</aside>
+	</details>
 
 	<!-- Ana sorular: grup başına bir kart -->
 	{#each coreGroups as g, gi (g.id)}
-		<section class="flex flex-col gap-6 card p-5">
+		<section class="flex flex-col gap-5 card p-4 sm:p-5">
 			<div>
 				<h2 class="font-semibold text-brand-900">{groupName(g.id)}</h2>
 				{#if gi === 0}<p class="text-sm text-slate-500">{m.form_ratings_hint()}</p>{/if}
@@ -479,10 +482,10 @@
 			</p>{/if}
 	</section>
 
-	<div class="rounded border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-		<p class="font-semibold">{m.rules_title()}</p>
+	<div class="rounded border border-slate-200 bg-white p-4 text-sm text-slate-600">
+		<p class="font-semibold text-slate-800">{m.rules_title()}</p>
 		<p class="mt-1">{m.rules_ban_warning()}</p>
-		<p class="mt-1 text-red-800">{m.rules_anonymity_note()}</p>
+		<p class="mt-1">{m.rules_anonymity_note()}</p>
 		<p class="mt-1">
 			{m.rules_terms()} <a href="/kosullar" target="_blank">{m.nav_terms()}</a>
 		</p>

@@ -33,11 +33,17 @@ Yapı her ders için aynıdır. Tek hocalı dersler için ayrı bir davranış y
 
 ## Sayfalar
 
-- **Ana sayfa:** Fakülte → bölüm seçimi. **Bölüm sayfası:** ders tablosu (listede arama, sınıf ve tür süzgeci).
-- **Ders sayfası:** Genel puanlar, hocalar, değerlendirmeler.
+- **Ana sayfa:** Fakülte → bölüm seçimi. **Bölüm sayfası:** ders listesi, sınıfa göre gruplu (1. sınıf, 2. sınıf, …,
+  seçmeli). Listede arama, sınıf ve tür süzgeci, "sadece değerlendirilenler", sıralama (kod / en çok tavsiye edilen /
+  en çok değerlendirilen). Her satırda hocalar ve (yeterli değerlendirme varsa) renkli tavsiye etiketi. Telefonda da tek sütun.
+- **Ders sayfası:** Başlıkta tek satır ders bilgisi ve genel tavsiye etiketi; hocalar (tıklayınca süzer); özet (sadece
+  cevaplanmış kriterler, önce ana kriterler, "Tüm kriterleri göster" ile diğerleri); değerlendirmeler. Telefonda
+  "Bu dersi değerlendir" butonu ekranın altında sabit.
 - **Hoca sayfası:** Sadece "Verdiği dersler" listesi. **Puan ve yorum yoktur.** Listedeki dersler ilgili ders sayfasına götürür.
 - **Arama:** Her sayfada bulunur. Ders kodu, ders adı (TR/EN) ve hoca adında arar. Türkçe karakterden bağımsızdır ("dagitik" → "Dağıtık").
-- **Tasarım:** Beyaz, sade, resmi bir üniversite sayfası havası. Bilgi tablo ağırlıklı gösterilir. Hacettepe logosu ve kurumsal kimliği kullanılmaz.
+  Yazarken öneri verir (`/ara/oneri`, Worker belleğindeki dizinden; D1'e gitmez). Kodu ya da adı sorguyla başlayanlar önce gelir.
+- **Tasarım:** Beyaz, sade, resmi bir üniversite sayfası havası. Telefonda da okunsun diye tablo yerine liste satırları
+  kullanılır (admin paneli hariç). Dil seçimi alt bilgide. Hacettepe logosu ve kurumsal kimliği kullanılmaz.
 
 ## Değerlendirme
 
@@ -305,7 +311,8 @@ Eski müfredattaki ayrı laboratuvar dersleri (BBM 409, 414, 415, 418 vb.) yeni 
 ## Açık konular
 
 - [ ] Ek sorular ve formatları: yoklama nasıl alındı, hoca dersi gerçekte hangi dilde işliyor, slaytlar yeterli mi, kaynak bulunuyor mu vb.
-- [ ] Ders tablosundaki sütunlar, filtreler ve sıralama seçenekleri (Aralık 2026: kod, hocalar, tavsiye, değerlendirme sayısı; sınıf ve tür filtresi. Diğer kriterler ders sayfasında).
+- [ ] Bölüm listesindeki bilgiler, filtreler ve sıralama seçenekleri (Aralık 2026: kod, hocalar, tavsiye etiketi,
+      değerlendirme sayısı; sınıf, tür ve "sadece değerlendirilenler" süzgeci. Diğer kriterler ders sayfasında).
 - [ ] Kullanım koşulları ve KVKK metinlerinin hukuki kontrolü (avukat). Koşullar Aralık 2026'da yeniden yazıldı (aşağıda).
 - [x] İletişim adresi (`CONTACT_EMAIL`): `iletisim@abdurrahimozagac.com` (Cloudflare Email Routing ile admin'in
       kutusuna yönlenir) ve `/geribildirim` formu. Yargıtay "uyar-kaldır" düzeni işletilmeyen yorum sitesinin sahibini

@@ -6,6 +6,9 @@
 
 	let { data, form }: PageProps = $props();
 	let submitting = $state(false);
+	// bind:value: sayfa tam yüklenmeden yazılan adres, yükleme bitince silinmez
+	// svelte-ignore state_referenced_locally
+	let email = $state(form?.email ?? '');
 
 	const errorText = $derived(
 		form?.error === 'terms'
@@ -55,7 +58,7 @@
 				required
 				autocomplete="email"
 				placeholder="ad.soyad@{data.domains[0] ?? 'hacettepe.edu.tr'}"
-				value={form?.email ?? ''}
+				bind:value={email}
 				class="w-full"
 			/>
 		</div>

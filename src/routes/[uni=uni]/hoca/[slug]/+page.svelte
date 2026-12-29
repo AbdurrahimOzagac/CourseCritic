@@ -13,52 +13,40 @@
 	<title>{name} · {m.site_name()}</title>
 </svelte:head>
 
-<nav class="mb-4 text-sm text-slate-500">
+<nav class="mb-3 text-sm text-slate-500">
 	<a href={uniUrl(data.university.id)}>{m.nav_departments()}</a> / {m.instructor()}
 </nav>
 
-<h1 class="mb-1 text-3xl font-semibold text-brand-900">{name}</h1>
-<p class="mb-8 text-sm text-slate-500">{m.instructor_page_note()}</p>
+<h1 class="text-2xl font-semibold text-brand-900 sm:text-3xl">{name}</h1>
+<p class="mt-1 mb-6 text-sm text-slate-500">{m.instructor_page_note()}</p>
 
-<h2 class="mb-3 text-lg font-semibold text-brand-900">{m.courses_taught()}</h2>
-<div class="overflow-x-auto card">
-	<table class="data-table">
-		<thead>
-			<tr>
-				<th>{m.col_course()}</th>
-				<th>{m.col_terms()}</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each data.courses as c (c.id)}
-				<tr>
-					<td>
-						<a
-							href="{courseUrl(data.university.id, c.slug)}?hoca={data.instructor.slug}"
-							class="font-medium"
-						>
-							<span class="text-slate-500">{c.code}</span>
-							{courseName(c)}
-						</a>
-					</td>
-					<td>
-						<div class="flex flex-wrap gap-1">
-							{#each c.terms as t (termKey(t.academicYear, t.term))}
-								<a
-									href="{courseUrl(data.university.id, c.slug)}?hoca={data.instructor
-										.slug}&donem={termKey(t.academicYear, t.term)}"
-									class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-600 hover:no-underline"
-									>{termLabel(t.academicYear, t.term)}</a
-								>
-							{:else}
-								<span class="text-slate-400">–</span>
-							{/each}
-						</div>
-					</td>
-				</tr>
-			{:else}
-				<tr><td colspan="2" class="py-6 text-center text-slate-500">{m.no_courses_found()}</td></tr>
-			{/each}
-		</tbody>
-	</table>
-</div>
+<h2 class="mb-2 text-sm font-semibold text-slate-500">{m.courses_taught()}</h2>
+{#if data.courses.length}
+	<ul class="divide-y divide-slate-100 card">
+		{#each data.courses as c (c.id)}
+			<li class="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
+				<a
+					href="{courseUrl(data.university.id, c.slug)}?hoca={data.instructor.slug}"
+					class="min-w-0 flex-1 font-medium"
+				>
+					<span class="text-slate-500">{c.code}</span>
+					{courseName(c)}
+				</a>
+				{#if c.terms.length}
+					<span class="flex flex-wrap gap-1">
+						{#each c.terms as t (termKey(t.academicYear, t.term))}
+							<a
+								href="{courseUrl(data.university.id, c.slug)}?hoca={data.instructor
+									.slug}&donem={termKey(t.academicYear, t.term)}"
+								class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-600 hover:border-brand-300 hover:no-underline"
+								>{termLabel(t.academicYear, t.term)}</a
+							>
+						{/each}
+					</span>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{:else}
+	<p class="card px-4 py-6 text-center text-slate-500">{m.no_courses_found()}</p>
+{/if}

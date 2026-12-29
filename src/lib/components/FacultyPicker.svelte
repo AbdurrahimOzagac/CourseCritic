@@ -43,7 +43,7 @@
 </script>
 
 <div class="mb-6">
-	<h1 class="text-2xl font-semibold text-brand-900">{title}</h1>
+	<h1 class="text-xl font-semibold text-brand-900 sm:text-2xl">{title}</h1>
 	<p class="mt-1 max-w-2xl text-slate-600">{m.pick_intro()}</p>
 	{#if lastDepartment}
 		<p class="mt-3 text-sm">
@@ -67,7 +67,7 @@
 				data-sveltekit-reset="false"
 				data-sveltekit-replacestate
 				aria-current={active ? 'true' : undefined}
-				class="flex items-center justify-between gap-3 card px-4 py-3 no-underline hover:border-brand-700 {active
+				class="flex items-center justify-between gap-3 card px-4 py-2.5 no-underline hover:border-brand-700 {active
 					? 'border-brand-800 bg-brand-50 ring-1 ring-brand-800'
 					: ''}"
 			>
@@ -81,7 +81,7 @@
 </section>
 
 {#if selected}
-	<section class="mb-8 scroll-mt-4" aria-live="polite" bind:this={departmentsEl}>
+	<section class="mb-8 scroll-mt-4 sm:scroll-mt-20" aria-live="polite" bind:this={departmentsEl}>
 		<h2 class="mb-3 text-sm font-semibold text-slate-500">
 			2. {m.pick_department()} · {facultyName(selected.departments[0])}
 		</h2>
@@ -89,7 +89,7 @@
 			{#each selected.departments as d (d.code)}
 				<a
 					href={departmentUrl(uni, d.code)}
-					class="flex items-center justify-between gap-3 card px-4 py-3 no-underline hover:border-brand-700"
+					class="flex items-center justify-between gap-3 card px-4 py-2.5 no-underline hover:border-brand-700"
 				>
 					<span class="font-medium text-brand-900">{departmentName(d)}</span>
 					<span
@@ -112,7 +112,7 @@
 			{#each groups.other as d (d.code)}
 				<a
 					href={departmentUrl(uni, d.code)}
-					class="flex items-center justify-between gap-3 card px-4 py-3 no-underline hover:border-brand-700"
+					class="flex items-center justify-between gap-3 card px-4 py-2.5 no-underline hover:border-brand-700"
 				>
 					<span class="font-medium text-brand-900">{departmentName(d)}</span>
 					<span class="shrink-0 text-xs text-slate-500">{courseCount(d.courseCount)}</span>

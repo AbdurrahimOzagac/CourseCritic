@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import RecommendBadge from '#lib/components/RecommendBadge.svelte';
 	import {
 		CHOICE_FIELDS,
 		CRITERIA,
@@ -82,7 +83,7 @@
 </script>
 
 <article class="overflow-hidden card">
-	<div class="p-5">
+	<div class="p-4 sm:p-5">
 		<header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 			<!-- Yazar: herkes için aynı simge ve "Anonim öğrenci"; kim olduğu gösterilmez -->
 			<div class="flex items-center gap-2.5">
@@ -95,6 +96,7 @@
 				>
 				<span class="text-sm font-medium text-slate-600">{m.anonymous_student()}</span>
 				{#if review.edited}<span class="text-xs text-slate-400">· {m.review_edited()}</span>{/if}
+				{#if review.recommend !== null}<RecommendBadge value={review.recommend} />{/if}
 			</div>
 			<!-- Dersin bilgisi: dönem ve öğretim üyesi -->
 			<div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm">
@@ -123,7 +125,7 @@
 
 		{#if review.comment}
 			<blockquote
-				class="mt-4 border-l-4 border-brand-200 pl-4 leading-relaxed whitespace-pre-line text-slate-800"
+				class="mt-3 border-l-4 border-brand-200 pl-4 leading-relaxed whitespace-pre-line text-slate-800"
 			>
 				{review.comment}
 			</blockquote>
@@ -134,7 +136,7 @@
 		{/if}
 
 		<!-- Yorum yoksa puanlar açık gelir; yorum varsa tıklayınca açılır -->
-		<details class="mt-4 text-sm" open={!review.comment}>
+		<details class="mt-3 text-sm" open={!review.comment}>
 			<summary class="cursor-pointer text-slate-500">
 				{m.review_ratings()} ({ratedCount}/{CRITERIA.length})
 			</summary>
@@ -177,7 +179,7 @@
 			</div>
 		</details>
 
-		<details class="mt-4 text-sm">
+		<details class="mt-2 text-sm">
 			<summary class="cursor-pointer text-slate-500">
 				{m.review_details()} ({answeredCount}/{details.length})
 			</summary>
@@ -197,7 +199,7 @@
 	</div>
 
 	<footer
-		class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-5 py-2 text-xs"
+		class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 px-5 py-2 text-xs"
 	>
 		{#if review.isMine}
 			<a href="{courseHref}/degerlendir?id={review.id}">{m.edit()}</a>
