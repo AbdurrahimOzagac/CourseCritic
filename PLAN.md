@@ -343,4 +343,7 @@ Eski müfredattaki ayrı laboratuvar dersleri (BBM 409, 414, 415, 418 vb.) yeni 
   Admin adresleri `.edu` şartından muaftır (ör. Gmail ile yönetim).
 - **E-posta gönderimi:** Resend, `giris@derssec.abdurrahimozagac.com` (alan adı Resend'de doğrulandı, Aralık 2026).
   Yedek: Brevo (ücretsiz planda günde 300). Resend 429 verirse ya da ulaşılamazsa e-posta Brevo'dan gider; 429'dan
-  sonra Resend bir saat atlanır (`mail.ts`). Giriş formunda "oturumum açık kalsın" varsayılan işaretli, kod ihtiyacı azalsın diye.
+  sonra Resend bir saat atlanır (`mail.ts`).
+  DNS (derssec alt alan adı): DMARC `p=none`; SPF Cloudflare Email Routing + Brevo; DKIM Resend ve Brevo. Alt alan adı
+  e-posta alabilir (Email Routing): `giris@` gelenleri siler (öğrenci adresleri kimseye ulaşmasın), `geribildirim@`
+  admin'e yönlenir. Hacettepe sunucusu spam'e atarsa BİDB'den (bidb@hacettepe.edu.tr) güvenilir liste istenir. Giriş formunda "oturumum açık kalsın" varsayılan işaretli, kod ihtiyacı azalsın diye.
