@@ -586,5 +586,14 @@
 	"comment_prompt_sources": "İşe yarayan kaynaklar",
 	"comment_prompt_tips": "Nelere dikkat etmeli",
 	"comment_prompt_who": "Kime önerirsin",
-	"comment_fair": "Kişiyi değil, dersi ve anlatımı eleştir."
+	"comment_fair": "Kişiyi değil, dersi ve anlatımı eleştir.",
+	"admin_mail_title": "E-posta",
+	"admin_mail_intro": "Giriş kodları önce Resend ile gider; Resend sınıra ulaşınca ya da hata verince Brevo kullanılır.",
+	"admin_mail_ok": "anahtar geçerli",
+	"admin_mail_credits": "kalan hak: {n}",
+	"admin_mail_missing": "anahtar eklenmemiş (yedek kapalı)",
+	"admin_mail_error": "hata (HTTP {status}, {code})",
+	"admin_mail_test": "Brevo ile bana deneme e-postası gönder",
+	"admin_mail_test_sent": "Gönderildi; admin adreslerini kontrol et.",
+	"admin_mail_test_failed": "Gönderilemedi (HTTP {status})."
 }

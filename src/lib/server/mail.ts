@@ -146,3 +146,43 @@ export async function sendFeedback(env: Env, mail: FeedbackMail): Promise<boolea
 		replyTo: mail.replyTo
 	});
 }
+
+export type ProviderStatus =
+	| { state: 'missing' }
+	| { state: 'ok'; credits: number | null }
+	| { state: 'error'; status: number; code: string | null };
+
+/** Admin paneli için: Brevo anahtarı kabul ediliyor mu, kalan günlük hak ne kadar. Hesap e-postası döndürülmez. */
+export async function brevoStatus(env: Env): Promise<ProviderStatus> {
+	if (!env.BREVO_API_KEY) return { state: 'missing' };
+	try {
+		const res = await fetch('https://api.brevo.com/v3/account', {
+			headers: { 'api-key': env.BREVO_API_KEY, Accept: 'application/json' }
+		});
+		const body = (await res.json().catch(() => null)) as {
+			code?: string;
+			plan?: { credits?: number }[];
+		} | null;
+		if (!res.ok) return { state: 'error', status: res.status, code: body?.code ?? null };
+		const credits = body?.plan?.find((p) => typeof p.credits === 'number')?.credits ?? null;
+		return { state: 'ok', credits };
+	} catch {
+		return { state: 'error', status: 0, code: 'unreachable' };
+	}
+}
+
+/** Admin paneli için: Resend'i atlayıp doğrudan Brevo ile deneme e-postası gönderir. */
+export async function sendBrevoTest(env: Env, to: string[]): Promise<number> {
+	if (!env.BREVO_API_KEY || !to.length) return 0;
+	try {
+		const res = await viaBrevo(env.BREVO_API_KEY, {
+			from: env.EMAIL_FROM,
+			to,
+			subject: 'DersSeç: Brevo deneme e-postası',
+			text: 'Bu e-posta admin panelinden Brevo yedeğini denemek için gönderildi.'
+		});
+		return res.status;
+	} catch {
+		return 0;
+	}
+}

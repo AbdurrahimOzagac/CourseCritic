@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
+	import { enhance } from '$app/forms';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 	const c = $derived(data.counts);
 
 	const todo = $derived([
@@ -38,3 +39,44 @@
 		</div>
 	{/each}
 </dl>
+
+<section class="mt-8 card p-4">
+	<h2 class="font-semibold text-brand-900">{m.admin_mail_title()}</h2>
+	<p class="mt-1 text-sm text-slate-600">{m.admin_mail_intro()}</p>
+	<p class="mt-3 text-sm">
+		<span class="font-medium">Brevo:</span>
+		{#if data.brevo.state === 'ok'}
+			<span class="text-green-700">{m.admin_mail_ok()}</span>
+			{#if data.brevo.credits !== null}
+				<span class="text-slate-600"
+					>· {m.admin_mail_credits({ n: String(data.brevo.credits) })}</span
+				>
+			{/if}
+		{:else if data.brevo.state === 'missing'}
+			<span class="text-slate-500">{m.admin_mail_missing()}</span>
+		{:else}
+			<span class="text-red-700"
+				>{m.admin_mail_error({
+					status: String(data.brevo.status),
+					code: data.brevo.code ?? '–'
+				})}</span
+			>
+		{/if}
+	</p>
+	{#if data.brevo.state === 'ok'}
+		<form method="POST" action="?/brevoTest" use:enhance class="mt-3 flex items-center gap-3">
+			<button class="btn btn-secondary">{m.admin_mail_test()}</button>
+			{#if form?.brevoTest !== undefined}
+				<span
+					class="text-sm {form.brevoTest >= 200 && form.brevoTest < 300
+						? 'text-green-700'
+						: 'text-red-700'}"
+				>
+					{form.brevoTest >= 200 && form.brevoTest < 300
+						? m.admin_mail_test_sent()
+						: m.admin_mail_test_failed({ status: String(form.brevoTest) })}
+				</span>
+			{/if}
+		</form>
+	{/if}
+</section>

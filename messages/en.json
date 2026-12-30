@@ -622,5 +622,14 @@
 	"comment_prompt_sources": "Useful resources",
 	"comment_prompt_tips": "What to watch out for",
 	"comment_prompt_who": "Who should take it",
-	"comment_fair": "Criticise the course and the teaching, not the person."
+	"comment_fair": "Criticise the course and the teaching, not the person.",
+	"admin_mail_title": "E-mail",
+	"admin_mail_intro": "Sign-in codes go through Resend first; Brevo is used when Resend hits its limit or fails.",
+	"admin_mail_ok": "key accepted",
+	"admin_mail_credits": "remaining: {n}",
+	"admin_mail_missing": "no key set (fallback off)",
+	"admin_mail_error": "error (HTTP {status}, {code})",
+	"admin_mail_test": "Send me a test e-mail via Brevo",
+	"admin_mail_test_sent": "Sent; check the admin inboxes.",
+	"admin_mail_test_failed": "Could not send (HTTP {status})."
 }
